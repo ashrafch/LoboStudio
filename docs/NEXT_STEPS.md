@@ -1,10 +1,10 @@
 # Prossimi passi
 
-## Hero 3D · in attesa dello ZIP
+## Rainaldi · revisione prima della Fase 2
 
-1. Copiare lo ZIP ricevuto in `assets/3d-building/original/`. Elencarne il contenuto prima di estrarre. Registrare hash, dimensioni, export Vectorworks, unità, riferimenti e autorizzazione all’uso. Conservare gli originali e lavorare su copie.
-2. Importare l’FBX in Blender e verificare scala, orientamento, materiali, texture e geometrie riservate. Esportare un primo GLB e misurarlo con la CLI glTF Transform verificata e fissata per la sessione. Confrontarlo con il riferimento fornito.
-3. Dopo la verifica del GLB, prototipare il modello reale in una demo locale isolata. Partire da Three.js, Fiber e Motion. Valutare Drei solo per un’esigenza concreta e verificare le dipendenze transitive prima di adottarlo. [Piano di produzione](3d-hero/PRODUCTION_PLAN.md)
+1. Rivedere le quattro inquadrature con lo studio e scegliere la facciata, il dettaglio e la quota di riferimento. Confrontare finiture e vetri con una tavola approvata. [Demo locale](http://127.0.0.1:3090/)
+2. Provare caricamento e interazione su un telefono reale. Confrontare con le misure desktop e scegliere quando mostrare il poster.
+3. Dopo la revisione visiva, definire il percorso camera nella demo separata. La hero fotografica resta il riferimento per l’integrazione futura. [Handoff](3d-hero/HANDOFF.md) · [Audit](3d-hero/ASSET_AUDIT.md)
 
 ## Collaudo e pubblicazione del sito
 

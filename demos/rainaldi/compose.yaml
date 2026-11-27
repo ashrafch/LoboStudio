@@ -1,0 +1,25 @@
+name: lobostudio-3d-demo
+services:
+  inspection:
+    build: .
+    ports:
+      - "127.0.0.1:3090:8080"
+    volumes:
+      - type: bind
+        source: ../../assets/3d-building/processed/rainaldi-web.glb
+        target: /usr/share/nginx/html/model.glb
+        read_only: true
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ../../assets/3d-building/processed/rainaldi-poster.webp
+        target: /usr/share/nginx/html/poster.webp
+        read_only: true
+        bind:
+          create_host_path: false
+    read_only: true
+    tmpfs:
+      - /tmp
+    cap_drop: [ALL]
+    security_opt:
+      - no-new-privileges:true

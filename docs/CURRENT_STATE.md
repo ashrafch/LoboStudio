@@ -1,5 +1,9 @@
 # Stato corrente
 
+## 27 novembre 2026 · Rainaldi, Fase 1
+
+Demo di ispezione su [127.0.0.1:3090](http://127.0.0.1:3090/). Il GLB servito corrisponde alla copia validata. Pesa 4,87 MB e contiene 23 mesh e 828.081 triangoli. Confermata la correzione degli otto materiali opachi e del vetro. Disponibili quattro viste e un poster. Il collaudo del sito con i contenuti di riferimento registra 15/15 test E2E superati. [Audit](3d-hero/ASSET_AUDIT.md) · [Handoff e limiti del collaudo](3d-hero/HANDOFF.md)
+
 ## 25 novembre 2026 · Struttura del repository
 
 - I Compose delle anteprime riservate sono in `docker/` accanto ai gateway, mentre l’avvio standard e la CI usano il Compose alla root. Il brief iniziale è consultabile in `docs/history/`. Contesti di build, mount, porte e identificativi dei progetti Compose verificati.

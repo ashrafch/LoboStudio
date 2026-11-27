@@ -11,6 +11,7 @@ export default defineConfig([
     ".next/**",
     "asset/**",
     "assets/**",
+    "demos/rainaldi/dist/**",
     "next-env.d.ts",
     "LoboStudio_Codex_Kit_v0.1/**",
     "_archive/**",
