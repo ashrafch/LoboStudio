@@ -4,3 +4,5 @@
 !dist/
 !dist/index.html
 !dist/viewer.js
+!dist/cinematic/
+!dist/cinematic/**

@@ -4,6 +4,14 @@ import typescript from "eslint-config-next/typescript";
 export default defineConfig([
   ...next,
   ...typescript,
+  // The standalone WebGL viewer serves static HTML through nginx.
+  {
+    files: ["demos/rainaldi/**/*.tsx"],
+    rules: {
+      "@next/next/no-html-link-for-pages": "off",
+      "@next/next/no-img-element": "off",
+    },
+  },
   globalIgnores([
     ".agents/**",
     ".claude/**",
