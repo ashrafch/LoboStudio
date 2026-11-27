@@ -1,5 +1,9 @@
 # Stato corrente
 
+## 27 novembre 2026 · Rainaldi, Fase 2
+
+La [demo cinematografica locale](http://127.0.0.1:3090/cinematic/) usa cinque capitoli e una camera reversibile controllata dallo scroll. La [demo tecnica](http://127.0.0.1:3090/) conserva rotazione e zoom. Collaudati cinque viewport, fallback, tastiera e touch emulato. Screenshot, video e misure sono nell’archivio privato. Commit della regia `e3bdf91`. [Storyboard](3d-hero/CINEMATIC_STORYBOARD.md) · [Risultati e rollback](3d-hero/HANDOFF.md)
+
 ## 27 novembre 2026 · Rainaldi, Fase 1
 
 Demo di ispezione su [127.0.0.1:3090](http://127.0.0.1:3090/). Il GLB servito corrisponde alla copia validata. Pesa 4,87 MB e contiene 23 mesh e 828.081 triangoli. Confermata la correzione degli otto materiali opachi e del vetro. Disponibili quattro viste e un poster. Il collaudo del sito con i contenuti di riferimento registra 15/15 test E2E superati. [Audit](3d-hero/ASSET_AUDIT.md) · [Handoff e limiti del collaudo](3d-hero/HANDOFF.md)

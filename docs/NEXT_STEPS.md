@@ -1,10 +1,10 @@
 # Prossimi passi
 
-## Rainaldi · revisione prima della Fase 2
+## Rainaldi · prima dell’integrazione nella hero
 
-1. Rivedere le quattro inquadrature con lo studio e scegliere la facciata, il dettaglio e la quota di riferimento. Confrontare finiture e vetri con una tavola approvata. [Demo locale](http://127.0.0.1:3090/)
-2. Provare caricamento e interazione su un telefono reale. Confrontare con le misure desktop e scegliere quando mostrare il poster.
-3. Dopo la revisione visiva, definire il percorso camera nella demo separata. La hero fotografica resta il riferimento per l’integrazione futura. [Handoff](3d-hero/HANDOFF.md) · [Audit](3d-hero/ASSET_AUDIT.md)
+1. Far rivedere allo studio le cinque scene e la resa dei materiali. Concordare la vista di apertura, il dettaglio e il testo finale. [Demo](http://127.0.0.1:3090/cinematic/) · [Storyboard](3d-hero/CINEMATIC_STORYBOARD.md)
+2. Collaudare Safari/iOS, un telefono reale e una rete mobile. Usare le misure desktop e il poster come riferimento. Verificare i diritti per un GLB scaricabile dal browser.
+3. Solo dopo approvazione, provare la Fase 3 dietro un’opzione disattivata di default. Verificare entrambe le modalità della hero con contenuti CMS, navigazione, movimento ridotto e budget della Home. [Handoff](3d-hero/HANDOFF.md)
 
 ## Collaudo e pubblicazione del sito
 
