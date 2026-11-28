@@ -27,6 +27,12 @@ type Props = {
     aspect: number,
   ) => void;
   maxDpr?: number;
+  inspect?: (
+    canvas: HTMLCanvasElement,
+    scene: Object3D,
+    camera: PerspectiveCamera,
+    progress: number,
+  ) => void;
 };
 function Model({
   progress,
@@ -38,6 +44,7 @@ function Model({
   aimOffset,
   elevation,
   cameraPose,
+  inspect,
 }: Props) {
   const { scene } = useLoader(GLTFLoader, modelUrl, (loader) =>
     loader.setMeshoptDecoder(MeshoptDecoder),
@@ -73,6 +80,7 @@ function Model({
         aimOffset?.(p) ?? 0,
         elevation?.(p) ?? 0,
       );
+    inspect?.(gl.domElement, scene, camera as PerspectiveCamera, p);
     if (!ready.current) {
       ready.current = true;
       onReady();

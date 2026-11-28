@@ -5,13 +5,65 @@ import Stage from "../cinematic/Stage";
 
 import { prepareAssembly } from "./assembly";
 import { immersivePose } from "./immersive-camera";
-import { prepareImmersiveAssembly } from "./immersive-assembly";
-const mode = new URLSearchParams(location.search).get("mode");
+import {
+  immersiveAssemblyProgress,
+  prepareImmersiveAssembly,
+} from "./immersive-assembly";
+import type { Object3D, PerspectiveCamera } from "three";
+import {
+  assemblyModel,
+  cinematicModel,
+  frameRevision,
+  isFrameMode,
+} from "../../../components/rainaldi/frame-protocol";
+
+const query = new URLSearchParams(location.search);
+const mode = query.get("mode");
+const probe = query.get("probe");
 const immersive = mode === "immersive";
 const construction = mode === "construction";
+const modelUrl = construction || immersive ? assemblyModel : cinematicModel;
 const progress = motionValue(0);
 const notify = (type: string) =>
-  parent.postMessage({ channel: "rainaldi", type }, location.origin);
+  parent.postMessage(
+    { channel: "rainaldi", revision: frameRevision, mode, type },
+    location.origin,
+  );
+const immersiveCamera = (
+  camera: PerspectiveCamera,
+  p: number,
+  aspect: number,
+) => immersivePose(camera, probe === "fixed" ? 0 : p, aspect);
+
+function inspect(
+  canvas: HTMLCanvasElement,
+  scene: Object3D,
+  camera: PerspectiveCamera,
+  p: number,
+) {
+  canvas.dataset.rainaldiFrame = JSON.stringify({
+    mode,
+    modelUrl,
+    progress: p,
+    assemblyProgress: immersive
+      ? immersiveAssemblyProgress(p)
+      : construction
+        ? p
+        : null,
+    groups: scene.children
+      .filter((node) => node.userData.assembly)
+      .map((node) => ({
+        name: node.name,
+        visible: node.visible,
+        scaleY: node.scale.y,
+      })),
+    camera: [
+      ...camera.position.toArray(),
+      ...camera.quaternion.toArray(),
+      camera.fov,
+    ],
+  });
+}
 class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
   state = { failed: false };
   static getDerivedStateFromError() {
@@ -44,11 +96,17 @@ function Frame() {
   const [compact, setCompact] = useState<boolean | null>(null);
   const previous = useRef<boolean | null>(null);
   useEffect(() => {
+    if (!isFrameMode(mode) || query.get("rev") !== frameRevision) {
+      notify("failed");
+      return;
+    }
     function receive(e: MessageEvent) {
       if (
         e.origin !== location.origin ||
         e.source !== parent ||
-        e.data?.channel !== "rainaldi"
+        e.data?.channel !== "rainaldi" ||
+        e.data.revision !== frameRevision ||
+        e.data.mode !== mode
       )
         return;
       if (
@@ -74,11 +132,7 @@ function Frame() {
         compact={compact}
         onReady={() => requestAnimationFrame(() => notify("ready"))}
         onFailure={() => notify("failed")}
-        modelUrl={
-          construction || immersive
-            ? "/__rainaldi/construction.glb"
-            : "/__rainaldi/model.glb"
-        }
+        modelUrl={modelUrl}
         prepare={
           immersive
             ? prepareImmersiveAssembly
@@ -86,7 +140,8 @@ function Frame() {
               ? prepareAssembly
               : undefined
         }
-        cameraPose={immersive ? immersivePose : undefined}
+        cameraPose={immersive ? immersiveCamera : undefined}
+        inspect={probe === "fixed" || probe === "observe" ? inspect : undefined}
         maxDpr={immersive ? 1 : undefined}
         cameraProgress={construction ? assemblyCameraProgress : undefined}
         aimOffset={

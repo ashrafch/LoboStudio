@@ -19,7 +19,7 @@ function Editorial({
   children: ReactNode;
 }) {
   const [start, end] = interval;
-  const stops = [start - 0.018, start + 0.012, end - 0.018, end + 0.012];
+  const stops = [start - 0.012, start, end - 0.028, end - 0.012];
   const opacity = useTransform(progress, stops, [0, 1, 1, 0]);
   const y = useTransform(progress, stops, [15, 0, 0, -10]);
   return (

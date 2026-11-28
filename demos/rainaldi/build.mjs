@@ -1,5 +1,6 @@
 import { build } from "esbuild";
-import { copyFile, rm } from "node:fs/promises";
+import { createHash } from "node:crypto";
+import { copyFile, readFile, rm, writeFile } from "node:fs/promises";
 await build({
   entryPoints: ["src.tsx"],
   bundle: true,
@@ -32,4 +33,13 @@ await build({
   minify: true,
   define: { "process.env.NODE_ENV": '"production"' },
 });
-await copyFile("home/frame.html", "dist/home/frame.html");
+const frameScript = await readFile("dist/home/frame.js");
+const frameHash = createHash("sha256")
+  .update(frameScript)
+  .digest("hex")
+  .slice(0, 16);
+const frameHtml = await readFile("home/frame.html", "utf8");
+await writeFile(
+  "dist/home/frame.html",
+  frameHtml.replace("./frame.js", "./frame.js?v=" + frameHash),
+);

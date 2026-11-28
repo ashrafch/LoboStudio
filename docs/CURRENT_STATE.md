@@ -1,5 +1,9 @@
 # Stato corrente
 
+## 28 novembre 2026 · Correzione Rainaldi 4.0
+
+Il renderer della Fase 3, abbinato alla Home 4.0, interpretava `immersive` come vista dell’edificio intero. Riprodotto in Chrome e corretto con revisione condivisa, bundle con impronta e cache disattivata per il frame sulla 3091. La prova a camera fissa verifica la crescita da 2 a 18 gruppi. Lo scroll inverso e il primo fotogramma dopo caricamento ritardato restituiscono gli stessi stati. [Hero 4.0](http://127.0.0.1:3091/?hero=immersive) · [Prove e rollback](3d-hero/HANDOFF.md#hero-40--correzione-del-renderer-locale)
+
 ## 28 novembre 2026 · Hero Rainaldi 4.0
 
 La variante locale `?hero=immersive` occupa l’intera larghezza e 820 px sotto la navbar nel viewport di 1440 × 900. Logo della navbar, CTA esistenti e titoli editoriali verificati in Chrome. Il ramo `feat/rainaldi-home-hero` conserva il punto di partenza. Apertura e registrazione precedenti sono in `assets/3d-building/processed/home/v4/before/`.

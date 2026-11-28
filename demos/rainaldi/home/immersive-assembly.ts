@@ -11,6 +11,10 @@ import {
 import { revealEnd } from "../../../components/rainaldi/hero-timeline";
 import { prepareAssembly } from "./assembly";
 
+export function immersiveAssemblyProgress(p: number) {
+  return 0.65 * Math.min(1, p / revealEnd) ** 1.22;
+}
+
 export function prepareImmersiveAssembly(scene: Object3D) {
   const assemble = prepareAssembly(scene);
   const vertices: number[] = [];
@@ -41,7 +45,7 @@ export function prepareImmersiveAssembly(scene: Object3D) {
 
   return (p: number) => {
     // Map the existing .65 endpoint onto .82 of the new scroll runway.
-    assemble(0.65 * Math.min(1, p / revealEnd) ** 1.22);
+    assemble(immersiveAssemblyProgress(p));
     const t = Math.min(1, p / 0.27);
     trace.visible = t < 1;
     trace.material.opacity = 0.47 * (1 - t * t * (3 - 2 * t));

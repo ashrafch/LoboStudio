@@ -8,6 +8,11 @@ import styles from "./home-hero.module.css";
 import immersiveStyles from "./immersive.module.css";
 import { ImmersiveComposition } from "./immersive";
 import { phases } from "./hero-timeline";
+import {
+  frameRevision,
+  type FrameMode,
+  type FrameProbe,
+} from "./frame-protocol";
 
 const labels = [
   "Vista d’insieme",
@@ -32,8 +37,10 @@ export function RainaldiCinematicHero({
   subtitle,
   intro,
   cta,
+  probe,
 }: {
-  mode: "construction" | "cinematic" | "immersive";
+  mode: FrameMode;
+  probe?: FrameProbe;
   title: string;
   subtitle: string;
   intro: string;
@@ -50,7 +57,7 @@ export function RainaldiCinematicHero({
     frame = useRef<HTMLIFrameElement>(null),
     listening = useRef(false);
   const reduced = useReducedPreference();
-  const [failed, setFailed] = useState(false),
+  const [failed, setFailed] = useState<"renderer" | "scene" | "timeout">(),
     [ready, setReady] = useState(false),
     [seen, setSeen] = useState(false),
     [chapter, setChapter] = useState(0);
@@ -61,13 +68,22 @@ export function RainaldiCinematicHero({
     target: host,
     offset: ["start 80px", "end end"],
   });
-  const send = useCallback((p: number) => {
-    if (listening.current && visible.current && !document.hidden)
-      frame.current?.contentWindow?.postMessage(
-        { channel: "rainaldi", progress: p, compact: compact.current },
-        location.origin,
-      );
-  }, []);
+  const send = useCallback(
+    (p: number) => {
+      if (listening.current && visible.current && !document.hidden)
+        frame.current?.contentWindow?.postMessage(
+          {
+            channel: "rainaldi",
+            revision: frameRevision,
+            mode,
+            progress: p,
+            compact: compact.current,
+          },
+          location.origin,
+        );
+    },
+    [mode],
+  );
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     send(p);
     let n = 0;
@@ -98,12 +114,18 @@ export function RainaldiCinematicHero({
         e.data?.channel !== "rainaldi"
       )
         return;
+      if (e.data.revision !== frameRevision || e.data.mode !== mode) {
+        // A cached renderer must never make the full model look like an assembly.
+        listening.current = false;
+        setFailed("renderer");
+        return;
+      }
       if (e.data.type === "listening") {
         listening.current = true;
         sync();
       }
       if (e.data.type === "ready") setReady(true);
-      if (e.data.type === "failed") setFailed(true);
+      if (e.data.type === "failed") setFailed("scene");
     }
     window.addEventListener("message", receive);
     q.addEventListener("change", sync);
@@ -115,11 +137,11 @@ export function RainaldiCinematicHero({
       q.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [scrollYProgress, send]);
+  }, [mode, scrollYProgress, send]);
   const motionActive = seen && !reduced && !failed;
   useEffect(() => {
     if (!motionActive || ready) return;
-    const timeout = window.setTimeout(() => setFailed(true), 25000);
+    const timeout = window.setTimeout(() => setFailed("timeout"), 25000);
     return () => clearTimeout(timeout);
   }, [motionActive, ready]);
   const attach = useCallback((el: HTMLIFrameElement | null) => {
@@ -184,7 +206,7 @@ export function RainaldiCinematicHero({
       {motionActive && (
         <iframe
           ref={attach}
-          src={"/__rainaldi/frame.html?mode=" + mode}
+          src={`/__rainaldi/frame.html?mode=${mode}&rev=${frameRevision}${probe ? "&probe=" + probe : ""}`}
           title="Modello tridimensionale Rainaldi"
           tabIndex={-1}
           aria-hidden="true"
@@ -206,7 +228,7 @@ export function RainaldiCinematicHero({
         <ImmersiveComposition
           progress={scrollYProgress}
           chapter={chapter}
-          still={failed}
+          still={Boolean(failed)}
           subtitle={subtitle}
           intro={intro}
           cta={cta}

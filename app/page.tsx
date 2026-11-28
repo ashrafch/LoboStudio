@@ -37,7 +37,7 @@ export const metadata = pageMetadata(
 export default async function Home({
   searchParams,
 }: {
-  searchParams: Promise<{ hero?: string }>;
+  searchParams: Promise<{ hero?: string; heroDebug?: string }>;
 }) {
   const configured = process.env.LOBO_RAINALDI_HERO;
   const enabled =
@@ -46,7 +46,8 @@ export default async function Home({
     (configured === "construction" ||
       configured === "cinematic" ||
       configured === "immersive");
-  const requested = enabled ? (await searchParams).hero : "original";
+  const query = enabled ? await searchParams : { hero: "original" };
+  const requested = query.hero;
   const mode =
     requested === "immersive" ||
     requested === "construction" ||
@@ -115,6 +116,13 @@ export default async function Home({
       subtitle={home?.subtitle || homeSubtitle}
       intro={home?.intro || pageDefaults.home.intro}
       cta={home?.cta || homeCta}
+      probe={
+        query.heroDebug === "fixed"
+          ? "fixed"
+          : query.heroDebug === "1"
+            ? "observe"
+            : undefined
+      }
     />
   );
   return (

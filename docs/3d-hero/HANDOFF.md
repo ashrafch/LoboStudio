@@ -176,3 +176,22 @@ Tre sessioni per modalità sulla stessa installazione Chrome e rete locale, con 
 - Safari/iOS, trackpad, telefono fisico e rete mobile restano da collaudare prima della preview cliente, con verifica dei diritti sul derivato e delle regole di accesso.
 
 Branch `feat/rainaldi-hero-4`, checkpoint `41225ef` per il layout e `cff5181` per la regia. La Fase 3 è sul branch `feat/rainaldi-home-hero` a `b0ddef4`.
+
+## Hero 4.0 · Correzione del renderer locale
+
+Il sintomo è stato riprodotto in Chrome servendo il bundle del commit `b0ddef4` all’iframe della Home 4.0. Il vecchio `frame.tsx` riconosceva la modalità `construction` e trattava `immersive` come una vista standard. Richiedeva quindi `model.glb` e muoveva la camera attorno al palazzo completo. La 3091 in una sessione nuova serviva già il bundle corretto, mentre gli URL del frame e dello script erano riutilizzabili dalla cache. La riproduzione identifica il comportamento con risorse di versioni miste. [Riproduzione](../../assets/3d-building/processed/home/v4/fix/stale-reproduction.png)
+
+- `components/rainaldi/frame-protocol.ts`, `home-hero.tsx` e `demos/rainaldi/home/frame.tsx` collegano la modalità e la revisione a ogni messaggio. La Home accetta il renderer dopo l’accordo su entrambi. In caso di incompatibilità, attiva il poster statico.
+- `demos/rainaldi/build.mjs` aggiunge l’impronta del bundle al suo URL. Il gateway locale serve HTML e JavaScript del frame con `Cache-Control: no-store`. Il GLB assembly mantiene digest e URL. `assembly.ts` verifica i 17 gruppi animati e il contesto fisso prima del primo fotogramma.
+- Il renderer immersive usa lo stesso montaggio della modalità construction. La curva 4.0 completa il montaggio all’82%. Il titolo della fase precedente sfuma prima dell’ingresso del successivo.
+- La diagnostica locale `?hero=immersive&heroDebug=1` aggiunge al canvas `data-rainaldi-frame` con stato dei gruppi, scala, progresso e posa. `heroDebug=fixed` mantiene la prima posa per verificare la geometria. I controlli restano esclusi dalla modalità normale.
+
+### Prove mirate
+
+`node scripts/rainaldi/assembly-regression.mjs` apre Chrome reale sulla 3091, verifica header e impronta, poi legge la scena del canvas nei sei punti. I gruppi visibili sono **2, 6, 10, 15, 18 e 18**. All’apertura si vedono il lotto e il basamento. Il fotovoltaico compare al termine della costruzione. Il test verifica il ritorno agli stessi stati, la rotellina, la prima posa dopo un caricamento ritardato fino al 40%, il rifiuto dei messaggi di un renderer vecchio e le modalità construction, cinematic e original.
+
+La transizione iniziale mantiene il riquadro allineato su desktop, mobile e landscape. Confermati i fallback con movimento ridotto, JavaScript spento, WebGL assente e download GLB interrotto. Tre prove sulla modalità normale a 1440 × 900 hanno misurato P95 fra 16,8 e 16,9 ms. Passano lint, TypeScript, build del renderer e della preview Docker, 8 test unitari e 15 E2E della fixture locale.
+
+[Screenshot dei sei progressi](../../assets/3d-building/processed/home/v4/fix/immersive-sequence.png) · [Stessi progressi a camera fissa](../../assets/3d-building/processed/home/v4/fix/fixed-camera-sequence.png) · [Video avanti e indietro](../../assets/3d-building/processed/home/v4/fix/rainaldi-reveal-fixed.webm)
+
+Per un ripristino immediato, aprire [la Fase 3 sulla 3091](http://127.0.0.1:3091/?hero=construction). Per renderla predefinita, impostare `$env:LOBO_RAINALDI_HERO = 'construction'` e riapplicare il Compose locale dopo aver costruito il renderer. La [Hero 4.0 corretta](http://127.0.0.1:3091/?hero=immersive) è attiva nella preview di sviluppo.
