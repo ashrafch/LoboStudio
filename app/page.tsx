@@ -43,9 +43,12 @@ export default async function Home({
   const enabled =
     localPreview &&
     !clientPreview &&
-    (configured === "construction" || configured === "cinematic");
+    (configured === "construction" ||
+      configured === "cinematic" ||
+      configured === "immersive");
   const requested = enabled ? (await searchParams).hero : "original";
   const mode =
+    requested === "immersive" ||
     requested === "construction" ||
     requested === "cinematic" ||
     requested === "original"
@@ -103,6 +106,17 @@ export default async function Home({
       },
     ];
   });
+  const hero = (
+    <RainaldiCinematicHero
+      mode={
+        mode === "immersive" || mode === "construction" ? mode : "cinematic"
+      }
+      title={home?.title || pageDefaults.home.title}
+      subtitle={home?.subtitle || homeSubtitle}
+      intro={home?.intro || pageDefaults.home.intro}
+      cta={home?.cta || homeCta}
+    />
+  );
   return (
     <>
       {localPreview && showExisting && !cinematic && (
@@ -111,16 +125,9 @@ export default async function Home({
           title={previewVideos["bologna-work-in-progress"].title}
         />
       )}
+      {cinematic && mode === "immersive" && hero}
       <div className="frame home" id="inizio-home">
-        {cinematic && (
-          <RainaldiCinematicHero
-            mode={mode === "construction" ? "construction" : "cinematic"}
-            title={home?.title || pageDefaults.home.title}
-            subtitle={home?.subtitle || homeSubtitle}
-            intro={home?.intro || pageDefaults.home.intro}
-            cta={home?.cta || homeCta}
-          />
-        )}
+        {cinematic && mode !== "immersive" && hero}
         <div
           id={cinematic ? "home-in-evidenza" : undefined}
           style={cinematic ? { scrollMarginTop: 80 } : undefined}

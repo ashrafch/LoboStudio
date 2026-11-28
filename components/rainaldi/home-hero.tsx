@@ -5,6 +5,9 @@ import { useScroll, useMotionValueEvent } from "motion/react";
 import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
 import styles from "./home-hero.module.css";
+import immersiveStyles from "./immersive.module.css";
+import { ImmersiveComposition } from "./immersive";
+import { phases } from "./hero-timeline";
 
 const labels = [
   "Vista d’insieme",
@@ -14,6 +17,7 @@ const labels = [
   "La copertura",
 ];
 const cinematicCuts = [0, 0.15, 0.35, 0.6, 0.85];
+const immersiveCuts = [0, ...phases.map((phase) => phase.at)];
 const assemblyCuts = [0, 0.13, 0.32, 0.54, 0.65];
 const assemblyLabels = [
   "Il basamento",
@@ -29,14 +33,19 @@ export function RainaldiCinematicHero({
   intro,
   cta,
 }: {
-  mode: "construction" | "cinematic";
+  mode: "construction" | "cinematic" | "immersive";
   title: string;
   subtitle: string;
   intro: string;
   cta: string;
 }) {
+  const immersive = mode === "immersive";
   const construction = mode === "construction";
-  const cuts = construction ? assemblyCuts : cinematicCuts;
+  const cuts = immersive
+    ? immersiveCuts
+    : construction
+      ? assemblyCuts
+      : cinematicCuts;
   const host = useRef<HTMLElement>(null),
     frame = useRef<HTMLIFrameElement>(null),
     listening = useRef(false);
@@ -118,83 +127,112 @@ export function RainaldiCinematicHero({
     listening.current = false;
     if (el) setReady(false);
   }, []);
+  const scene = (
+    <>
+      <picture>
+        {(construction || immersive) && !failed && (
+          <>
+            <source
+              media="(max-width: 800px) and (min-height: 441px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
+              srcSet={
+                immersive
+                  ? "/__rainaldi/v4/start-portrait.webp"
+                  : "/__rainaldi/start-portrait.webp"
+              }
+            />
+            <source
+              media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"
+              srcSet={
+                immersive
+                  ? "/__rainaldi/v4/start.webp"
+                  : "/__rainaldi/start.webp"
+              }
+            />
+          </>
+        )}
+        <img
+          src={
+            immersive
+              ? "/__rainaldi/v4/complete.webp"
+              : "/__rainaldi/poster.webp"
+          }
+          alt="Vista prospettica del palazzo Rainaldi"
+          fetchPriority="high"
+          className={ready && motionActive ? styles.hidden : undefined}
+        />
+      </picture>
+      {motionActive && (
+        <iframe
+          ref={attach}
+          src={
+            "/__rainaldi/frame.html?mode=" + (immersive ? "construction" : mode)
+          }
+          title="Modello tridimensionale Rainaldi"
+          tabIndex={-1}
+          aria-hidden="true"
+          style={{ opacity: ready ? 1 : 0 }}
+        />
+      )}
+    </>
+  );
   return (
     <section
       ref={host}
-      className={styles.sequence}
+      className={immersive ? immersiveStyles.sequence : styles.sequence}
       data-failed={failed || undefined}
       data-mode={mode}
       aria-label="Rainaldi"
       data-rainaldi={reduced || failed ? "static" : ready ? "ready" : "loading"}
     >
-      <div className={styles.sticky}>
-        <div className={styles.layout}>
-          <div className={styles.copy}>
-            <p className="eyebrow">Bologna</p>
-            <h1>{title}</h1>
-            <p className={styles.subtitle}>{subtitle}</p>
-            <p className={styles.intro}>{intro}</p>
-            <Link className={styles.cta} href="/progetti">
-              {cta} <span aria-hidden="true">↗</span>
-            </Link>
-          </div>
-          <figure className={styles.plate}>
-            <div className={styles.stage}>
-              <picture>
-                {construction && !failed && (
-                  <>
-                    <source
-                      media="(max-width: 800px) and (min-height: 441px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
-                      srcSet="/__rainaldi/start-portrait.webp"
-                    />
-                    <source
-                      media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"
-                      srcSet="/__rainaldi/start.webp"
-                    />
-                  </>
-                )}
-                <img
-                  src="/__rainaldi/poster.webp"
-                  alt="Vista prospettica del palazzo Rainaldi"
-                  fetchPriority="high"
-                  className={ready && motionActive ? styles.hidden : undefined}
-                />
-              </picture>
-              {motionActive && (
-                <iframe
-                  ref={attach}
-                  src={"/__rainaldi/frame.html?mode=" + mode}
-                  title="Modello tridimensionale Rainaldi"
-                  tabIndex={-1}
-                  aria-hidden="true"
-                  style={{ opacity: ready ? 1 : 0 }}
-                />
-              )}
+      {immersive ? (
+        <ImmersiveComposition
+          progress={scrollYProgress}
+          chapter={chapter}
+          still={failed}
+          subtitle={subtitle}
+          intro={intro}
+          cta={cta}
+          scene={scene}
+        />
+      ) : (
+        <div className={styles.sticky}>
+          <div className={styles.layout}>
+            <div className={styles.copy}>
+              <p className="eyebrow">Bologna</p>
+              <h1>{title}</h1>
+              <p className={styles.subtitle}>{subtitle}</p>
+              <p className={styles.intro}>{intro}</p>
+              <Link className={styles.cta} href="/progetti">
+                {cta} <span aria-hidden="true">↗</span>
+              </Link>
             </div>
-            <figcaption>
-              <strong>Rainaldi</strong>
-              <m.span
-                key={reduced || failed ? 0 : chapter}
-                initial={false}
-                animate={{ opacity: reduced ? 1 : [0.45, 1] }}
-              >
-                {reduced || failed
-                  ? labels[0]
-                  : (construction ? assemblyLabels : labels)[chapter]}
-              </m.span>
-            </figcaption>
-          </figure>
-        </div>
-        <div className={styles.bottom}>
-          <span className={styles.cue}>
-            {construction ? "Scorri per costruire" : "Scorri per esplorare"}
-          </span>
-          <a href="#home-in-evidenza">Progetti in evidenza ↓</a>
-          <div aria-hidden="true" className={styles.progress}>
-            <m.div style={{ scaleX: scrollYProgress }} />
+            <figure className={styles.plate}>
+              <div className={styles.stage}>{scene}</div>
+              <figcaption>
+                <strong>Rainaldi</strong>
+                <m.span
+                  key={reduced || failed ? 0 : chapter}
+                  initial={false}
+                  animate={{ opacity: reduced ? 1 : [0.45, 1] }}
+                >
+                  {reduced || failed
+                    ? labels[0]
+                    : (construction ? assemblyLabels : labels)[chapter]}
+                </m.span>
+              </figcaption>
+            </figure>
+          </div>
+          <div className={styles.bottom}>
+            <span className={styles.cue}>
+              {construction ? "Scorri per costruire" : "Scorri per esplorare"}
+            </span>
+            <a href="#home-in-evidenza">Progetti in evidenza ↓</a>
+            <div aria-hidden="true" className={styles.progress}>
+              <m.div style={{ scaleX: scrollYProgress }} />
+            </div>
           </div>
         </div>
-      </div>
+      )}
     </section>
   );
 }
