@@ -9,5 +9,5 @@
     "noEmit": true,
     "skipLibCheck": true
   },
-  "include": ["src.tsx", "cinematic"]
+  "include": ["src.tsx", "cinematic", "home"]
 }

@@ -1,0 +1,34 @@
+name: lobostudio-rainaldi-home
+services:
+  studio:
+    build:
+      context: ../..
+      target: preview
+    environment:
+      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-cinematic}
+      CMS_DB_PATH: /data/local.sqlite
+    tmpfs:
+      - /data:uid=1000,gid=1000
+    volumes:
+      - ../../assets/projects:/app/assets/projects:ro
+      - ../../assets/studio:/app/assets/studio:ro
+      - ../../assets/archive:/app/assets/archive:ro
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]
+  gateway:
+    image: nginx:stable-alpine
+    entrypoint: [nginx]
+    command: ["-g", "daemon off;"]
+    user: nginx
+    depends_on: [studio]
+    ports: ["127.0.0.1:3091:8080"]
+    volumes:
+      - ./nginx.conf:/etc/nginx/nginx.conf:ro
+      - ../../demos/rainaldi/dist/home/frame.html:/artifacts/frame.html:ro
+      - ../../demos/rainaldi/dist/home/frame.js:/artifacts/frame.js:ro
+      - ../../assets/3d-building/processed/rainaldi-web.glb:/artifacts/model.glb:ro
+      - ../../assets/3d-building/processed/rainaldi-poster.webp:/artifacts/poster.webp:ro
+    tmpfs: [/tmp]
+    read_only: true
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges:true]

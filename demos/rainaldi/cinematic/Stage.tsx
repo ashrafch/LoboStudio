@@ -11,9 +11,10 @@ type Props = {
   onReady: () => void;
   onFailure: () => void;
   compact: boolean;
+  modelUrl?: string;
 };
-function Model({ progress, onReady, compact }: Props) {
-  const { scene } = useLoader(GLTFLoader, "/model.glb", (loader) =>
+function Model({ progress, onReady, compact, modelUrl = "/model.glb" }: Props) {
+  const { scene } = useLoader(GLTFLoader, modelUrl, (loader) =>
     loader.setMeshoptDecoder(MeshoptDecoder),
   );
   const { camera, gl, size, invalidate, setDpr } = useThree();

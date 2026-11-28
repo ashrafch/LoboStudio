@@ -25,3 +25,11 @@ await build({
   define: { "process.env.NODE_ENV": '"production"' },
 });
 await copyFile("cinematic/index.html", "dist/cinematic/index.html");
+await build({
+  entryPoints: ["home/frame.tsx"],
+  outfile: "dist/home/frame.js",
+  bundle: true,
+  minify: true,
+  define: { "process.env.NODE_ENV": '"production"' },
+});
+await copyFile("home/frame.html", "dist/home/frame.html");

@@ -1,3 +1,4 @@
+import { RainaldiCinematicHero } from "@/components/rainaldi/home-hero";
 import {
   pageDefaults,
   homeSubtitle,
@@ -6,7 +7,12 @@ import {
 import Link from "next/link";
 import { pageMetadata } from "@/content/metadata";
 import { site } from "@/content/site";
-import { categories, localPreview, mediaUrl } from "@/content/projects";
+import {
+  categories,
+  clientPreview,
+  localPreview,
+  mediaUrl,
+} from "@/content/projects";
 import { pageContent, publicProjects } from "@/content/cms/public";
 import { ContentBlocks } from "@/components/content-blocks";
 import { Featured } from "@/components/featured";
@@ -28,7 +34,16 @@ export const metadata = pageMetadata(
   site.description,
 );
 
-export default async function Home() {
+export default async function Home({
+  searchParams,
+}: {
+  searchParams: Promise<{ hero?: string }>;
+}) {
+  const enabled =
+    localPreview &&
+    !clientPreview &&
+    process.env.LOBO_RAINALDI_HERO === "cinematic";
+  const cinematic = enabled && (await searchParams).hero !== "original";
   const [projects, home, servicePage] = await Promise.all([
     publicProjects(localPreview),
     pageContent("home"),
@@ -82,27 +97,47 @@ export default async function Home() {
   });
   return (
     <>
-      {localPreview && showExisting && (
+      {localPreview && showExisting && !cinematic && (
         <FilmIntro
           src="/anteprima-media/bologna-work-in-progress"
           title={previewVideos["bologna-work-in-progress"].title}
         />
       )}
       <div className="frame home" id="inizio-home">
-        <div className={featuredSlides.length ? "cover has-photo" : "cover"}>
-          <HeroReveal className="cover-copy">
-            <p className="eyebrow" data-hero-line>
-              {localPreview ? "Bologna" : "Studio di ingegneria"}
-            </p>
-            <h1 data-hero-line>{home?.title || pageDefaults.home.title}</h1>
-            <p className="cover-subtitle" data-hero-line>
-              {home?.subtitle || homeSubtitle}
-            </p>
-            <p data-hero-line>{home?.intro || pageDefaults.home.intro}</p>
-            <Link className="underlined" href="/progetti" data-hero-line>
-              {home?.cta || homeCta} →
-            </Link>
-          </HeroReveal>
+        {cinematic && (
+          <RainaldiCinematicHero
+            title={home?.title || pageDefaults.home.title}
+            subtitle={home?.subtitle || homeSubtitle}
+            intro={home?.intro || pageDefaults.home.intro}
+            cta={home?.cta || homeCta}
+          />
+        )}
+        <div
+          id="home-in-evidenza"
+          style={{ scrollMarginTop: 80 }}
+          className={
+            cinematic
+              ? "cover"
+              : featuredSlides.length
+                ? "cover has-photo"
+                : "cover"
+          }
+        >
+          {!cinematic && (
+            <HeroReveal className="cover-copy">
+              <p className="eyebrow" data-hero-line>
+                {localPreview ? "Bologna" : "Studio di ingegneria"}
+              </p>
+              <h1 data-hero-line>{home?.title || pageDefaults.home.title}</h1>
+              <p className="cover-subtitle" data-hero-line>
+                {home?.subtitle || homeSubtitle}
+              </p>
+              <p data-hero-line>{home?.intro || pageDefaults.home.intro}</p>
+              <Link className="underlined" href="/progetti" data-hero-line>
+                {home?.cta || homeCta} →
+              </Link>
+            </HeroReveal>
+          )}
           <Featured slides={featuredSlides} />
         </div>
         {showExisting && (

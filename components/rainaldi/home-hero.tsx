@@ -1,0 +1,168 @@
+"use client";
+import Link from "next/link";
+import { useCallback, useEffect, useRef, useState } from "react";
+import { useScroll, useMotionValueEvent } from "motion/react";
+import * as m from "motion/react-m";
+import { useReducedPreference } from "../motion/settings";
+import styles from "./home-hero.module.css";
+
+const labels = [
+  "Vista d’insieme",
+  "I prospetti",
+  "Le logge",
+  "Lo spigolo",
+  "La copertura",
+];
+const cuts = [0, 0.15, 0.35, 0.6, 0.85];
+export function RainaldiCinematicHero({
+  title,
+  subtitle,
+  intro,
+  cta,
+}: {
+  title: string;
+  subtitle: string;
+  intro: string;
+  cta: string;
+}) {
+  const host = useRef<HTMLElement>(null),
+    frame = useRef<HTMLIFrameElement>(null),
+    listening = useRef(false);
+  const reduced = useReducedPreference();
+  const [failed, setFailed] = useState(false),
+    [ready, setReady] = useState(false),
+    [seen, setSeen] = useState(false),
+    [chapter, setChapter] = useState(0);
+  const visible = useRef(false),
+    last = useRef(0),
+    compact = useRef(false);
+  const { scrollYProgress } = useScroll({
+    target: host,
+    offset: ["start 80px", "end end"],
+  });
+  const send = useCallback((p: number) => {
+    if (listening.current && visible.current && !document.hidden)
+      frame.current?.contentWindow?.postMessage(
+        { channel: "rainaldi", progress: p, compact: compact.current },
+        location.origin,
+      );
+  }, []);
+  useMotionValueEvent(scrollYProgress, "change", (p) => {
+    send(p);
+    let n = 0;
+    while (n < cuts.length - 1 && p >= cuts[n + 1]) n++;
+    if (n !== last.current) {
+      last.current = n;
+      setChapter(n);
+    }
+  });
+  useEffect(() => {
+    const q = matchMedia("(max-width:800px), (max-height:440px)");
+    const sync = () => {
+      compact.current = q.matches;
+      send(scrollYProgress.get());
+    };
+    const observe = new IntersectionObserver(([e]) => {
+      visible.current = e.isIntersecting;
+      if (e.isIntersecting) {
+        setSeen(true);
+        sync();
+      }
+    });
+    if (host.current) observe.observe(host.current);
+    function receive(e: MessageEvent) {
+      if (
+        e.origin !== location.origin ||
+        e.source !== frame.current?.contentWindow ||
+        e.data?.channel !== "rainaldi"
+      )
+        return;
+      if (e.data.type === "listening") {
+        listening.current = true;
+        sync();
+      }
+      if (e.data.type === "ready") setReady(true);
+      if (e.data.type === "failed") setFailed(true);
+    }
+    window.addEventListener("message", receive);
+    q.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    sync();
+    return () => {
+      observe.disconnect();
+      window.removeEventListener("message", receive);
+      q.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+    };
+  }, [scrollYProgress, send]);
+  const motionActive = seen && !reduced && !failed;
+  useEffect(() => {
+    if (!motionActive || ready) return;
+    const timeout = window.setTimeout(() => setFailed(true), 25000);
+    return () => clearTimeout(timeout);
+  }, [motionActive, ready]);
+  const attach = useCallback((el: HTMLIFrameElement | null) => {
+    frame.current = el;
+    listening.current = false;
+    if (el) setReady(false);
+  }, []);
+  return (
+    <section
+      ref={host}
+      className={styles.sequence}
+      data-failed={failed || undefined}
+      aria-label="Rainaldi"
+      data-rainaldi={reduced || failed ? "static" : ready ? "ready" : "loading"}
+    >
+      <div className={styles.sticky}>
+        <div className={styles.layout}>
+          <div className={styles.copy}>
+            <p className="eyebrow">Bologna</p>
+            <h1>{title}</h1>
+            <p className={styles.subtitle}>{subtitle}</p>
+            <p className={styles.intro}>{intro}</p>
+            <Link className={styles.cta} href="/progetti">
+              {cta} <span aria-hidden="true">↗</span>
+            </Link>
+          </div>
+          <figure className={styles.plate}>
+            <div className={styles.stage}>
+              <img
+                src="/__rainaldi/poster.webp"
+                alt="Vista prospettica del palazzo Rainaldi"
+                fetchPriority="high"
+                className={ready && motionActive ? styles.hidden : undefined}
+              />
+              {motionActive && (
+                <iframe
+                  ref={attach}
+                  src="/__rainaldi/frame.html"
+                  title="Modello tridimensionale Rainaldi"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  style={{ opacity: ready ? 1 : 0 }}
+                />
+              )}
+            </div>
+            <figcaption>
+              <strong>Rainaldi</strong>
+              <m.span
+                key={reduced || failed ? 0 : chapter}
+                initial={false}
+                animate={{ opacity: reduced ? 1 : [0.45, 1] }}
+              >
+                {labels[reduced || failed ? 0 : chapter]}
+              </m.span>
+            </figcaption>
+          </figure>
+        </div>
+        <div className={styles.bottom}>
+          <a href="#home-in-evidenza">Progetti in evidenza ↓</a>
+          <div aria-hidden="true" className={styles.progress}>
+            <m.div style={{ scaleX: scrollYProgress }} />
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}

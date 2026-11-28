@@ -62,3 +62,7 @@ Demo di ispezione su [127.0.0.1:3090](http://127.0.0.1:3090/). Il GLB servito co
 ## 24 novembre 2026 · credito del sito
 
 - Il footer include «Realizzazione web · Ashraf Chouikh». Verificati la resa e il contrasto a sei larghezze tra 360 e 1920 px nella preview locale sulla 3080. Build e typecheck superati. Otto unit test e sette prove Playwright di produzione superati.
+
+## 28 novembre 2026 · Rainaldi, integrazione locale
+
+Milestone A verificata sul branch `feat/rainaldi-home-hero`. La Home cinematografica sulla porta 3091 riusa il modello e la camera della Fase 2. Il flag server agisce nella sola preview di sviluppo dedicata. Il primo collaudo Chrome ha caricato il canvas nella Home con titolo CMS e CTA. Build del renderer e della preview Docker, TypeScript e test unitari eseguiti. Le viste iniziali della Home originale sono in `assets/3d-building/processed/home/`.
