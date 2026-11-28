@@ -66,7 +66,7 @@ export function ImmersiveComposition({
           opening
           active={chapter === 0}
         >
-          <p className={styles.kicker}>Bologna</p>
+          <p className={styles.kicker}>Rainaldi · Bologna</p>
           <h1>
             <span>Lobo</span> <span>Studio</span>
           </h1>

@@ -130,6 +130,12 @@ export function RainaldiCinematicHero({
   const scene = (
     <>
       <picture>
+        {immersive && !failed && (
+          <source
+            media="(max-height: 440px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
+            srcSet="/__rainaldi/v4/start-landscape.webp"
+          />
+        )}
         {(construction || immersive) && !failed && (
           <>
             <source
@@ -150,6 +156,18 @@ export function RainaldiCinematicHero({
             />
           </>
         )}
+        {immersive && (
+          <>
+            <source
+              media="(max-height: 440px)"
+              srcSet="/__rainaldi/v4/complete-landscape.webp"
+            />
+            <source
+              media="(max-width: 800px)"
+              srcSet="/__rainaldi/v4/complete-portrait.webp"
+            />
+          </>
+        )}
         <img
           src={
             immersive
@@ -158,15 +176,15 @@ export function RainaldiCinematicHero({
           }
           alt="Vista prospettica del palazzo Rainaldi"
           fetchPriority="high"
-          className={ready && motionActive ? styles.hidden : undefined}
+          className={
+            !immersive && ready && motionActive ? styles.hidden : undefined
+          }
         />
       </picture>
       {motionActive && (
         <iframe
           ref={attach}
-          src={
-            "/__rainaldi/frame.html?mode=" + (immersive ? "construction" : mode)
-          }
+          src={"/__rainaldi/frame.html?mode=" + mode}
           title="Modello tridimensionale Rainaldi"
           tabIndex={-1}
           aria-hidden="true"

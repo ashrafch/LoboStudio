@@ -5,7 +5,7 @@ services:
       context: ../..
       target: preview
     environment:
-      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-construction}
+      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-immersive}
       CMS_DB_PATH: /data/local.sqlite
     tmpfs:
       - /data:uid=1000,gid=1000

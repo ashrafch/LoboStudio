@@ -3,15 +3,21 @@
   --rainaldi-screen: calc(100svh - var(--rainaldi-top));
   --rainaldi-gutter: clamp(24px, 5.2vw, 110px);
   position: relative;
-  height: calc(var(--rainaldi-screen) + 212svh);
+  height: calc(var(--rainaldi-screen) + 188svh);
   color: #252824;
+}
+:global(body):has(.sequence) :global(.preview-note) {
+  position: absolute;
+  inset-inline: 0;
+  z-index: 1;
 }
 .sticky {
   position: sticky;
   top: var(--rainaldi-top);
   height: var(--rainaldi-screen);
   isolation: isolate;
-  background: linear-gradient(155deg, #e3e7df, #f1eee4 64%, #e1dacf);
+  --rainaldi-sky: linear-gradient(155deg, #e3e7df, #f1eee4 64%, #e1dacf);
+  background: var(--rainaldi-sky);
 }
 .canvas,
 .canvas img,
@@ -33,6 +39,10 @@
 .canvas iframe,
 .veil {
   pointer-events: none;
+}
+.canvas iframe {
+  background: var(--rainaldi-sky);
+  transition: opacity 160ms ease-out;
 }
 .veil {
   background: linear-gradient(
@@ -56,12 +66,15 @@
 }
 .brand h1,
 .chapter h2 {
-  font-family: var(--font-display), Manrope, sans-serif;
+  font-family: var(--display);
   font-weight: 700;
   font-size: clamp(4.2rem, 8vw, 10rem);
   line-height: 0.87;
-  letter-spacing: -0.082em;
+  letter-spacing: -0.07em;
   margin: 0.24em 0 0.23em;
+}
+.brand h1 {
+  text-transform: uppercase;
 }
 .brand h1 span {
   display: block;
@@ -146,7 +159,10 @@
     bottom: clamp(75px, 12vh, 136px);
   }
   .brand h1 {
-    font-size: clamp(3.5rem, 11vw, 7rem);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 0.16em;
+    font-size: clamp(2.9rem, 10vw, 7rem);
   }
   .brand h1 span {
     display: inline;

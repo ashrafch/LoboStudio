@@ -4,8 +4,11 @@ import { motionValue } from "motion/react";
 import Stage from "../cinematic/Stage";
 
 import { prepareAssembly } from "./assembly";
-const construction =
-  new URLSearchParams(location.search).get("mode") === "construction";
+import { immersivePose } from "./immersive-camera";
+import { prepareImmersiveAssembly } from "./immersive-assembly";
+const mode = new URLSearchParams(location.search).get("mode");
+const immersive = mode === "immersive";
+const construction = mode === "construction";
 const progress = motionValue(0);
 const notify = (type: string) =>
   parent.postMessage({ channel: "rainaldi", type }, location.origin);
@@ -72,11 +75,19 @@ function Frame() {
         onReady={() => requestAnimationFrame(() => notify("ready"))}
         onFailure={() => notify("failed")}
         modelUrl={
-          construction
+          construction || immersive
             ? "/__rainaldi/construction.glb"
             : "/__rainaldi/model.glb"
         }
-        prepare={construction ? prepareAssembly : undefined}
+        prepare={
+          immersive
+            ? prepareImmersiveAssembly
+            : construction
+              ? prepareAssembly
+              : undefined
+        }
+        cameraPose={immersive ? immersivePose : undefined}
+        maxDpr={immersive ? 1 : undefined}
         cameraProgress={construction ? assemblyCameraProgress : undefined}
         aimOffset={
           construction

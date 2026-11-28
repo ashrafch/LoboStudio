@@ -4,6 +4,8 @@
 
 La variante locale `?hero=immersive` occupa l’intera larghezza e 820 px sotto la navbar nel viewport di 1440 × 900. Logo della navbar, CTA esistenti e titoli editoriali verificati in Chrome. Il ramo `feat/rainaldi-home-hero` conserva il punto di partenza. Apertura e registrazione precedenti sono in `assets/3d-building/processed/home/v4/before/`.
 
+La regia usa otto pose, dagli ingombri dei solai in apertura alla vista del fotovoltaico. La costruzione occupa l’82% della sequenza e i titoli seguono lo stesso progresso. Il GLB servito conserva il digest della Fase 3 e tutti i 18 gruppi. Nel controllo a 1440 × 900, i sei fotogrammi corrispondono pixel per pixel nei due sensi. [Storyboard 4.0](3d-hero/HERO_4_STORYBOARD.md)
+
 ## 28 novembre 2026 · Rainaldi, Fase 3
 
 La Home locale sulla 3091 offre [Construction Reveal](http://127.0.0.1:3091/?hero=construction), [edificio completo](http://127.0.0.1:3091/?hero=cinematic) e [hero fotografica](http://127.0.0.1:3091/?hero=original). Il Reveal anima i 18 gruppi Vectorworks dalla base al fotovoltaico e conclude sulla vista d’insieme. I poster desktop e mobile derivano dal primo fotogramma. La prova con GLB ritardato conferma che il renderer parte dalla posizione di scroll già raggiunta.

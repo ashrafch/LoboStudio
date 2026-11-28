@@ -21,6 +21,12 @@ type Props = {
   cameraProgress?: (progress: number) => number;
   elevation?: (progress: number) => number;
   aimOffset?: (progress: number) => number;
+  cameraPose?: (
+    camera: PerspectiveCamera,
+    progress: number,
+    aspect: number,
+  ) => void;
+  maxDpr?: number;
 };
 function Model({
   progress,
@@ -31,6 +37,7 @@ function Model({
   cameraProgress,
   aimOffset,
   elevation,
+  cameraPose,
 }: Props) {
   const { scene } = useLoader(GLTFLoader, modelUrl, (loader) =>
     loader.setMeshoptDecoder(MeshoptDecoder),
@@ -55,14 +62,17 @@ function Model({
   useFrame((_, dt) => {
     const p = progress.get();
     updateAssembly?.(p);
-    pose(
-      camera as PerspectiveCamera,
-      cameraProgress?.(p) ?? p,
-      size.width / size.height,
-      compact,
-      aimOffset?.(p) ?? 0,
-      elevation?.(p) ?? 0,
-    );
+    if (cameraPose)
+      cameraPose(camera as PerspectiveCamera, p, size.width / size.height);
+    else
+      pose(
+        camera as PerspectiveCamera,
+        cameraProgress?.(p) ?? p,
+        size.width / size.height,
+        compact,
+        aimOffset?.(p) ?? 0,
+        elevation?.(p) ?? 0,
+      );
     if (!ready.current) {
       ready.current = true;
       onReady();
@@ -89,7 +99,7 @@ export default function Stage(props: Props) {
       <Canvas
         frameloop="demand"
         shadows={!compact}
-        dpr={[1, compact ? 1 : 1.5]}
+        dpr={[1, props.maxDpr ?? (compact ? 1 : 1.5)]}
         camera={{ near: 0.15, far: 160 }}
         gl={{
           alpha: true,

@@ -1,6 +1,6 @@
 import { Vector3, MathUtils, PerspectiveCamera } from "three";
 
-import { keys, type Key } from "./chapters";
+import { keys as defaultKeys, type Key } from "./chapters";
 // Nonuniform cubic Hermite interpolation. Derivatives use the same scroll
 // parameter on both sides of each knot, including a scroll-direction change.
 const aim = new Vector3();
@@ -11,6 +11,8 @@ export function pose(
   compact: boolean,
   targetOffsetY = 0,
   elevation = 0,
+  keys = defaultKeys,
+  aspectFloor = compact ? 1.13 : 1.08,
 ) {
   const progress = MathUtils.clamp(p, 0, 1);
   let i = 0;
@@ -44,7 +46,7 @@ export function pose(
       value((k) => k.target[j]),
     );
   }
-  const distanceScale = Math.max(1, (compact ? 1.13 : 1.08) / aspect);
+  const distanceScale = Math.max(1, aspectFloor / aspect);
   camera.position.sub(aim).multiplyScalar(distanceScale).add(aim);
   camera.position.y += elevation;
   aim.y += targetOffsetY;
