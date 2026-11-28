@@ -1,5 +1,11 @@
 # Stato corrente
 
+## 28 novembre 2026 · Rainaldi, Fase 3
+
+La Home locale sulla 3091 offre [Construction Reveal](http://127.0.0.1:3091/?hero=construction), [edificio completo](http://127.0.0.1:3091/?hero=cinematic) e [hero fotografica](http://127.0.0.1:3091/?hero=original). Il Reveal anima i 18 gruppi Vectorworks dalla base al fotovoltaico e conclude sulla vista d’insieme. I poster desktop e mobile derivano dal primo fotogramma. La prova con GLB ritardato conferma che il renderer parte dalla posizione di scroll già raggiunta.
+
+Il collaudo copre cinque viewport, scorrimento nei due sensi, tastiera, rotellina, touch emulato, movimento ridotto e fallback. Build Docker, TypeScript, lint, 8 unit e 15 E2E della copia di riferimento superati. Le due aspettative sull’ordine editoriale sulla 3080 restano legate ai dati di riferimento. Il flag 3D resta disattivato fuori dalla preview di sviluppo. [Misure, confronti e rollback](3d-hero/HANDOFF.md#fase-3--hero-rainaldi-nella-home)
+
 ## 27 novembre 2026 · Rainaldi, Fase 2
 
 La [demo cinematografica locale](http://127.0.0.1:3090/cinematic/) usa cinque capitoli e una camera reversibile controllata dallo scroll. La [demo tecnica](http://127.0.0.1:3090/) conserva rotazione e zoom. Collaudati cinque viewport, fallback, tastiera e touch emulato. Screenshot, video e misure sono nell’archivio privato. Commit della regia `e3bdf91`. [Storyboard](3d-hero/CINEMATIC_STORYBOARD.md) · [Risultati e rollback](3d-hero/HANDOFF.md)

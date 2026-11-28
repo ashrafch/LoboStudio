@@ -1,10 +1,10 @@
 # Prossimi passi
 
-## Rainaldi · prima dell’integrazione nella hero
+## Rainaldi · prima della preview cliente
 
-1. Far rivedere allo studio le cinque scene e la resa dei materiali. Concordare la vista di apertura, il dettaglio e il testo finale. [Demo](http://127.0.0.1:3090/cinematic/) · [Storyboard](3d-hero/CINEMATIC_STORYBOARD.md)
-2. Collaudare Safari/iOS, un telefono reale e una rete mobile. Usare le misure desktop e il poster come riferimento. Verificare i diritti per un GLB scaricabile dal browser.
-3. Solo dopo approvazione, provare la Fase 3 dietro un’opzione disattivata di default. Verificare entrambe le modalità della hero con contenuti CMS, navigazione, movimento ridotto e budget della Home. [Handoff](3d-hero/HANDOFF.md)
+1. Far rivedere allo studio la costruzione e la resa dei materiali sulla Home locale. Confermare inquadratura iniziale e didascalie. [Preview](http://127.0.0.1:3091/?hero=construction) · [Handoff](3d-hero/HANDOFF.md#fase-3--hero-rainaldi-nella-home)
+2. Collaudare Safari/iOS, un telefono fisico di fascia media e una rete mobile. Confrontare tempi di avvio, fluidità e poster con le misure locali.
+3. Verificare l’autorizzazione a distribuire il derivato GLB scaricabile. Dopo approvazione, verificare in un ambiente riservato la separazione dalle copie editoriali, le regole di accesso del modello, la cache, il fallback e il rollback. Usare la hero fotografica come impostazione predefinita fino al collaudo.
 
 ## Collaudo e pubblicazione del sito
 

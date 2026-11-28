@@ -76,3 +76,64 @@ A 1440 × 900 una prova separata con timer GPU WebGL ha rilevato 6,59 ms mediani
 Con working tree pulito, per ripristinare la sola ispezione passare al branch `feat/rainaldi-inspection` al commit `531da3d`. Da `demos/rainaldi/`, eseguire `npm ci`, `npm run build` e `docker compose up -d --build inspection`. Per riattivare entrambe le pagine ripetere sul branch cinematico. Il rollback riguarda il servizio di demo sulla 3090.
 
 Prima di integrare la sequenza nella hero, far approvare allo studio prospetti, testi e finiture. Provare Safari/iOS e un telefono fisico di fascia media su rete mobile, quindi decidere le soglie per preferire il poster. Verificare i diritti di distribuzione del derivato. Per il primo collaudo nell’MVP usare un’opzione disattivata di default e conservare hero fotografica, CTA e contenuti CMS come percorso di ripristino.
+
+## Fase 3 · Hero Rainaldi nella Home
+
+| Modalità | Anteprima locale |
+| --- | --- |
+| Fotografica | [Hero originale](http://127.0.0.1:3091/?hero=original) |
+| Cinematografica | [Edificio completo](http://127.0.0.1:3091/?hero=cinematic) |
+| Costruzione progressiva | [Construction Reveal](http://127.0.0.1:3091/?hero=construction) |
+
+### Sequenza, asset e file
+
+- `app/page.tsx` seleziona la variante dietro un flag server riservato alla preview locale di sviluppo. Le varianti 3D usano il titolo, il sottotitolo, l’introduzione e la CTA del CMS. Il film di apertura è disponibile nel carosello e salta l’autoplay nella prima vista 3D. Il collegamento in fondo alla hero porta direttamente a Progetti in evidenza.
+- `components/rainaldi/home-hero.tsx` e il modulo CSS gestiscono poster, layout e passaggio del progresso Motion al renderer. Gateway e iframe sono sulla stessa origine. Il frame verifica l’origine e la finestra che invia lo scroll, disegna su richiesta durante la visibilità della hero e si smonta al fallback. DPR massimo 1,5 su desktop e 1 sul layout compatto. Layout con movimento ridotto statico e poster dell’edificio completo.
+- `demos/rainaldi/home/` rimappa i 3.809 pezzi della selezione ai livelli della gerarchia Vectorworks nel GLB di riferimento. I 18 gruppi crescono dalla propria base con una curva morbida guidata dallo scroll. I file in `demos/rainaldi/cinematic/` riusano gli otto keyframe. Nel Reveal la camera tiene in campo la crescita, poi percorre i dettagli e torna alla vista d’insieme. Facciate, logge, serramenti e fotovoltaico conservano le superfici e i materiali della selezione.
+- `rainaldi-construction.glb` pesa 6.041.548 byte contro 4.869.236 byte di `rainaldi-web.glb`. Contiene 90 mesh, 828.081 triangoli, 23 materiali e 16 immagini. Validazione glTF a zero errori, anche dopo decodifica Meshopt, con 11 avvisi sui tangenti. In entrambi i GLB l’unico materiale con alpha blend è Vetro Grigio Rainaldi con alpha 0,5. I checksum HTTP coincidono con i file locali. I GLB e i poster rimangono nell’archivio asset privato escluso da Git e dalla build del sito.
+- `docker/rainaldi-home/` avvia l’istanza di test su 127.0.0.1. I bind degli asset sono in sola lettura e i dati di riferimento del CMS risiedono in una directory temporanea. `scripts/rainaldi/home-check.mjs` ripete le verifiche browser e scrive gli artefatti di QA nell’archivio privato.
+
+### Avvio e rollback della preview locale
+
+Dalla root, con dipendenze installate via `npm ci` alla root e in `demos/rainaldi`, riusa i derivati preparati nella Fase 1 e nella Fase 3. Se manca solo il derivato per la costruzione, esegui `node demos/rainaldi/home/prepare-construction.mjs` con `rainaldi-reference.glb`, `rainaldi-selection.glb` e `rainaldi-poster.webp` già disponibili in `assets/3d-building/processed/`. Per avviare il container servono entrambi i file `home/start.webp` e `home/start-portrait.webp`. Se manca uno dei due ma il GLB è già pronto, usa una copia di `rainaldi-poster.webp` come file temporaneo. Dopo che la Home risponde sulla 3091, il comando di cattura li rigenera dalla scena.
+
+```powershell
+npm --prefix demos/rainaldi run build
+docker compose -f docker/rainaldi-home/compose.yaml up -d --build
+node scripts/rainaldi/home-check.mjs poster
+```
+
+Il Compose dedicato preimposta `construction`. Nella stessa shell si può impostare `$env:LOBO_RAINALDI_HERO = 'cinematic'` oppure `'construction'` e riapplicare il Compose. Nelle due modalità 3D i link `?hero=` consentono il confronto. Per ripristinare la Home fotografica su tutta la porta 3091 imposta `$env:LOBO_RAINALDI_HERO = 'original'` ed esegui il comando seguente. Il valore disattiva anche gli override via query.
+
+```powershell
+docker compose -f docker/rainaldi-home/compose.yaml up -d --force-recreate studio gateway
+```
+
+Per chiudere la preview dedicata usa `docker compose -f docker/rainaldi-home/compose.yaml stop`. Il flag resta disattivato in produzione e nella preview cliente.
+
+### Prove visive e misure
+
+In `assets/3d-building/processed/home/` trovi `assembly-storyboard.png`, gli scatti desktop e mobile `construction-*` ai sei progressi, `hero-comparison.png`, `construction-scroll.webm` e `performance-home.json`. Le misure si riferiscono a Chrome sul PC di sviluppo, con browser emulato a 375 × 812 e rete locale. Il P95 misura la cadenza di 60 requestAnimationFrame durante uno scroll programmato. Il tempo di modello pronto include inizializzazione, trasferimento, decodifica e primo fotogramma. Per la hero originale conta il dato di LCP.
+
+
+| Viewport | Hero | LCP | Modello pronto | P95 frame | Video richiesti all’avvio |
+| --- | --- | ---: | ---: | ---: | ---: |
+| 1440 × 900 | Originale | 772 ms | — | 16,8 ms | 1 |
+| 1440 × 900 | Cinematografica | 492 ms | 2,81 s | 17,1 ms | 0 |
+| 1440 × 900 | Construction Reveal | 404 ms | 2,33 s | 16,9 ms | 0 |
+| 375 × 812 | Originale | 360 ms | — | 16,9 ms | 1 |
+| 375 × 812 | Cinematografica | 404 ms | 2,46 s | 16,8 ms | 0 |
+| 375 × 812 | Construction Reveal | 384 ms | 2,28 s | 16,8 ms | 0 |
+
+CLS massimo del Reveal 0,00013. Le due modalità 3D ritardano il GLB fino alla visibilità della hero. La misura locale del trasferimento GLB è 112–135 ms per la costruzione. I tempi effettivi su rete mobile restano da misurare.
+
+### Accettazione e limiti
+
+- Chrome a 1920 × 1080, 1440 × 900, 768 × 1024, 375 × 812 e 667 × 320 senza overflow orizzontale o errori JavaScript durante il percorso normale. Verificati rotellina, touch emulato e accesso alla sezione successiva da tastiera.
+- Desktop e mobile hanno ricevuto lo stesso progresso all’andata e al ritorno nei sei punti. Differenza media massima tra fotogrammi abbinati 0,07 su 255, agli spigoli antialias al punto iniziale. Ritardando il GLB fino al 40%, la prima vista corrisponde al 40% già raggiunto. A scroll zero la differenza media tra poster e primo frame è 1,67 su desktop e 0,95 su mobile, con lo stesso riquadro.
+- Fallback dell’edificio completo verificato con movimento ridotto, WebGL indisponibile e GLB interrotto. Con movimento ridotto il browser non richiede il GLB e accorcia la hero.
+- Passano build del renderer e delle immagini Docker preview e standalone, TypeScript, lint, 8 test unitari e 15 E2E sulla copia di riferimento. Lo standalone serve la hero originale anche con flag impostato e risponde `404` alla richiesta del GLB.
+- Riprodotte separatamente sulla preview editoriale 3080 due aspettative dipendenti dall’ordine. L’ordine corrente mostra Torri Spadini all’inizio e Secchetto dopo un avanzamento, mentre i test si aspettano Residenza con giardino all’inizio e Torri Spadini dopo un avanzamento. Entrambe le specifiche passano sui dati di riferimento. Log in `e2e-editor-order.log`.
+- Prima della preview cliente restano la revisione dello studio, il collaudo Safari/iOS e su telefono fisico con rete mobile, la conferma dei diritti di distribuzione del GLB e la verifica dei controlli di accesso. [Prossimi passi](../NEXT_STEPS.md)
+
+Branch `feat/rainaldi-home-hero`. Integrazione locale `4d6f145`, gruppi Vectorworks `fe83810`, regia sincronizzata, poster e script di verifica `9ffb043`.
