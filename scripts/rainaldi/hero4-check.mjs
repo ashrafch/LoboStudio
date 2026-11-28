@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 const root = "assets/3d-building/processed/home/v4";
 const base = "http://127.0.0.1:3091/";
-const shot = [0, 0.2, 0.4, 0.66, 0.85, 1];
+const shot = [0, 0.2, 0.4, 0.66, 0.76, 0.85, 1];
 const sizes = [
   [1440, 900],
   [375, 812],
@@ -24,7 +24,8 @@ const viewport = (width, height) => ({ width, height });
 const scene = (page) => page.locator("[data-mode=immersive] figure");
 const hero = (page) => page.locator("[data-rainaldi]");
 const strip = {
-  style: "[data-mode=immersive] figure ~ div, .preview-note { visibility: hidden !important }",
+  style:
+    "[data-mode=immersive] figure ~ div, .preview-note { visibility: hidden !important }",
 };
 const url = (mode) => base + "?hero=" + mode;
 await mkdir(join(root, "posters"), { recursive: true });
@@ -130,6 +131,22 @@ try {
         expect(delta, "reversed at " + w + " / " + p).toBeLessThan(0.5);
         reversed.push(+delta.toFixed(3));
       }
+      await scroll(page, 0);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+      const skip = hero(page).locator("a[href='#home-in-evidenza']");
+      await skip.focus();
+      await page.keyboard.press("Enter");
+      await expect(page).toHaveURL(/#home-in-evidenza$/);
+      await expect
+        .poll(() =>
+          page
+            .locator("#home-in-evidenza")
+            .evaluate((e) => e.getBoundingClientRect().top),
+        )
+        .toBeLessThan(145);
+      if (w === 1440 || w === 375)
+        await page.screenshot({ path: join(root, w + "-portfolio.png") });
+      await scroll(page, 0);
       if (w === 1440) {
         await page.mouse.move(880, 480);
         await page.mouse.wheel(0, 600);
@@ -156,22 +173,6 @@ try {
           .poll(() => page.evaluate(() => scrollY))
           .toBeGreaterThan(80);
       }
-      // Keep the keyboard check independent of simulated touch momentum.
-      await scroll(page, 0);
-      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
-      const skip = hero(page).locator("a[href='#home-in-evidenza']");
-      await skip.focus();
-      await page.keyboard.press("Enter");
-      await expect(page).toHaveURL(/#home-in-evidenza$/);
-      await expect
-        .poll(() =>
-          page
-            .locator("#home-in-evidenza")
-            .evaluate((e) => e.getBoundingClientRect().top),
-        )
-        .toBeLessThan(145);
-      if (w === 1440 || w === 375)
-        await page.screenshot({ path: join(root, w + "-portfolio.png") });
       expect(errors).toEqual([]);
       console.log("viewport OK", w, h, "reversed RGB deviations", reversed);
       await page.close();

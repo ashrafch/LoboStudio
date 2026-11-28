@@ -2,8 +2,8 @@
 
 ## Rainaldi · prima della preview cliente
 
-1. Far rivedere allo studio la costruzione e la resa dei materiali sulla Home locale. Confermare inquadratura iniziale e didascalie. [Preview](http://127.0.0.1:3091/?hero=construction) · [Handoff](3d-hero/HANDOFF.md#fase-3--hero-rainaldi-nella-home)
-2. Collaudare Safari/iOS, un telefono fisico di fascia media e una rete mobile. Confrontare tempi di avvio, fluidità e poster con le misure locali.
+1. Far rivedere allo studio la Hero 4.0 e confrontarla con la Fase 3. Confermare apertura, resa dei materiali e didascalie. [Hero 4.0](http://127.0.0.1:3091/?hero=immersive) · [Fase 3](http://127.0.0.1:3091/?hero=construction) · [Storyboard](3d-hero/HERO_4_STORYBOARD.md)
+2. Collaudare Safari/iOS, un trackpad, un telefono fisico di fascia media e una rete mobile. Confrontare tempi di avvio, fluidità e poster con le misure locali.
 3. Verificare l’autorizzazione a distribuire il derivato GLB scaricabile. Dopo approvazione, verificare in un ambiente riservato la separazione dalle copie editoriali, le regole di accesso del modello, la cache, il fallback e il rollback. Usare la hero fotografica come impostazione predefinita fino al collaudo.
 
 ## Collaudo e pubblicazione del sito

@@ -117,7 +117,8 @@
   font-weight: 700;
 }
 .rail a {
-  padding-block: 0.55rem;
+  padding: 0.55rem 0.62rem;
+  background: #f2efe7;
 }
 .rail a:hover {
   text-decoration: underline;

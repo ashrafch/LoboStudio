@@ -9,8 +9,12 @@ test("responsive home renders without horizontal overflow", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
+  const immersive = await page.locator('[data-mode="immersive"]').count();
   await expect(
-    page.getByRole("heading", { name: "STUDIO LOBO" }),
+    page.getByRole("heading", {
+      name: immersive ? "Lobo Studio" : "STUDIO LOBO",
+      level: 1,
+    }),
   ).toBeVisible();
   await page.evaluate(() => document.fonts.ready);
   for (const width of [360, 390, 768, 1024, 1440, 1920]) {

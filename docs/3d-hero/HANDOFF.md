@@ -137,3 +137,42 @@ CLS massimo del Reveal 0,00013. Le due modalità 3D ritardano il GLB fino alla v
 - Prima della preview cliente restano la revisione dello studio, il collaudo Safari/iOS e su telefono fisico con rete mobile, la conferma dei diritti di distribuzione del GLB e la verifica dei controlli di accesso. [Prossimi passi](../NEXT_STEPS.md)
 
 Branch `feat/rainaldi-home-hero`. Integrazione locale `4d6f145`, gruppi Vectorworks `fe83810`, regia sincronizzata, poster e script di verifica `9ffb043`.
+
+## Hero 4.0 · Rainaldi a tutto schermo
+
+La [Hero 4.0](http://127.0.0.1:3091/?hero=immersive) è la modalità predefinita del Compose locale dedicato. La [Fase 3](http://127.0.0.1:3091/?hero=construction), la [cinematografica con edificio completo](http://127.0.0.1:3091/?hero=cinematic) e la [hero fotografica](http://127.0.0.1:3091/?hero=original) restano selezionabili. Lo [storyboard 4.0](HERO_4_STORYBOARD.md) elenca le otto pose, i cinque capitoli e la distanza effettiva di scroll.
+
+### Implementazione e ripristino
+
+- `app/page.tsx` aggiunge `immersive` al flag della Home di sviluppo. `components/rainaldi/` dispone il canvas a tutta larghezza, le CTA e i testi in sovrimpressione. La tipografia usa Manrope e il breve testo del CMS. La navbar e il footer sono quelli della Home.
+- `demos/rainaldi/home/` definisce la regia e rimappa la sequenza temporale dei 18 gruppi del GLB da 6.041.548 byte già verificato. L’ingombro di quattro solai e della copertura produce la traccia iniziale. Il modello si completa all’82%, poi la vista si apre verso il prospetto con il fotovoltaico. Il canvas usa DPR 1 per limitare il costo della superficie più grande.
+- `docker/rainaldi-home/` monta in sola lettura i poster derivati. `scripts/rainaldi/hero4-check.mjs` acquisisce poster, fotogrammi e video e registra le misure. Gli artefatti rimangono in `assets/3d-building/processed/home/v4/`.
+
+Per avviare la variante da un checkout con i derivati della Fase 3, crea `assets/3d-building/processed/home/v4/posters/`. Se mancano, inizializza `start.webp`, `start-portrait.webp`, `start-landscape.webp`, `complete.webp`, `complete-portrait.webp` e `complete-landscape.webp` come copie del poster completo della Fase 3. Il comando `posters` le sostituisce con le viste corrette dopo l’avvio.
+
+```powershell
+npm --prefix demos/rainaldi run build
+docker compose -f docker/rainaldi-home/compose.yaml up -d --build
+node scripts/rainaldi/hero4-check.mjs posters
+```
+
+Per il confronto immediato apri il link della Fase 3. Per ripristinarla come predefinita su tutta la 3091, imposta `$env:LOBO_RAINALDI_HERO = 'construction'` e riapplica il Compose dedicato. Il valore `original` spegne anche gli override nella query. Gli ambienti con il flag disattivato servono la Home fotografica.
+
+### Artefatti e verifica
+
+Il [confronto prima/dopo](../../assets/3d-building/processed/home/v4/prima-dopo.png), la [sequenza in fotogrammi](../../assets/3d-building/processed/home/v4/storyboard.png) e i video [Fase 3](../../assets/3d-building/processed/home/v4/before/scroll.webm) e [Hero 4.0](../../assets/3d-building/processed/home/v4/rainaldi-4-scroll.webm) sono nell’archivio locale. La registrazione della 4.0 percorre la sequenza in entrambi i sensi e prosegue fino ai progetti.
+
+| Viewport | Primo fotogramma Fase 3 → 4.0 | Intervallo frame P95 Fase 3 → 4.0 | LCP 4.0 |
+| --- | ---: | ---: | ---: |
+| 1440 × 900 | 1,63 → 2,32 s | 16,9 → 17,0 ms | 456 ms |
+| 375 × 812 emulato | 1,57 → 2,09 s | 17,1 → 17,0 ms | 372 ms |
+
+Tre sessioni per modalità sulla stessa installazione Chrome e rete locale, con server già avviato e ordine alternato. Le colonne riportano le mediane. Il primo fotogramma è il segnale WebGL, seguito dalla dissolvenza di 160 ms. Il P95 misura la cadenza del browser su 80 callback di animazione durante lo scroll. L’apertura è vicina alla baseline del 28 novembre della Fase 3, pari a 2,33 s e 2,28 s, e costa circa 0,69 s e 0,53 s in più rispetto alla prova affiancata. Il CLS massimo della 4.0 è 0,00098.
+
+- Cinque viewport verificati da 375 × 812 a 1920 × 1080, incluso il formato basso da 667 × 320. Verificati scroll inverso, rotellina, tastiera, touch emulato e uscita verso i progetti. Le sette viste ripetute in senso inverso coincidono su desktop e restano entro 0,44 punti RGB medi su 255 sul mobile emulato.
+- La prova poster → WebGL registra una differenza media per canale inferiore a un punto su 255 nelle tre composizioni campionate, con riquadro invariato. Il poster del palazzo completo è verificato con movimento ridotto, WebGL assente, trasferimento GLB interrotto e JavaScript spento.
+- Nelle 1.001 pose campionate, la distanza minima dal riquadro 3D complessivo è 10,94 m. Il massimo cambio di direzione tra campioni consecutivi è 0,26°. Il digest del GLB servito è quello della Fase 3.
+- Build Docker della preview e dello standalone, TypeScript, lint e 8 unit test superati. I 15 E2E della copia di riferimento coprono anche il titolo della nuova modalità e il controllo axe sulla Home. Lo standalone serve la hero originale e la richiesta GLB risponde 404.
+- Safari/iOS, trackpad, telefono fisico e rete mobile restano da collaudare prima della preview cliente, con verifica dei diritti sul derivato e delle regole di accesso.
+
+Branch `feat/rainaldi-hero-4`, checkpoint `41225ef` per il layout e `cff5181` per la regia. La Fase 3 è sul branch `feat/rainaldi-home-hero` a `b0ddef4`.

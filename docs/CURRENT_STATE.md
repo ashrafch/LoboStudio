@@ -1,10 +1,12 @@
 # Stato corrente
 
-## 28 novembre 2026 · Rainaldi 4.0, composizione
+## 28 novembre 2026 · Hero Rainaldi 4.0
 
 La variante locale `?hero=immersive` occupa l’intera larghezza e 820 px sotto la navbar nel viewport di 1440 × 900. Logo della navbar, CTA esistenti e titoli editoriali verificati in Chrome. Il ramo `feat/rainaldi-home-hero` conserva il punto di partenza. Apertura e registrazione precedenti sono in `assets/3d-building/processed/home/v4/before/`.
 
 La regia usa otto pose, dagli ingombri dei solai in apertura alla vista del fotovoltaico. La costruzione occupa l’82% della sequenza e i titoli seguono lo stesso progresso. Il GLB servito conserva il digest della Fase 3 e tutti i 18 gruppi. Nel controllo a 1440 × 900, i sei fotogrammi corrispondono pixel per pixel nei due sensi. [Storyboard 4.0](3d-hero/HERO_4_STORYBOARD.md)
+
+La preview 3091 apre in modalità `immersive`. In Chrome il primo fotogramma arriva in 2,32 s su desktop e 2,09 s su mobile emulato, con P95 intorno a 17 ms. Verificati cinque viewport, contrasto, poster, fallback e navigazione. La fotografia rimane il default dello standalone. [Consegna 4.0 e rollback](3d-hero/HANDOFF.md#hero-40--rainaldi-a-tutto-schermo)
 
 ## 28 novembre 2026 · Rainaldi, Fase 3
 
