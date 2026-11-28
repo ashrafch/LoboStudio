@@ -13,7 +13,15 @@ const labels = [
   "Lo spigolo",
   "La copertura",
 ];
-const cuts = [0, 0.15, 0.35, 0.6, 0.85];
+const cinematicCuts = [0, 0.15, 0.35, 0.6, 0.85];
+const assemblyCuts = [0, 0.13, 0.32, 0.54, 0.65];
+const assemblyLabels = [
+  "Il basamento",
+  "I primi livelli",
+  "Facciate e logge",
+  "La copertura fotovoltaica",
+  "Il volume completo",
+];
 export function RainaldiCinematicHero({
   mode,
   title,
@@ -27,6 +35,8 @@ export function RainaldiCinematicHero({
   intro: string;
   cta: string;
 }) {
+  const construction = mode === "construction";
+  const cuts = construction ? assemblyCuts : cinematicCuts;
   const host = useRef<HTMLElement>(null),
     frame = useRef<HTMLIFrameElement>(null),
     listening = useRef(false);
@@ -113,6 +123,7 @@ export function RainaldiCinematicHero({
       ref={host}
       className={styles.sequence}
       data-failed={failed || undefined}
+      data-mode={mode}
       aria-label="Rainaldi"
       data-rainaldi={reduced || failed ? "static" : ready ? "ready" : "loading"}
     >
@@ -129,12 +140,26 @@ export function RainaldiCinematicHero({
           </div>
           <figure className={styles.plate}>
             <div className={styles.stage}>
-              <img
-                src="/__rainaldi/poster.webp"
-                alt="Vista prospettica del palazzo Rainaldi"
-                fetchPriority="high"
-                className={ready && motionActive ? styles.hidden : undefined}
-              />
+              <picture>
+                {construction && !failed && (
+                  <>
+                    <source
+                      media="(max-width: 800px) and (min-height: 441px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
+                      srcSet="/__rainaldi/start-portrait.webp"
+                    />
+                    <source
+                      media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"
+                      srcSet="/__rainaldi/start.webp"
+                    />
+                  </>
+                )}
+                <img
+                  src="/__rainaldi/poster.webp"
+                  alt="Vista prospettica del palazzo Rainaldi"
+                  fetchPriority="high"
+                  className={ready && motionActive ? styles.hidden : undefined}
+                />
+              </picture>
               {motionActive && (
                 <iframe
                   ref={attach}
@@ -153,12 +178,17 @@ export function RainaldiCinematicHero({
                 initial={false}
                 animate={{ opacity: reduced ? 1 : [0.45, 1] }}
               >
-                {labels[reduced || failed ? 0 : chapter]}
+                {reduced || failed
+                  ? labels[0]
+                  : (construction ? assemblyLabels : labels)[chapter]}
               </m.span>
             </figcaption>
           </figure>
         </div>
         <div className={styles.bottom}>
+          <span className={styles.cue}>
+            {construction ? "Scorri per costruire" : "Scorri per esplorare"}
+          </span>
           <a href="#home-in-evidenza">Progetti in evidenza ↓</a>
           <div aria-hidden="true" className={styles.progress}>
             <m.div style={{ scaleX: scrollYProgress }} />

@@ -1,5 +1,5 @@
 import { createRoot } from "react-dom/client";
-import { Component, useEffect, useState, type ReactNode } from "react";
+import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { motionValue } from "motion/react";
 import Stage from "../cinematic/Stage";
 
@@ -21,9 +21,25 @@ class Boundary extends Component<{ children: ReactNode }, { failed: boolean }> {
     return this.state.failed ? null : this.props.children;
   }
 }
+// Keep the crown in frame until the solar array is in place, then move
+// through the existing detail shots. The final overview settles at rest.
+function assemblyCameraProgress(p: number) {
+  const buildEnd = 0.65;
+  const overviewSpeed = 0.26;
+  if (p <= buildEnd) return p * overviewSpeed;
+  const t = (p - buildEnd) / (1 - buildEnd);
+  const join = buildEnd * overviewSpeed;
+  const smooth = t * t * (3 - 2 * t);
+  return (
+    join +
+    (1 - join) * smooth +
+    overviewSpeed * (1 - buildEnd) * t * (1 - t) ** 2
+  );
+}
+
 function Frame() {
-  const [compact, setCompact] = useState(true);
-  const [configured, setConfigured] = useState(false);
+  const [compact, setCompact] = useState<boolean | null>(null);
+  const previous = useRef<boolean | null>(null);
   useEffect(() => {
     function receive(e: MessageEvent) {
       if (
@@ -38,14 +54,17 @@ function Frame() {
       )
         return;
       progress.set(Math.max(0, Math.min(1, e.data.progress)));
-      setCompact(e.data.compact === true);
-      setConfigured(true);
+      const small = e.data.compact === true;
+      if (small !== previous.current) {
+        previous.current = small;
+        setCompact(small);
+      }
     }
     window.addEventListener("message", receive);
     notify("listening");
     return () => window.removeEventListener("message", receive);
   }, []);
-  return configured ? (
+  return compact !== null ? (
     <Boundary>
       <Stage
         progress={progress}
@@ -58,6 +77,17 @@ function Frame() {
             : "/__rainaldi/model.glb"
         }
         prepare={construction ? prepareAssembly : undefined}
+        cameraProgress={construction ? assemblyCameraProgress : undefined}
+        aimOffset={
+          construction
+            ? (p) => -4 * (1 - Math.min(1, p / 0.58)) ** 2
+            : undefined
+        }
+        elevation={
+          construction
+            ? (p) => 9 * Math.sin(Math.PI * Math.min(1, p / 0.84)) ** 2
+            : undefined
+        }
       />
     </Boundary>
   ) : null;

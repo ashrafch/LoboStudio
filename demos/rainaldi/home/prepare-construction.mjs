@@ -11,7 +11,8 @@ import {
 } from "@gltf-transform/functions";
 import { MeshoptEncoder } from "meshoptimizer";
 import sharp from "sharp";
-import { open, writeFile } from "node:fs/promises";
+import { constants } from "node:fs";
+import { copyFile, mkdir, open, writeFile } from "node:fs/promises";
 import { fileURLToPath } from "node:url";
 const dir = new URL("../../../assets/3d-building/processed/", import.meta.url);
 const file = (n) => fileURLToPath(new URL(n, dir));
@@ -102,6 +103,18 @@ await doc.transform(
 if ([...groups.values()].some((g) => !g.node.listChildren().length))
   throw Error("Assembly group lost during optimisation");
 await io.write(file("rainaldi-construction.glb"), doc);
+await mkdir(file("home"), { recursive: true });
+for (const poster of ["start.webp", "start-portrait.webp"]) {
+  try {
+    await copyFile(
+      file("rainaldi-poster.webp"),
+      file("home/" + poster),
+      constants.COPYFILE_EXCL,
+    );
+  } catch (error) {
+    if (error.code !== "EEXIST") throw error;
+  }
+}
 await writeFile(
   file("home/assembly.json"),
   JSON.stringify(

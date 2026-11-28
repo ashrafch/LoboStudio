@@ -1,6 +1,6 @@
 .sequence {
   --bar: 80px;
-  --height: calc(100svh - var(--bar));
+  --height: calc(100svh - var(--bar) - 28px);
   height: calc(var(--height) + 160svh);
   position: relative;
 }
@@ -76,6 +76,9 @@
 .stage img {
   object-fit: contain;
   mix-blend-mode: multiply;
+}
+.sequence[data-mode="construction"] .stage img {
+  mix-blend-mode: normal;
 }
 .stage iframe {
   pointer-events: none;
@@ -189,5 +192,36 @@
   }
   .plate figcaption {
     padding-top: 2px;
+  }
+}
+.plate strong {
+  font-size: clamp(1rem, 1.5vw, 1.5rem);
+  letter-spacing: -0.04em;
+}
+.cue {
+  color: var(--muted);
+}
+.bottom a {
+  order: 2;
+}
+.sequence[data-failed] .cue {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cue {
+    display: none;
+  }
+}
+@media (scripting: none) {
+  .sequence {
+    height: auto;
+  }
+  .sticky {
+    top: auto;
+    position: relative;
+  }
+  .cue,
+  .progress {
+    display: none;
   }
 }

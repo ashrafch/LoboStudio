@@ -19,6 +19,7 @@ type Props = {
   modelUrl?: string;
   prepare?: (scene: Object3D) => (progress: number) => void;
   cameraProgress?: (progress: number) => number;
+  elevation?: (progress: number) => number;
   aimOffset?: (progress: number) => number;
 };
 function Model({
@@ -29,6 +30,7 @@ function Model({
   prepare,
   cameraProgress,
   aimOffset,
+  elevation,
 }: Props) {
   const { scene } = useLoader(GLTFLoader, modelUrl, (loader) =>
     loader.setMeshoptDecoder(MeshoptDecoder),
@@ -59,6 +61,7 @@ function Model({
       size.width / size.height,
       compact,
       aimOffset?.(p) ?? 0,
+      elevation?.(p) ?? 0,
     );
     if (!ready.current) {
       ready.current = true;

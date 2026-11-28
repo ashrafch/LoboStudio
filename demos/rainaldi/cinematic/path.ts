@@ -10,6 +10,7 @@ export function pose(
   aspect: number,
   compact: boolean,
   targetOffsetY = 0,
+  elevation = 0,
 ) {
   const progress = MathUtils.clamp(p, 0, 1);
   let i = 0;
@@ -45,6 +46,7 @@ export function pose(
   }
   const distanceScale = Math.max(1, (compact ? 1.13 : 1.08) / aspect);
   camera.position.sub(aim).multiplyScalar(distanceScale).add(aim);
+  camera.position.y += elevation;
   aim.y += targetOffsetY;
   camera.lookAt(aim);
   camera.rotateZ(value((k) => k.roll ?? 0));

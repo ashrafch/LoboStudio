@@ -122,8 +122,8 @@ export default async function Home({
           />
         )}
         <div
-          id="home-in-evidenza"
-          style={{ scrollMarginTop: 80 }}
+          id={cinematic ? "home-in-evidenza" : undefined}
+          style={cinematic ? { scrollMarginTop: 80 } : undefined}
           className={
             cinematic
               ? "cover"
