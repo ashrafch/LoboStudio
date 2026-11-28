@@ -15,11 +15,13 @@ const labels = [
 ];
 const cuts = [0, 0.15, 0.35, 0.6, 0.85];
 export function RainaldiCinematicHero({
+  mode,
   title,
   subtitle,
   intro,
   cta,
 }: {
+  mode: "construction" | "cinematic";
   title: string;
   subtitle: string;
   intro: string;
@@ -136,7 +138,7 @@ export function RainaldiCinematicHero({
               {motionActive && (
                 <iframe
                   ref={attach}
-                  src="/__rainaldi/frame.html"
+                  src={"/__rainaldi/frame.html?mode=" + mode}
                   title="Modello tridimensionale Rainaldi"
                   tabIndex={-1}
                   aria-hidden="true"

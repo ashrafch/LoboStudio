@@ -39,11 +39,19 @@ export default async function Home({
 }: {
   searchParams: Promise<{ hero?: string }>;
 }) {
+  const configured = process.env.LOBO_RAINALDI_HERO;
   const enabled =
     localPreview &&
     !clientPreview &&
-    process.env.LOBO_RAINALDI_HERO === "cinematic";
-  const cinematic = enabled && (await searchParams).hero !== "original";
+    (configured === "construction" || configured === "cinematic");
+  const requested = enabled ? (await searchParams).hero : "original";
+  const mode =
+    requested === "construction" ||
+    requested === "cinematic" ||
+    requested === "original"
+      ? requested
+      : configured;
+  const cinematic = enabled && mode !== "original";
   const [projects, home, servicePage] = await Promise.all([
     publicProjects(localPreview),
     pageContent("home"),
@@ -106,6 +114,7 @@ export default async function Home({
       <div className="frame home" id="inizio-home">
         {cinematic && (
           <RainaldiCinematicHero
+            mode={mode === "construction" ? "construction" : "cinematic"}
             title={home?.title || pageDefaults.home.title}
             subtitle={home?.subtitle || homeSubtitle}
             intro={home?.intro || pageDefaults.home.intro}

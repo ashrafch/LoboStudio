@@ -5,7 +5,7 @@ services:
       context: ../..
       target: preview
     environment:
-      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-cinematic}
+      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-construction}
       CMS_DB_PATH: /data/local.sqlite
     tmpfs:
       - /data:uid=1000,gid=1000
@@ -26,6 +26,7 @@ services:
       - ./nginx.conf:/etc/nginx/nginx.conf:ro
       - ../../demos/rainaldi/dist/home/frame.html:/artifacts/frame.html:ro
       - ../../demos/rainaldi/dist/home/frame.js:/artifacts/frame.js:ro
+      - ../../assets/3d-building/processed/rainaldi-construction.glb:/artifacts/construction.glb:ro
       - ../../assets/3d-building/processed/rainaldi-web.glb:/artifacts/model.glb:ro
       - ../../assets/3d-building/processed/rainaldi-poster.webp:/artifacts/poster.webp:ro
     tmpfs: [/tmp]

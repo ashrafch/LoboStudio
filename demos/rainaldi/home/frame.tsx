@@ -3,6 +3,9 @@ import { Component, useEffect, useState, type ReactNode } from "react";
 import { motionValue } from "motion/react";
 import Stage from "../cinematic/Stage";
 
+import { prepareAssembly } from "./assembly";
+const construction =
+  new URLSearchParams(location.search).get("mode") === "construction";
 const progress = motionValue(0);
 const notify = (type: string) =>
   parent.postMessage({ channel: "rainaldi", type }, location.origin);
@@ -49,7 +52,12 @@ function Frame() {
         compact={compact}
         onReady={() => requestAnimationFrame(() => notify("ready"))}
         onFailure={() => notify("failed")}
-        modelUrl="/__rainaldi/model.glb"
+        modelUrl={
+          construction
+            ? "/__rainaldi/construction.glb"
+            : "/__rainaldi/model.glb"
+        }
+        prepare={construction ? prepareAssembly : undefined}
       />
     </Boundary>
   ) : null;

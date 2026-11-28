@@ -1,6 +1,11 @@
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
-import { Suspense, useEffect, useLayoutEffect, useRef } from "react";
-import { Mesh, PerspectiveCamera, ACESFilmicToneMapping } from "three";
+import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import {
+  Mesh,
+  PerspectiveCamera,
+  ACESFilmicToneMapping,
+  type Object3D,
+} from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
 import type { MotionValue } from "motion/react";
@@ -12,12 +17,24 @@ type Props = {
   onFailure: () => void;
   compact: boolean;
   modelUrl?: string;
+  prepare?: (scene: Object3D) => (progress: number) => void;
+  cameraProgress?: (progress: number) => number;
+  aimOffset?: (progress: number) => number;
 };
-function Model({ progress, onReady, compact, modelUrl = "/model.glb" }: Props) {
+function Model({
+  progress,
+  onReady,
+  compact,
+  modelUrl = "/model.glb",
+  prepare,
+  cameraProgress,
+  aimOffset,
+}: Props) {
   const { scene } = useLoader(GLTFLoader, modelUrl, (loader) =>
     loader.setMeshoptDecoder(MeshoptDecoder),
   );
   const { camera, gl, size, invalidate, setDpr } = useThree();
+  const updateAssembly = useMemo(() => prepare?.(scene), [prepare, scene]);
   const ready = useRef(false),
     slow = useRef(0);
   useLayoutEffect(() => {
@@ -34,11 +51,14 @@ function Model({ progress, onReady, compact, modelUrl = "/model.glb" }: Props) {
     invalidate();
   }, [size, compact, invalidate]);
   useFrame((_, dt) => {
+    const p = progress.get();
+    updateAssembly?.(p);
     pose(
       camera as PerspectiveCamera,
-      progress.get(),
+      cameraProgress?.(p) ?? p,
       size.width / size.height,
       compact,
+      aimOffset?.(p) ?? 0,
     );
     if (!ready.current) {
       ready.current = true;
