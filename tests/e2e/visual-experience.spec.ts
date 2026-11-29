@@ -71,10 +71,29 @@ test("the showcase follows scroll and gives reduced-motion users the photographs
       );
     });
     await expect(chapter).toHaveAttribute("data-active", "true");
+    const stage = showcase.locator('div[aria-hidden="true"]').first();
+    const photograph = stage.locator("img").last();
+    await expect(photograph).toHaveCSS("object-fit", "contain");
+    await expect
+      .poll(async () => {
+        const frame = await stage.boundingBox();
+        const image = await photograph.boundingBox();
+        return (
+          !!frame &&
+          !!image &&
+          Math.abs(image.width - frame.width) < 1 &&
+          Math.abs(image.height - frame.height) < 1
+        );
+      })
+      .toBe(true);
   }
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.setViewportSize({ width: 375, height: 812 });
-  await expect(showcase.getByRole("img")).toHaveCount(3);
+  const photographs = showcase.getByRole("img");
+  await expect(photographs).toHaveCount(3);
+  for (const photograph of await photographs.all()) {
+    await expect(photograph).toHaveCSS("object-fit", "contain");
+  }
 });
 
 test("the studio roadmap reaches all steps and preserves its static version", async ({

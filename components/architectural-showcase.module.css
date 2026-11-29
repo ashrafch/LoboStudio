@@ -17,8 +17,7 @@
   display: none;
 }
 
-.frame,
-.surface {
+.frame {
   position: absolute;
   inset: 0;
 }
@@ -94,11 +93,11 @@
     max-height: 69vh;
     overflow: hidden;
     isolation: isolate;
-    background: var(--dark);
+    background: #e9e5e1;
   }
 
-  .surface img {
-    object-fit: cover;
+  .frame img {
+    object-fit: contain;
   }
 
   .inlinePhoto {

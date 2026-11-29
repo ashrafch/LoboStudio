@@ -6,8 +6,6 @@ import {
   AnimatePresence,
   useMotionValueEvent,
   useScroll,
-  useSpring,
-  useTransform,
 } from "motion/react";
 import { div as MotionDiv } from "motion/react-m";
 import { useRef, useState } from "react";
@@ -42,13 +40,6 @@ export function ArchitecturalShowcase({
     target: chapters,
     offset: ["start 0.56", "end 0.56"],
   });
-  const smooth = useSpring(scrollYProgress, {
-    stiffness: 145,
-    damping: 27,
-    restDelta: 0.001,
-  });
-  const offset = useTransform(smooth, [0, 1], ["-3%", "3%"]);
-  const scale = useTransform(smooth, [0, 0.5, 1], [1.08, 1.14, 1.08]);
   useMotionValueEvent(scrollYProgress, "change", (progress) => {
     setActive(
       Math.min(projects.length - 1, Math.floor(progress * projects.length)),
@@ -83,16 +74,11 @@ export function ArchitecturalShowcase({
               }
               transition={reduced ? { duration: 0 } : reveal}
             >
-              <MotionDiv
-                className={styles.surface}
-                style={reduced ? undefined : { y: offset, scale }}
-              >
-                <ProjectImage
-                  src={current.photos[0].src}
-                  alt=""
-                  sizes="(max-width: 1440px) 61vw, 880px"
-                />
-              </MotionDiv>
+              <ProjectImage
+                src={current.photos[0].src}
+                alt=""
+                sizes="(max-width: 1440px) 61vw, 880px"
+              />
             </MotionDiv>
           </AnimatePresence>
         </div>
