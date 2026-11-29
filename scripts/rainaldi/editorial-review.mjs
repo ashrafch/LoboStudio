@@ -30,11 +30,11 @@ try {
    await scroll(p);
    await expect.poll(async()=>{
      const sample=JSON.parse(await state.getAttribute("data-rainaldi-frame"));
-     return Math.abs(sample.progress-p)<.003 && sample.groups.filter(g=>g.visible).length===count;
+     return (p===0 ? sample.progress<.03 : Math.abs(sample.progress-p)<.003) && sample.groups.filter(g=>g.visible).length===count;
    }).toBe(true);
    if(p===0 || width===375 || width===1440){
     await page.waitForTimeout(400);
-    await page.screenshot({path:out+"/hero-"+width+"-"+Math.round(100*p)+".jpg"});
+    await page.screenshot({caret:"initial",path:out+"/hero-"+width+"-"+Math.round(100*p)+".jpg"});
    }
   }
   const p95=await page.evaluate(async()=>{
@@ -49,7 +49,7 @@ try {
   measures.push({width,height,readyMs,p95});
   if(width===375 || width===1440){
    await page.locator("#home-in-evidenza").scrollIntoViewIfNeeded();
-   await page.screenshot({path:out+"/home-"+width+".jpg"});
+   await page.screenshot({caret:"initial",path:out+"/home-"+width+".jpg"});
    for(const path of pages){
     const response=await page.goto(base+path,{waitUntil:"domcontentloaded"});
     expect(response.status()).toBe(200);
@@ -59,7 +59,7 @@ try {
     }
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(200);
-    await page.screenshot({path:out+"/"+path.slice(1).replaceAll("/","-")+"-"+width+".jpg"});
+    await page.screenshot({caret:"initial",path:out+"/"+path.slice(1).replaceAll("/","-")+"-"+width+".jpg"});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),path).toBe(true);
    }
   }

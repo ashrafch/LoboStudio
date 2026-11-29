@@ -37,12 +37,18 @@
 }
 
 :root {
-  --paper: #fdfcfb;
-  --ink: #232123;
-  --muted: #575356;
-  --line: #ded9d8;
-  --accent: #883239;
-  --dark: #262226;
+  --paper: #f6f3ea;
+  --stone: #e6e1d6;
+  --slate: #334b59;
+  --serif: Georgia, "Times New Roman", serif;
+  --section-space: clamp(3rem, 7vw, 8rem);
+  --ease-editorial: cubic-bezier(.2,.7,.2,1);
+  --duration-editorial: 260ms;
+  --ink: #252622;
+  --muted: #535650;
+  --line: #c8c5ba;
+  --accent: #82462d;
+  --dark: #242723;
   --gutter: clamp(20px, 4.5vw, 76px);
   --display: "Manrope Variable", "Manrope Fallback", Arial, sans-serif;
   --body: "DM Sans Variable", "DM Sans Fallback", Arial, sans-serif;

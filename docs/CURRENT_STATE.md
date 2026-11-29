@@ -96,3 +96,4 @@ Milestone B. Tutti i 3.809 pezzi della selezione sono stati associati alla gerar
 ## Visual Experience 6 · 29 novembre 2026
 
 M1. Verificati il riferimento, le route e la baseline editoriale sulla 3080. Audit e identità in docs/design.
+M1. Token definiti in globals.css, con famiglie locali, spaziatura fluida e curva condivisa.
