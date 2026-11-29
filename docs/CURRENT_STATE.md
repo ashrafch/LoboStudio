@@ -1,5 +1,11 @@
 # Stato corrente
 
+## 29 novembre 2026 · Rainaldi 5.0 nella homepage editoriale
+
+La [Home principale locale](http://127.0.0.1:3080/) apre direttamente la costruzione del palazzo Rainaldi. La 3080 legge i progetti pubblicati nel volume editoriale esistente. La [copia di collaudo](http://127.0.0.1:3091/) usa i dati di riferimento. Sulla 3080 sono stati verificati l’accesso al CMS, l’ordine e le fotografie delle tre schede della sezione «Progetti in fotografia» e l’uguaglianza dell’impronta dei dati SQLite prima e dopo l’aggiornamento.
+
+Cinque capitoli accompagnano i 18 gruppi fino alla copertura. La luce radente, il riflesso del cielo sulle vetrate e i poster per i tre formati condividono la stessa palette. La fotografia dei progetti si vede per intero anche nella cornice desktop. [Collegamenti, misure e rollback](3d-hero/HANDOFF.md#hero-50)
+
 ## 28 novembre 2026 · Correzione Rainaldi 4.0
 
 Il renderer della Fase 3, abbinato alla Home 4.0, interpretava `immersive` come vista dell’edificio intero. Riprodotto in Chrome e corretto con revisione condivisa, bundle con impronta e cache disattivata per il frame sulla 3091. La prova a camera fissa verifica la crescita da 2 a 18 gruppi. Lo scroll inverso e il primo fotogramma dopo caricamento ritardato restituiscono gli stessi stati. [Hero 4.0](http://127.0.0.1:3091/?hero=immersive) · [Prove e rollback](3d-hero/HANDOFF.md#hero-40--correzione-del-renderer-locale)

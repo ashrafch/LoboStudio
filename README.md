@@ -1,6 +1,6 @@
 # LoboStudio
 
-Portfolio istituzionale in italiano. La home presenta una selezione fotografica a scorrimento manuale. L’archivio offre categorie con URL propri, ricerca testuale, schede individuali e gallerie espandibili. Le pagine istituzionali coprono studio, servizi, sisma Emilia 2012, clienti, rassegna e contatti.
+Portfolio istituzionale in italiano. Nella preview editoriale locale la Home può aprirsi con la costruzione 3D del palazzo Rainaldi. La selezione fotografica segue la hero. L’archivio offre categorie con URL propri, ricerca testuale, schede individuali e gallerie espandibili. Le pagine istituzionali coprono studio, servizi, sisma Emilia 2012, clienti, rassegna e contatti.
 
 ## Avvio con Docker
 
@@ -16,6 +16,8 @@ docker compose --profile production up -d --build --wait
 |---|---|---|
 | `preview` | [Apri l’anteprima](http://127.0.0.1:3080) | Progetti in revisione e fotografie derivate dall’archivio privato `assets/`. |
 | `web` | [Apri la build di produzione](http://127.0.0.1:3081) | Sito Next.js standalone con le sole schede approvate per il pubblico. |
+
+Su questo PC la Home editoriale su 3080 apre la Hero Rainaldi 5.0. Il file `.env` locale seleziona anche `docker/rainaldi-home/editorial.yaml` per i normali comandi Compose. Sul nuovo checkout, con i derivati privati disponibili, usa `docker compose -f compose.yaml -f docker/rainaldi-home/editorial.yaml up -d --build preview`. Le istruzioni di preparazione, confronto e ripristino sono nella [consegna della Hero 5.0](docs/3d-hero/HANDOFF.md#hero-50).
 
 I due servizi ascoltano sul tuo computer. Per vedere le fotografie dopo un nuovo clone, ripristina la copia autorizzata di `assets/` seguendo i percorsi nel [manifest](docs/asset-manifest.csv), quindi avvia `preview`. Il codice dell’anteprima viene copiato nell’immagine Docker. Dopo una modifica ai testi, aggiorna solo l’anteprima con `docker compose up -d --build --wait preview`, quindi ricarica la pagina nel browser.
 

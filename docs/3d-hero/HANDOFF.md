@@ -195,3 +195,61 @@ La transizione iniziale mantiene il riquadro allineato su desktop, mobile e land
 [Screenshot dei sei progressi](../../assets/3d-building/processed/home/v4/fix/immersive-sequence.png) · [Stessi progressi a camera fissa](../../assets/3d-building/processed/home/v4/fix/fixed-camera-sequence.png) · [Video avanti e indietro](../../assets/3d-building/processed/home/v4/fix/rainaldi-reveal-fixed.webm)
 
 Per un ripristino immediato, aprire [la Fase 3 sulla 3091](http://127.0.0.1:3091/?hero=construction). Per renderla predefinita, impostare `$env:LOBO_RAINALDI_HERO = 'construction'` e riapplicare il Compose locale dopo aver costruito il renderer. La [Hero 4.0 corretta](http://127.0.0.1:3091/?hero=immersive) è attiva nella preview di sviluppo.
+
+## Hero 5.0
+
+La homepage del sito editoriale serve la hero premium anche senza parametri. L’accesso alle schede, la descrizione dello studio e la CTA usano i contenuti della Home. La porta 3091 offre lo stesso frontend su una copia di prova. [Apri il sito su 3080](http://127.0.0.1:3080/) · [Apri la copia su 3091](http://127.0.0.1:3091/)
+
+| Modalità | Homepage editoriale |
+| --- | --- |
+| Premium, anche con il nome `immersive` | [Costruzione 5.0](http://127.0.0.1:3080/?hero=premium) |
+| Construction | [Costruzione Fase 3](http://127.0.0.1:3080/?hero=construction) |
+| Cinematic | [Palazzo completo](http://127.0.0.1:3080/?hero=cinematic) |
+| Original | [Apertura fotografica](http://127.0.0.1:3080/?hero=original) |
+
+### Resa e integrazione
+
+- Il cielo va dal grigio salvia all’avorio, con un orizzonte sabbia. La luce laterale calda accentua balconi e logge. La luce emisferica mantiene leggibile la facciata in ombra. Il piano riceve le ombre sulla vista desktop.
+- Il vetro grigio riflette una piccola mappa cielo/terreno generata in memoria. L’attenuazione atmosferica è esponenziale e leggera anche nel campo lungo verticale. I sei poster WebP derivano dalle viste effettive.
+- La testata abbina Manrope a un corsivo serif. I cinque capitoli mostrano numero, titolo e descrizione alle soglie del 12%, 30%, 49%, 68% e 82%. Il visitatore può usare il link diretto ai progetti anche da tastiera.
+- Il montaggio del GLB, le otto pose e il protocollo del renderer sono quelli della 4.0 corretta. Il GLB servito ha SHA-256 `646d920a7208d57852d683fe0f75564f2e850ced43f123d8e380629d0ab6ceae`. In «Progetti in fotografia» la cornice rispetta le proporzioni originali anche su desktop durante lo scroll.
+- Il Compose editoriale monta in sola lettura frame, modelli derivati e poster nella preview. Solo il documento del renderer locale ammette l’incorporamento dalla stessa origine. Home e admin conservano `X-Frame-Options: DENY`. Lo standalone 3081 e la preview cliente 3082 hanno restituito 404 per il GLB.
+- Il volume della 3080 è `lobostudio_cms-data`, montato in `/data`. Una copia coerente precedente al cambio è conservata in `%LOCALAPPDATA%\LoboStudio\backups`. La copia supera i controlli SQLite di integrità e chiavi esterne. Il confronto di tutte le tabelle prima e dopo l’aggiornamento, inclusi i BLOB, restituisce lo stesso digest.
+
+### Avvio e ripristino
+
+Dal checkout con i derivati privati già presenti, `npm --prefix demos/rainaldi run build` prepara il frame. Il gateway 3091 usa i poster in `assets/3d-building/processed/home/v5/posters/`. Su una macchina con i GLB disponibili, per ricreare soltanto i sei poster si può avviare la 3091 con copie temporanee dei sei poster 4.0 nella cartella 5.0 e lanciare `node scripts/rainaldi/hero4-check.mjs posters`. I file originali restano nell’archivio privato.
+
+Per avviare o ricostruire la preview editoriale dalla root:
+
+```powershell
+docker compose -f compose.yaml -f docker/rainaldi-home/editorial.yaml up -d --build --no-deps preview
+```
+
+Il file `.env` locale di questo PC, escluso da Git, seleziona entrambi i file Compose anche per `docker compose up -d preview`. La configurazione esplicita sopra funziona anche senza quel file.
+
+Per cambiare il default della 3080, scegliere un valore nella stessa shell e riapplicare il servizio:
+
+```powershell
+$env:LOBO_RAINALDI_HERO = 'original'
+docker compose -f compose.yaml -f docker/rainaldi-home/editorial.yaml up -d --no-deps preview
+```
+
+`original` ripristina la fotografia e disabilita le varianti via query. Con `construction` si torna alla costruzione precedente e con `premium` alla 5.0. Per rendere persistente la scelta anche per le future ricreazioni, impostare lo stesso valore nel file `.env` locale. Per il rollback dell’intera integrazione editoriale usare `docker compose -f compose.yaml up -d --no-deps preview` e allineare `COMPOSE_FILE` nel file locale. Il servizio riutilizza il volume corrente. La 4.0 completa, inclusa la resa precedente, resta sul riferimento Git `0fe2ea3`.
+
+### Prove visive
+
+[Confronto apertura, 4.0 a sinistra e 5.0 a destra](../../assets/3d-building/processed/home/v5/hero-4-5.png) · [Sequenza in Chrome](../../assets/3d-building/processed/home/v5/rainaldi-5-scroll.webm) · [Mobile verticale](../../assets/3d-building/processed/home/v5/375-100.png) · [Fotografia nella cornice](../../assets/3d-building/processed/home/v5/photography.png)
+
+In Chrome sono state verificate le due Home, i 18 gruppi, la reversibilità, la prima posa dopo un download ritardato, il rifiuto del renderer obsoleto e le varianti. I sei campioni mostrano 2, 6, 10, 15, 18 e 18 gruppi. Verificati i formati 375 × 812, 667 × 320, 768 × 1024, 1440 × 900 e 1920 × 1080, touch emulato, tastiera e console. I fallback coprono preferenza di movimento ridotto, assenza di WebGL, GLB indisponibile e JavaScript disabilitato. Impostando `$env:RAINALDI_EDITORIAL_QA = '1'`, gli script dedicati collaudano la 3080. I test di accettazione delle immagini confrontano la geometria e tengono conto del dithering del cielo di Chrome, misurato su mobile entro 2 livelli RGB su 255 a parità di posa.
+
+### Prestazioni sulla 3080
+
+Tre sessioni per formato in Chrome locale con contesto nuovo e server già avviato. Il tempo di avvio è quello osservato dal test al segnale `ready`. Il P95 misura gli intervalli `requestAnimationFrame` della pagina mentre scorre per 80 fotogrammi. Il passaggio dal poster al canvas mantiene identico il riquadro nei tre formati verificati.
+
+| Viewport | 3D pronto, mediana | P95 dello scroll nelle tre prove | CLS della pagina |
+| --- | ---: | ---: | ---: |
+| Desktop 1440 × 900 | 2,05 s | 16,8–17,0 ms | 0,000092 |
+| Mobile emulato 375 × 812 | 1,88 s | 17,0–17,4 ms | 0,000143 |
+
+Build Docker di preview e standalone, build del renderer, TypeScript, ESLint e 8 test unitari superati. Playwright ha superato tutte le 15 prove sulla 3080 e tutte le 15 sulla 3091. Le prove del carosello seguono l’ordine editoriale effettivo dei due ambienti. Restano da misurare Safari/iOS e un telefono fisico. [Misure delle singole sessioni](../../assets/3d-building/processed/home/v5/performance.json)

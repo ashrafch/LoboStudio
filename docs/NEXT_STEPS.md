@@ -2,9 +2,9 @@
 
 ## Rainaldi · prima della preview cliente
 
-1. Far rivedere allo studio la Hero 4.0 e confrontarla con la Fase 3. Confermare apertura, resa dei materiali e didascalie. [Hero 4.0](http://127.0.0.1:3091/?hero=immersive) · [Fase 3](http://127.0.0.1:3091/?hero=construction) · [Storyboard](3d-hero/HERO_4_STORYBOARD.md)
+1. Rivedere con lo studio la Hero 5.0 sulla homepage editoriale, soprattutto la luce sulle logge e la lettura dei capitoli in verticale. Confrontare la direzione visiva con le catture della 4.0. [Homepage editoriale](http://127.0.0.1:3080/) · [Consegna 5.0](3d-hero/HANDOFF.md#hero-50)
 2. Collaudare Safari/iOS, un trackpad, un telefono fisico di fascia media e una rete mobile. Confrontare tempi di avvio, fluidità e poster con le misure locali.
-3. Verificare l’autorizzazione a distribuire il derivato GLB scaricabile. Dopo approvazione, verificare in un ambiente riservato la separazione dalle copie editoriali, le regole di accesso del modello, la cache, il fallback e il rollback. Usare la hero fotografica come impostazione predefinita fino al collaudo.
+3. Verificare l’autorizzazione a distribuire il derivato GLB scaricabile. Dopo approvazione, verificare in un ambiente riservato la separazione dalle copie editoriali, le regole di accesso del modello, la cache, il fallback e il rollback. Per la copia cliente mantenere la hero fotografica fino al collaudo.
 
 ## Collaudo e pubblicazione del sito
 
