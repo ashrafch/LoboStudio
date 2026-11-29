@@ -13,7 +13,7 @@ export const phases = [
   {
     at: 0.49,
     title: "Facciate e logge",
-    text: "L’arco di camera segue la successione di balconi, logge e vetrate.",
+    text: "Balconi e logge danno profondità al prospetto. Le vetrate ne scandiscono il ritmo.",
   },
   {
     at: 0.68,
@@ -23,6 +23,6 @@ export const phases = [
   {
     at: revealEnd,
     title: "Rainaldi",
-    text: "Una vista d’insieme riunisce i prospetti e la copertura.",
+    text: "Dal basamento alla copertura, il volume si legge ora per intero.",
   },
 ] as const;

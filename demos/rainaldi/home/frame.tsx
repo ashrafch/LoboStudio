@@ -4,6 +4,7 @@ import { motionValue } from "motion/react";
 import Stage from "../cinematic/Stage";
 
 import { prepareAssembly } from "./assembly";
+import { reflectSkyInGlass } from "./glazing";
 import { immersivePose } from "./immersive-camera";
 import {
   immersiveAssemblyProgress,
@@ -130,6 +131,8 @@ function Frame() {
       <Stage
         progress={progress}
         compact={compact}
+        architecturalLight={immersive}
+        surfaceLighting={immersive ? reflectSkyInGlass : undefined}
         onReady={() => requestAnimationFrame(() => notify("ready"))}
         onFailure={() => notify("failed")}
         modelUrl={modelUrl}

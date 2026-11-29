@@ -4,7 +4,7 @@
   --rainaldi-gutter: clamp(24px, 5.2vw, 110px);
   position: relative;
   height: calc(var(--rainaldi-screen) + 188svh);
-  color: #252824;
+  color: #272921;
 }
 :global(body):has(.sequence) :global(.preview-note) {
   position: absolute;
@@ -16,7 +16,9 @@
   top: var(--rainaldi-top);
   height: var(--rainaldi-screen);
   isolation: isolate;
-  --rainaldi-sky: linear-gradient(155deg, #e3e7df, #f1eee4 64%, #e1dacf);
+  --rainaldi-sky:
+    radial-gradient(ellipse at 83% 38%, #faead4b3, transparent 46%),
+    linear-gradient(172deg, #a0aca7, #d7d8c9 35%, #eee3cd 59%, #c3b399);
   background: var(--rainaldi-sky);
 }
 .canvas,
@@ -47,16 +49,16 @@
 .veil {
   background: linear-gradient(
     90deg,
-    #f2efe7 0%,
-    #f2efe7dd 18%,
-    #f2efe780 31%,
-    transparent 46%
+    #f4f0e6f5,
+    #f4f0e6e6 17%,
+    #f4f0e6a8 29%,
+    #f4f0e600 48%
   );
 }
 .editorial {
   position: absolute;
   left: var(--rainaldi-gutter);
-  bottom: clamp(85px, 15vh, 175px);
+  bottom: clamp(96px, 16vh, 185px);
   width: min(38vw, 620px);
   display: grid;
 }
@@ -67,8 +69,8 @@
 .brand h1,
 .chapter h2 {
   font-family: var(--display);
-  font-weight: 700;
-  font-size: clamp(4.2rem, 8vw, 10rem);
+  font-weight: 650;
+  font-size: clamp(4.2rem, 8.8vw, 10.8rem);
   line-height: 0.87;
   letter-spacing: -0.07em;
   margin: 0.24em 0 0.23em;
@@ -76,11 +78,25 @@
 .brand h1 {
   text-transform: uppercase;
 }
-.brand h1 span {
+.brand h1 em {
   display: block;
+  font:
+    italic 0.98em/0.86 Georgia,
+    "Times New Roman",
+    serif;
+  text-transform: none;
+  letter-spacing: -0.075em;
+  color: #45493e;
 }
 .chapter h2 {
-  font-size: clamp(3rem, 6.1vw, 8rem);
+  font:
+    400 clamp(3.2rem, 5.6vw, 7rem)/0.96 Georgia,
+    "Times New Roman",
+    serif;
+  letter-spacing: -0.055em;
+  max-width: 10ch;
+  text-wrap: balance;
+  margin: 0.15em 0 0.22em;
 }
 .kicker,
 .index {
@@ -89,11 +105,28 @@
   letter-spacing: 0.12em;
   text-transform: uppercase;
 }
+.kicker,
 .index {
-  font-size: clamp(2rem, 4.5vw, 5rem);
-  letter-spacing: -0.07em;
-  line-height: 1;
-  color: #774935;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+}
+.kicker::before,
+.index::after {
+  content: "";
+  width: clamp(2rem, 5vw, 5rem);
+  height: 1px;
+  background: currentColor;
+}
+.index {
+  font: 400 clamp(3rem, 6.3vw, 7.8rem)/0.88 var(--display);
+  letter-spacing: -0.085em;
+  font-variant-numeric: tabular-nums;
+  color: #704832;
+}
+.index::after {
+  width: clamp(3rem, 8vw, 8rem);
+  opacity: 0.56;
 }
 .subtitle {
   font-weight: 650;
@@ -103,7 +136,8 @@
   max-width: 34ch;
   margin-top: 0.4rem;
   font-size: clamp(0.86rem, 1.12vw, 1.1rem);
-  color: #383a34;
+  color: #33372e;
+  line-height: 1.55;
 }
 .rail {
   position: absolute;
@@ -113,20 +147,29 @@
   display: flex;
   align-items: center;
   gap: clamp(12px, 3vw, 50px);
+  font-family: Arial, sans-serif;
   font-size: clamp(0.76rem, 1vw, 0.9rem);
   font-weight: 700;
 }
 .rail a {
-  padding: 0.55rem 0.62rem;
-  background: #f2efe7;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75em;
+  min-height: 44px;
+  padding: 0.55rem 1rem;
+  background: #f5f1e7;
+}
+.rail a:first-child {
+  color: #fbf8ee;
+  background: #323b33;
 }
 .rail a:hover {
   text-decoration: underline;
   text-underline-offset: 0.3em;
 }
 .bar {
-  height: 2px;
-  background: #50463d4a;
+  height: 1px;
+  background: #50463d66;
   flex: 1;
 }
 .bar > div {
@@ -162,22 +205,33 @@
   .brand h1 {
     display: flex;
     flex-wrap: wrap;
+    align-items: baseline;
     gap: 0 0.16em;
     font-size: clamp(2.9rem, 10vw, 7rem);
   }
   .brand h1 span {
+    flex: 0 0 2.58em;
+  }
+  .brand h1 em {
     display: inline;
   }
   .chapter h2 {
-    font-size: clamp(2.6rem, 8vw, 5.3rem);
+    max-width: unset;
+    font-size: clamp(2.4rem, 7vw, 4.5rem);
+  }
+  .index {
+    font-size: clamp(2.6rem, 7vw, 4rem);
+  }
+  .rail a {
+    padding-inline: 0.6rem;
   }
   .veil {
     background: linear-gradient(
       0deg,
       #f2efe7 6%,
-      #f2efe7ed 20%,
-      #f2efe785 32%,
-      transparent 47%
+      #f2efe7ef 23%,
+      #f2efe796 34%,
+      transparent 48%
     );
   }
 }
@@ -189,7 +243,7 @@
   .chapter h2 {
     font-size: clamp(1.75rem, 5.7vw, 3rem);
   }
-  .brand h1 span {
+  .brand h1 em {
     display: inline;
   }
   .index {

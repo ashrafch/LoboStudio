@@ -39,7 +39,8 @@ export default async function Home({
 }: {
   searchParams: Promise<{ hero?: string; heroDebug?: string }>;
 }) {
-  const configured = process.env.LOBO_RAINALDI_HERO;
+  const setting = process.env.LOBO_RAINALDI_HERO;
+  const configured = setting === "premium" ? "immersive" : setting;
   const enabled =
     localPreview &&
     !clientPreview &&
@@ -47,7 +48,7 @@ export default async function Home({
       configured === "cinematic" ||
       configured === "immersive");
   const query = enabled ? await searchParams : { hero: "original" };
-  const requested = query.hero;
+  const requested = query.hero === "premium" ? "immersive" : query.hero;
   const mode =
     requested === "immersive" ||
     requested === "construction" ||

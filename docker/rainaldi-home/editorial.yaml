@@ -1,0 +1,48 @@
+# Overlay for the existing loopback editorial preview on 3080.
+# Paths resolve relative to the first file, compose.yaml.
+services:
+  preview:
+    environment:
+      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-premium}
+      LOBO_RAINALDI_LOCAL_FILES: "1"
+    volumes:
+      - type: bind
+        source: ./demos/rainaldi/dist/home/frame.html
+        target: /app/public/__rainaldi/frame.html
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./demos/rainaldi/dist/home/frame.js
+        target: /app/public/__rainaldi/frame.js
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./assets/3d-building/processed/home/v5/posters
+        target: /app/public/__rainaldi/v5
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./assets/3d-building/processed/home/start.webp
+        target: /app/public/__rainaldi/start.webp
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./assets/3d-building/processed/home/start-portrait.webp
+        target: /app/public/__rainaldi/start-portrait.webp
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./assets/3d-building/processed/rainaldi-construction.glb
+        target: /app/public/__rainaldi/construction.glb
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./assets/3d-building/processed/rainaldi-web.glb
+        target: /app/public/__rainaldi/model.glb
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ./assets/3d-building/processed/rainaldi-poster.webp
+        target: /app/public/__rainaldi/poster.webp
+        read_only: true
+        bind: { create_host_path: false }

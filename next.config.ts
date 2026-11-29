@@ -8,6 +8,10 @@ const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   async headers() {
+    const localFrame =
+      process.env.LOBO_RAINALDI_LOCAL_FILES === "1" &&
+      process.env.LOBO_LOCAL_PREVIEW === "1" &&
+      process.env.LOBO_CLIENT_PREVIEW !== "1";
     return [
       {
         source: "/admin/:path*",
@@ -35,6 +39,26 @@ const config: NextConfig = {
           },
         ],
       },
+      ...(localFrame
+        ? [
+            {
+              source: "/__rainaldi/frame.html",
+              headers: [
+                { key: "Cache-Control", value: "no-store" },
+                { key: "X-Frame-Options", value: "SAMEORIGIN" },
+                {
+                  key: "Content-Security-Policy",
+                  value:
+                    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'",
+                },
+              ],
+            },
+            {
+              source: "/__rainaldi/frame.js",
+              headers: [{ key: "Cache-Control", value: "no-store" }],
+            },
+          ]
+        : []),
     ];
   },
 };

@@ -27,6 +27,8 @@ type Props = {
     aspect: number,
   ) => void;
   maxDpr?: number;
+  architecturalLight?: boolean;
+  surfaceLighting?: (scene: Object3D) => (() => void) | undefined;
   inspect?: (
     canvas: HTMLCanvasElement,
     scene: Object3D,
@@ -42,6 +44,7 @@ function Model({
   prepare,
   cameraProgress,
   aimOffset,
+  surfaceLighting,
   elevation,
   cameraPose,
   inspect,
@@ -50,6 +53,7 @@ function Model({
     loader.setMeshoptDecoder(MeshoptDecoder),
   );
   const { camera, gl, size, invalidate, setDpr } = useThree();
+  useLayoutEffect(() => surfaceLighting?.(scene), [scene, surfaceLighting]);
   const updateAssembly = useMemo(() => prepare?.(scene), [prepare, scene]);
   const ready = useRef(false),
     slow = useRef(0);
@@ -95,7 +99,7 @@ function Model({
   return <primitive object={scene} />;
 }
 export default function Stage(props: Props) {
-  const { onFailure, compact } = props;
+  const { onFailure, compact, architecturalLight } = props;
   const host = useRef<HTMLDivElement>(null);
   useEffect(() => {
     const node = host.current;
@@ -117,14 +121,23 @@ export default function Stage(props: Props) {
         onCreated={({ gl }) => {
           gl.setClearColor(0, 0);
           gl.toneMapping = ACESFilmicToneMapping;
-          gl.toneMappingExposure = 1.06;
+          gl.toneMappingExposure = architecturalLight ? 1.02 : 1.06;
         }}
       >
-        <hemisphereLight args={[0xf1f5ff, 0xb7a48a, 1.85]} />
+        {architecturalLight && (
+          <fogExp2 attach="fog" args={[0xd7cbbb, 0.0022]} />
+        )}
+        <hemisphereLight
+          args={
+            architecturalLight
+              ? [0xe4edf2, 0xc4aa8d, 1.44]
+              : [0xf1f5ff, 0xb7a48a, 1.85]
+          }
+        />
         <directionalLight
-          color={0xffe6c7}
-          intensity={3.2}
-          position={[24, 31, 13]}
+          color={architecturalLight ? 0xffe0b7 : 0xffe6c7}
+          intensity={architecturalLight ? 3.85 : 3.2}
+          position={architecturalLight ? [24, 24, -21] : [24, 31, 13]}
           castShadow={!compact}
           shadow-mapSize-width={1024}
           shadow-mapSize-height={1024}
@@ -135,6 +148,16 @@ export default function Stage(props: Props) {
           shadow-camera-far={100}
           shadow-normalBias={0.023}
         />
+        {architecturalLight && !compact && (
+          <mesh
+            receiveShadow
+            rotation={[-Math.PI / 2, 0, 0]}
+            position={[0, -0.75, 0]}
+          >
+            <planeGeometry args={[160, 160]} />
+            <shadowMaterial transparent opacity={0.18} depthWrite={false} />
+          </mesh>
+        )}
         <Suspense fallback={null}>
           <Model {...props} />
         </Suspense>

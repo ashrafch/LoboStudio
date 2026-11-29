@@ -68,7 +68,7 @@ export function ImmersiveComposition({
         >
           <p className={styles.kicker}>Rainaldi · Bologna</p>
           <h1>
-            <span>Lobo</span> <span>Studio</span>
+            <span>Lobo</span> <em>Studio</em>
           </h1>
           <p className={styles.subtitle}>{subtitle}</p>
           <p className={styles.caption}>{intro}</p>

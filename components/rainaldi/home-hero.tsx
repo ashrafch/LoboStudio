@@ -155,7 +155,7 @@ export function RainaldiCinematicHero({
         {immersive && !failed && (
           <source
             media="(max-height: 440px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
-            srcSet="/__rainaldi/v4/start-landscape.webp"
+            srcSet="/__rainaldi/v5/start-landscape.webp"
           />
         )}
         {(construction || immersive) && !failed && (
@@ -164,7 +164,7 @@ export function RainaldiCinematicHero({
               media="(max-width: 800px) and (min-height: 441px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
               srcSet={
                 immersive
-                  ? "/__rainaldi/v4/start-portrait.webp"
+                  ? "/__rainaldi/v5/start-portrait.webp"
                   : "/__rainaldi/start-portrait.webp"
               }
             />
@@ -172,7 +172,7 @@ export function RainaldiCinematicHero({
               media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"
               srcSet={
                 immersive
-                  ? "/__rainaldi/v4/start.webp"
+                  ? "/__rainaldi/v5/start.webp"
                   : "/__rainaldi/start.webp"
               }
             />
@@ -182,18 +182,18 @@ export function RainaldiCinematicHero({
           <>
             <source
               media="(max-height: 440px)"
-              srcSet="/__rainaldi/v4/complete-landscape.webp"
+              srcSet="/__rainaldi/v5/complete-landscape.webp"
             />
             <source
               media="(max-width: 800px)"
-              srcSet="/__rainaldi/v4/complete-portrait.webp"
+              srcSet="/__rainaldi/v5/complete-portrait.webp"
             />
           </>
         )}
         <img
           src={
             immersive
-              ? "/__rainaldi/v4/complete.webp"
+              ? "/__rainaldi/v5/complete.webp"
               : "/__rainaldi/poster.webp"
           }
           alt="Vista prospettica del palazzo Rainaldi"
