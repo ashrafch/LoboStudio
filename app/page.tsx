@@ -1,3 +1,5 @@
+import { ExplorerPreview } from "@/components/explorer/explorer-preview";
+import { rainaldiExplorer } from "@/components/explorer/manifest";
 import { RainaldiCinematicHero } from "@/components/rainaldi/home-hero";
 import {
   pageDefaults,
@@ -64,6 +66,9 @@ export default async function Home({
     pageContent("home"),
     pageContent("servizi"),
   ]);
+  const rainaldiProject = projects.find((project) =>
+    /\brainaldi\b/i.test(project.title),
+  );
   const showExisting = home?.mode !== "sostituisci";
   const slides = orderFeatured(
     projects.filter((project) => project.featured),
@@ -194,6 +199,17 @@ export default async function Home({
               <ArchitecturalShowcase projects={showcase} />
             )}
             <ServiceCarousel photos={servicePage?.servicePhotos} />
+            {cinematic && mode === "editorial" && (
+              <ExplorerPreview
+                project={rainaldiExplorer}
+                poster="/__rainaldi/v6/environment/complete.webp"
+                projectHref={
+                  rainaldiProject
+                    ? "/progetti/" + rainaldiProject.slug
+                    : undefined
+                }
+              />
+            )}
             <section
               className="section split home-profile"
               aria-labelledby="home-profile-title"
