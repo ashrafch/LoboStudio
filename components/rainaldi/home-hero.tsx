@@ -16,7 +16,7 @@ import {
   type FrameProbe,
 } from "./frame-protocol";
 
-const editorialCuts = [0, .17, .38, .59, .82];
+const editorialCuts = [0, 0.17, 0.38, 0.59, 0.82];
 const labels = [
   "Vista d’insieme",
   "I prospetti",
@@ -52,11 +52,13 @@ export function RainaldiCinematicHero({
   const editorial = mode === "editorial";
   const immersive = mode === "immersive" || editorial;
   const construction = mode === "construction";
-  const cuts = editorial ? editorialCuts : immersive
-    ? immersiveCuts
-    : construction
-      ? assemblyCuts
-      : cinematicCuts;
+  const cuts = editorial
+    ? editorialCuts
+    : immersive
+      ? immersiveCuts
+      : construction
+        ? assemblyCuts
+        : cinematicCuts;
   const host = useRef<HTMLElement>(null),
     frame = useRef<HTMLIFrameElement>(null),
     listening = useRef(false);
@@ -68,9 +70,10 @@ export function RainaldiCinematicHero({
   const visible = useRef(false),
     last = useRef(0),
     compact = useRef(false);
+  const [headerHeight, setHeaderHeight] = useState(80);
   const { scrollYProgress } = useScroll({
     target: host,
-    offset: ["start 80px", "end end"],
+    offset: [editorial ? `start ${headerHeight}px` : "start 80px", "end end"],
   });
   const send = useCallback(
     (p: number) => {
@@ -101,6 +104,12 @@ export function RainaldiCinematicHero({
     const q = matchMedia("(max-width:800px), (max-height:440px)");
     const sync = () => {
       compact.current = q.matches;
+      setHeaderHeight(
+        Math.round(
+          document.querySelector(".site-header")?.getBoundingClientRect()
+            .height ?? 80,
+        ),
+      );
       send(scrollYProgress.get());
     };
     const observe = new IntersectionObserver(([e]) => {
@@ -153,13 +162,14 @@ export function RainaldiCinematicHero({
     listening.current = false;
     if (el) setReady(false);
   }, []);
+  const posterRoot = editorial ? "/__rainaldi/v6" : "/__rainaldi/v5";
   const scene = (
     <>
       <picture>
         {immersive && !failed && (
           <source
             media="(max-height: 440px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
-            srcSet="/__rainaldi/v5/start-landscape.webp"
+            srcSet={posterRoot + "/start-landscape.webp"}
           />
         )}
         {(construction || immersive) && !failed && (
@@ -168,7 +178,7 @@ export function RainaldiCinematicHero({
               media="(max-width: 800px) and (min-height: 441px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
               srcSet={
                 immersive
-                  ? "/__rainaldi/v5/start-portrait.webp"
+                  ? posterRoot + "/start-portrait.webp"
                   : "/__rainaldi/start-portrait.webp"
               }
             />
@@ -176,7 +186,7 @@ export function RainaldiCinematicHero({
               media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"
               srcSet={
                 immersive
-                  ? "/__rainaldi/v5/start.webp"
+                  ? posterRoot + "/start.webp"
                   : "/__rainaldi/start.webp"
               }
             />
@@ -186,18 +196,18 @@ export function RainaldiCinematicHero({
           <>
             <source
               media="(max-height: 440px)"
-              srcSet="/__rainaldi/v5/complete-landscape.webp"
+              srcSet={posterRoot + "/complete-landscape.webp"}
             />
             <source
               media="(max-width: 800px)"
-              srcSet="/__rainaldi/v5/complete-portrait.webp"
+              srcSet={posterRoot + "/complete-portrait.webp"}
             />
           </>
         )}
         <img
           src={
             immersive
-              ? "/__rainaldi/v5/complete.webp"
+              ? posterRoot + "/complete.webp"
               : "/__rainaldi/poster.webp"
           }
           alt="Vista prospettica del palazzo Rainaldi"
@@ -222,14 +232,27 @@ export function RainaldiCinematicHero({
   return (
     <section
       ref={host}
-      className={editorial ? editorialStyles.sequence : immersive ? immersiveStyles.sequence : styles.sequence}
+      className={
+        editorial
+          ? editorialStyles.sequence
+          : immersive
+            ? immersiveStyles.sequence
+            : styles.sequence
+      }
       data-failed={failed || undefined}
       data-mode={mode}
       aria-label="Rainaldi"
       data-rainaldi={reduced || failed ? "static" : ready ? "ready" : "loading"}
     >
       {editorial ? (
-        <EditorialComposition chapter={chapter} still={Boolean(reduced || failed)} subtitle={subtitle} intro={intro} cta={cta} scene={scene} />
+        <EditorialComposition
+          chapter={chapter}
+          still={Boolean(reduced || failed)}
+          subtitle={subtitle}
+          intro={intro}
+          cta={cta}
+          scene={scene}
+        />
       ) : immersive ? (
         <ImmersiveComposition
           progress={scrollYProgress}

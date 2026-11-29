@@ -2,19 +2,22 @@
 
 import { ArrowUpRight, Maximize2 } from "lucide-react";
 import Link from "next/link";
-import {
-  AnimatePresence,
-  useMotionValueEvent,
-  useScroll,
-} from "motion/react";
+import { AnimatePresence, useMotionValueEvent, useScroll } from "motion/react";
 import { div as MotionDiv } from "motion/react-m";
 import { useRef, useState } from "react";
 import { ProjectImage } from "./project-image";
 import { showcaseTitle } from "@/content/projects/showcase";
-import { ProjectPhotoPreview } from "./project-photo-preview";
+import dynamic from "next/dynamic";
+
 import { useReducedPreference } from "./motion/settings";
 import { revealEase } from "./motion/transitions";
 import styles from "./architectural-showcase.module.css";
+
+const ProjectPhotoPreview = dynamic(() =>
+  import("./project-photo-preview").then(
+    (module) => module.ProjectPhotoPreview,
+  ),
+);
 
 export type ShowcaseProject = {
   slug: string;

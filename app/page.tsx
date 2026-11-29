@@ -113,7 +113,9 @@ export default async function Home({
   const hero = (
     <RainaldiCinematicHero
       mode={
-        mode === "editorial" || mode === "immersive" || mode === "construction" ? mode : "cinematic"
+        mode === "editorial" || mode === "immersive" || mode === "construction"
+          ? mode
+          : "cinematic"
       }
       title={home?.title || pageDefaults.home.title}
       subtitle={home?.subtitle || homeSubtitle}
@@ -139,7 +141,14 @@ export default async function Home({
       {cinematic && (mode === "immersive" || mode === "editorial") && hero}
       <div className="frame home" id="inizio-home">
         {cinematic && mode !== "immersive" && mode !== "editorial" && hero}
-        {cinematic && featuredSlides.length > 0 && <header className="home-archive-title"><h2>Progetti in evidenza</h2><Link className="underlined" href="/progetti">Archivio completo ↗</Link></header>}
+        {cinematic && featuredSlides.length > 0 && (
+          <header className="home-archive-title">
+            <h2>Progetti in evidenza</h2>
+            <Link className="underlined" href="/progetti">
+              Archivio completo ↗
+            </Link>
+          </header>
+        )}
         <div
           id={cinematic ? "home-in-evidenza" : undefined}
           style={cinematic ? { scrollMarginTop: 80 } : undefined}

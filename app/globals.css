@@ -22,7 +22,7 @@
   font-family: "DM Sans Fallback";
   src: local("Arial");
   size-adjust: 104.53%;
-  ascent-override: 94.90%;
+  ascent-override: 94.9%;
   descent-override: 29.66%;
   line-gap-override: 0%;
 }
@@ -31,7 +31,7 @@
   src: local("Arial Bold");
   font-weight: 600 1000;
   size-adjust: 104.53%;
-  ascent-override: 94.90%;
+  ascent-override: 94.9%;
   descent-override: 29.66%;
   line-gap-override: 0%;
 }
@@ -42,7 +42,7 @@
   --slate: #334b59;
   --serif: Georgia, "Times New Roman", serif;
   --section-space: clamp(3rem, 7vw, 8rem);
-  --ease-editorial: cubic-bezier(.2,.7,.2,1);
+  --ease-editorial: cubic-bezier(0.2, 0.7, 0.2, 1);
   --duration-editorial: 260ms;
   --ink: #252622;
   --muted: #535650;
@@ -512,19 +512,6 @@ button {
   color: var(--paper);
   border-color: var(--ink);
 }
-.filter-visual {
-  position: relative;
-  overflow: hidden;
-  display: grid;
-  place-items: center;
-  aspect-ratio: 2.35;
-  background: #efe9e7;
-  color: var(--accent);
-}
-.filter-visual img {
-  object-fit: cover;
-  transition: transform 220ms ease;
-}
 .filter-label {
   display: flex;
   align-items: center;
@@ -631,8 +618,8 @@ button {
   padding-top: 0.75rem;
   border-top: 1px solid var(--line);
 }
-.project-facts:has(.project-fact-location + .project-fact-period) >
-  :is(.project-fact-location, .project-fact-period) {
+.project-facts:has(.project-fact-location + .project-fact-period)
+  > :is(.project-fact-location, .project-fact-period) {
   grid-column: auto;
 }
 .project-facts > div + .project-fact-role {
@@ -1038,7 +1025,9 @@ button {
   padding: 0.75rem 1rem;
   background: var(--paper);
   font-weight: 650;
-  transition: background 0.2s, color 0.2s;
+  transition:
+    background 0.2s,
+    color 0.2s;
 }
 .service-index a:hover,
 .service-related a:hover {
@@ -1335,9 +1324,6 @@ body:has(.opening-film) .preview-note .frame {
   .filter-card:hover {
     border-color: var(--accent);
     transform: translateY(-3px);
-  }
-  .filter-card:hover img {
-    transform: scale(1.05);
   }
   .person-card:not(.person-placeholder):hover {
     border-color: var(--accent);

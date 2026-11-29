@@ -34,7 +34,12 @@ const immersiveCamera = (
   camera: PerspectiveCamera,
   p: number,
   aspect: number,
-) => (mode === "editorial" ? editorialPose : immersivePose)(camera, probe === "fixed" ? 0 : p, aspect);
+) =>
+  (mode === "editorial" ? editorialPose : immersivePose)(
+    camera,
+    probe === "fixed" ? 0 : p,
+    aspect,
+  );
 
 function inspect(
   canvas: HTMLCanvasElement,

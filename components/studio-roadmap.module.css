@@ -1,11 +1,56 @@
-.roadmap {margin-top:clamp(2rem,5vw,5rem);border-bottom:1px solid var(--ink);}
-.step {position:relative;display:grid;grid-template-columns:minmax(3rem,1fr) 4fr;align-items:baseline;gap:var(--gutter);padding-block:clamp(1.5rem,3.2vw,4rem);border-top:1px solid var(--line);}
-.marker {font:italic clamp(2.7rem,6vw,7rem)/1 var(--serif);letter-spacing:-.07em;color:var(--muted);}
-.step[data-reached="true"] .marker {color:var(--accent);}
-.copy {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:1.5rem;}
-.copy h3 {font-size:clamp(1.8rem,3.6vw,4.4rem);}
-.copy p {max-width:40ch;color:var(--muted);}
-.track {position:absolute;top:0;left:0;width:100%;height:1px;}
-.line {display:block;height:100%;background:var(--accent);transform:scaleX(var(--track-progress,0));transform-origin:left;}
-.roadmap[data-reduced="true"] .line {transform:none;}
-@media(max-width:760px){.copy {grid-template-columns:1fr;gap:.5rem;}}
+.roadmap {
+  margin-top: clamp(2rem, 5vw, 5rem);
+  border-bottom: 1px solid var(--ink);
+}
+.step {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(3rem, 1fr) 4fr;
+  align-items: baseline;
+  gap: var(--gutter);
+  padding-block: clamp(1.5rem, 3.2vw, 4rem);
+  border-top: 1px solid var(--line);
+}
+.marker {
+  font: italic clamp(2.7rem, 6vw, 7rem)/1 var(--serif);
+  letter-spacing: -0.07em;
+  color: var(--muted);
+}
+.step[data-reached="true"] .marker {
+  color: var(--accent);
+}
+.copy {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.5rem;
+}
+.copy h3 {
+  font-size: clamp(1.8rem, 3.6vw, 4.4rem);
+}
+.copy p {
+  max-width: 40ch;
+  color: var(--muted);
+}
+.track {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 1px;
+}
+.line {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+  transform: scaleX(var(--track-progress, 0));
+  transform-origin: left;
+}
+.roadmap[data-reduced="true"] .line {
+  transform: none;
+}
+@media (max-width: 760px) {
+  .copy {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+}

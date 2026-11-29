@@ -5,8 +5,10 @@ import { join } from "node:path";
 import sharp from "sharp";
 
 const editorial = process.env.RAINALDI_EDITORIAL_QA === "1";
+const mode = process.argv.includes("--editorial") ? "editorial" : "immersive";
 const out =
-  "assets/3d-building/processed/home/v5/" +
+  "assets/3d-building/processed/home/" +
+  (mode === "editorial" ? "v6/" : "v5/") +
   (editorial ? "editorial-assembly" : "assembly");
 const base = editorial ? "http://127.0.0.1:3080/" : "http://127.0.0.1:3091/";
 const phases = [
@@ -84,7 +86,9 @@ try {
     expect(frameResponse.headers.get("x-frame-options")).toBe("SAMEORIGIN");
     const homeResponse = await fetch(base);
     expect(homeResponse.headers.get("x-frame-options")).toBe("DENY");
-    expect(await homeResponse.text()).toContain('data-mode="immersive"');
+    expect(await homeResponse.text()).toMatch(
+      /data-mode="(?:immersive|editorial)"/,
+    );
   }
   const html = await frameResponse.text();
   const scriptPath = html.match(/src="(\.\/frame\.js\?v=[a-f0-9]{16})"/)?.[1];
@@ -102,12 +106,12 @@ try {
   page.on("request", (req) => {
     if (req.url().endsWith(".glb")) models.add(new URL(req.url()).pathname);
   });
-  await page.goto(url("immersive"), { waitUntil: "domcontentloaded" });
+  await page.goto(url(mode), { waitUntil: "domcontentloaded" });
   await ready(page);
   for (const [p, count] of phases) {
     await move(page, p);
     const state = await at(page, p);
-    expect(state.mode).toBe("immersive");
+    expect(state.mode).toBe(mode);
     expect(state.groups.length).toBe(18);
     expect(new Set(state.groups.map((g) => g.name)).size).toBe(18);
     expect(visible(state)).toHaveLength(count);
@@ -116,7 +120,7 @@ try {
       expect(state.groups.every((g) => g.scaleY >= 0.999)).toBe(true);
     if (p === 0) expect(visible(state)).toEqual(["PT-slab", "site"]);
     runs.push(state);
-    await record(page, "immersive", p);
+    await record(page, mode, p);
   }
   expect([...models]).toEqual(["/__rainaldi/construction.glb"]);
   expect(runs[0].camera).not.toEqual(runs.at(-1).camera);
@@ -133,10 +137,17 @@ try {
   await page.close();
 
   const fixed = await browser.newPage(options);
-  await fixed.goto(url("immersive", "fixed"), {
+  await fixed.goto(url(mode, "fixed"), {
     waitUntil: "domcontentloaded",
   });
   await ready(fixed);
+  if (mode === "editorial") {
+    await fixed.addStyleTag({
+      content:
+        "[data-mode=editorial] figure {inset:0!important;width:100%!important;height:100%!important;transform:none!important}",
+    });
+    await fixed.waitForTimeout(350);
+  }
   let first;
   for (const [p, count] of phases) {
     await move(fixed, p);
@@ -168,7 +179,7 @@ try {
     await release.promise;
     await route.continue();
   });
-  await delayed.goto(url("immersive"), { waitUntil: "domcontentloaded" });
+  await delayed.goto(url(mode), { waitUntil: "domcontentloaded" });
   await requested.promise;
   await move(delayed, 0.4);
   await delayed.waitForTimeout(250);
@@ -187,7 +198,7 @@ try {
         body: 'const send = type => parent.postMessage({channel:"rainaldi",type}, location.origin); send("listening"); send("ready");',
       }),
   );
-  await stale.goto(url("immersive", ""), { waitUntil: "domcontentloaded" });
+  await stale.goto(url(mode, ""), { waitUntil: "domcontentloaded" });
   await expect(hero(stale)).toHaveAttribute("data-failed", "renderer");
   await expect(hero(stale)).toHaveAttribute("data-rainaldi", "static");
   await expect(hero(stale).locator("iframe")).toHaveCount(0);

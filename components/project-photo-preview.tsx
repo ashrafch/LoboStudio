@@ -1,7 +1,7 @@
 "use client";
 
 import { ArrowLeft, ArrowRight, ArrowUpRight, X } from "lucide-react";
-import { AnimatePresence, LazyMotion } from "motion/react";
+import { AnimatePresence, domMax, LazyMotion } from "motion/react";
 import { div as MotionDiv } from "motion/react-m";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
@@ -10,7 +10,6 @@ import { useReducedPreference } from "./motion/settings";
 import { gestureTransition, revealEase } from "./motion/transitions";
 import styles from "./project-photo-preview.module.css";
 
-const loadDrag = () => import("motion/react").then(({ domMax }) => domMax);
 const variants = {
   enter: (direction: number) => ({ x: 46 * direction, opacity: 0 }),
   current: { x: 0, opacity: 1 },
@@ -50,7 +49,7 @@ export function ProjectPhotoPreview({
   }
 
   return (
-    <LazyMotion features={loadDrag} strict>
+    <LazyMotion features={domMax} strict>
       <dialog
         ref={dialog}
         className={styles.dialog}

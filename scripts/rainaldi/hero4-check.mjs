@@ -3,7 +3,9 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 
-const root = "assets/3d-building/processed/home/v5";
+const editorial = process.argv.includes("--editorial");
+const featureMode = editorial ? "editorial" : "immersive";
+const root = "assets/3d-building/processed/home/" + (editorial ? "v6" : "v5");
 const base =
   process.env.RAINALDI_EDITORIAL_QA === "1"
     ? "http://127.0.0.1:3080/"
@@ -24,20 +26,19 @@ const profiles = [
 const selection = process.argv[2] ?? "all";
 const run = (name) => selection === "all" || name === selection;
 const viewport = (width, height) => ({ width, height });
-const scene = (page) => page.locator("[data-mode=immersive] figure");
+const scene = (page) => page.locator(`[data-mode=${featureMode}] figure`);
 const hero = (page) => page.locator("[data-rainaldi]");
 const strip = {
-  style:
-    "[data-mode=immersive] figure ~ div, .preview-note { visibility: hidden !important }",
+  style: `[data-mode=${featureMode}] figure ~ div, [data-mode=editorial] h2, [data-mode=editorial] h1, .preview-note { visibility: hidden !important }`,
 };
-const url = (mode) => (mode === "immersive" ? base : base + "?hero=" + mode);
+const url = (mode) => base + "?hero=" + mode;
 await mkdir(join(root, "posters"), { recursive: true });
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],
 });
 
-async function open(page, mode = "immersive") {
+async function open(page, mode = featureMode) {
   await page.goto(url(mode), { waitUntil: "domcontentloaded" });
   await expect(hero(page)).toHaveAttribute("data-rainaldi", "ready", {
     timeout: 40000,
@@ -47,9 +48,12 @@ async function open(page, mode = "immersive") {
 async function scroll(page, p) {
   await page.evaluate((p) => {
     const r = document.querySelector("[data-rainaldi]").getBoundingClientRect();
-    const distance = r.height - innerHeight + 80;
+    const stickyTop = document.querySelector("[data-mode=editorial]")
+      ? document.querySelector(".site-header").getBoundingClientRect().height
+      : 80;
+    const distance = r.height - innerHeight + stickyTop;
     window.scrollTo({
-      top: p === 0 ? 0 : r.top + scrollY - 80 + p * distance,
+      top: p === 0 ? 0 : r.top + scrollY - stickyTop + p * distance,
       behavior: "instant",
     });
   }, p);
@@ -60,13 +64,12 @@ async function scroll(page, p) {
 async function scenePixels(page) {
   const frame = await scene(page).boundingBox();
   const viewport = page.viewportSize();
+  const left = Math.max(0, Math.round(frame.x));
+  const width = Math.min(Math.round(frame.width), viewport.width - left);
   const top = Math.max(0, Math.round(frame.y));
   const height = Math.min(Math.round(frame.height), viewport.height - top);
   const pixels = await page.screenshot(strip);
-  return sharp(pixels)
-    .extract({ left: 0, top, width: viewport.width, height })
-    .raw()
-    .toBuffer();
+  return sharp(pixels).extract({ left, top, width, height }).raw().toBuffer();
 }
 async function capturePoster(page) {
   return sharp(await scene(page).screenshot(strip))
@@ -111,13 +114,18 @@ try {
       await open(page);
       await expect(hero(page).locator("h1")).toHaveCount(1);
       const frame = await scene(page).boundingBox();
-      expect(frame).toMatchObject({ x: 0, width: w });
-      expect(Math.abs(frame.y + frame.height - h)).toBeLessThan(2);
+      if (editorial) {
+        expect(frame.width).toBeGreaterThan(w * 0.4);
+        expect(frame.y + frame.height).toBeLessThanOrEqual(h);
+      } else {
+        expect(frame).toMatchObject({ x: 0, width: w });
+        expect(Math.abs(frame.y + frame.height - h)).toBeLessThan(2);
+      }
       const references = [];
       for (const p of shot) {
         await scroll(page, p);
         const layout = await page.evaluate(() => {
-          const section = document.querySelector("[data-mode=immersive]");
+          const section = document.querySelector("[data-rainaldi]");
           const overflowing = document.documentElement.scrollWidth > innerWidth;
           const skip = section
             .querySelector("a[href='#home-in-evidenza']")
@@ -207,7 +215,7 @@ try {
         await release.promise;
         await route.continue();
       });
-      await page.goto(url("immersive"), { waitUntil: "domcontentloaded" });
+      await page.goto(url(featureMode), { waitUntil: "domcontentloaded" });
       await seen.promise;
       await expect
         .poll(() =>
@@ -259,7 +267,7 @@ try {
         });
       if (reason === "network")
         await page.route("**/construction.glb", (r) => r.abort());
-      await page.goto(url("immersive"));
+      await page.goto(url(featureMode));
       if (reason !== "no-js")
         await expect(hero(page)).toHaveAttribute("data-rainaldi", "static");
       await expect(hero(page).locator("iframe")).toHaveCount(0);
@@ -285,7 +293,10 @@ try {
   if (run("performance")) {
     const metrics = [];
     for (const [w, h] of sizes.slice(0, 2)) {
-      for (const mode of ["construction", "immersive"]) {
+      for (const mode of [
+        editorial ? "immersive" : "construction",
+        featureMode,
+      ]) {
         const warm = await browser.newPage({ viewport: viewport(w, h) });
         await open(warm, mode);
         await warm.close();
@@ -293,15 +304,39 @@ try {
       for (let pass = 0; pass < 3; pass++) {
         const order =
           pass % 2
-            ? ["immersive", "construction"]
-            : ["construction", "immersive"];
+            ? [featureMode, editorial ? "immersive" : "construction"]
+            : [editorial ? "immersive" : "construction", featureMode];
         for (const mode of order) {
           const page = await browser.newPage({ viewport: viewport(w, h) });
+          const errors = [];
+          page.on("pageerror", (error) => errors.push(error.message));
+          page.on("console", (message) => {
+            if (message.type() === "error") errors.push(message.text());
+          });
           await page.addInitScript(() => {
             window.cls = 0;
+            window.shifts = [];
+            window.longTasks = [];
+            if (PerformanceObserver.supportedEntryTypes.includes("longtask")) {
+              new PerformanceObserver((list) => {
+                window.longTasks.push(
+                  ...list.getEntries().map(({ startTime, duration }) => ({
+                    startTime,
+                    duration,
+                  })),
+                );
+              }).observe({ type: "longtask", buffered: true });
+            }
             new PerformanceObserver((l) => {
               for (const e of l.getEntries())
-                if (!e.hadRecentInput) window.cls += e.value;
+                if (!e.hadRecentInput) {
+                  window.cls += e.value;
+                  window.shifts.push({
+                    at: e.startTime,
+                    value: e.value,
+                    sources: e.sources.map(({ node }) => node?.nodeName),
+                  });
+                }
             }).observe({ type: "layout-shift", buffered: true });
             new PerformanceObserver((l) => {
               for (const e of l.getEntries()) window.lcp = e.startTime;
@@ -315,8 +350,14 @@ try {
             const rect = document
               .querySelector("[data-rainaldi]")
               .getBoundingClientRect();
-            const span = rect.height - innerHeight + 80;
-            const top = rect.top + scrollY - 80;
+            const stickyTop = document.querySelector("[data-mode=editorial]")
+              ? document.querySelector(".site-header").getBoundingClientRect()
+                  .height
+              : 80;
+            const span = rect.height - innerHeight + stickyTop;
+            const top = rect.top + scrollY - stickyTop;
+            const initialCls = window.cls;
+            const scrollStart = performance.now();
             const d = [];
             let last,
               index = 0;
@@ -333,15 +374,23 @@ try {
               };
               requestAnimationFrame(advance);
             });
+            await new Promise(requestAnimationFrame);
+            await new Promise(requestAnimationFrame);
             d.sort((a, b) => a - b);
             return {
               p50: +d[40].toFixed(1),
               p95: +d[75].toFixed(1),
               cls: window.cls,
+              initialCls,
+              shifts: window.shifts,
+              longTasks: window.longTasks,
+              scrollLongTasks: window.longTasks.filter(
+                ({ startTime }) => startTime >= scrollStart,
+              ).length,
               lcp: Math.round(window.lcp || 0),
             };
           });
-          metrics.push({ mode, pass, w, h, readyMs, ...stats });
+          metrics.push({ mode, pass, w, h, readyMs, ...stats, errors });
           await page.close();
         }
       }
@@ -351,6 +400,13 @@ try {
       JSON.stringify(metrics, null, 2),
     );
     console.log(JSON.stringify(metrics));
+    for (const sample of metrics.filter(({ mode }) => mode === "editorial")) {
+      expect(sample.shifts.flatMap(({ sources }) => sources)).not.toContain(
+        "FIGURE",
+      );
+      expect(sample.cls - sample.initialCls).toBeLessThan(0.01);
+      expect(sample.errors).toEqual([]);
+    }
   }
 
   if (run("video")) {
@@ -364,7 +420,7 @@ try {
     await page.waitForTimeout(600);
     await page.evaluate(async () => {
       const r = document
-        .querySelector("[data-mode=immersive]")
+        .querySelector("[data-rainaldi]")
         .getBoundingClientRect();
       const top = r.top + scrollY - 80,
         span = r.height - innerHeight + 80;
@@ -390,7 +446,13 @@ try {
       }
     });
     await context.close();
-    await rename(await video.path(), join(root, "rainaldi-5-scroll.webm"));
+    await rename(
+      await video.path(),
+      join(
+        root,
+        editorial ? "rainaldi-6-scroll.webm" : "rainaldi-5-scroll.webm",
+      ),
+    );
     console.log("video recorded");
   }
 } finally {

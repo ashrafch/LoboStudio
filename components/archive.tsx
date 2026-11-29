@@ -1,17 +1,12 @@
 import { pageDefaults } from "@/content/cms/page-defaults";
 import Link from "next/link";
-import {
-  categories,
-  localPreview,
-  searchProjects,
-} from "@/content/projects";
+import { categories, localPreview, searchProjects } from "@/content/projects";
 import { pageContent, publicProjects } from "@/content/cms/public";
 import { ContentBlocks } from "./content-blocks";
 import { ArrowUpRight } from "lucide-react";
 import { Breadcrumb, Intro, ProjectGrid } from "./editorial";
 
 import { TopoBackground } from "./kokonutui/topo-background";
-
 
 export async function Archive({
   category,

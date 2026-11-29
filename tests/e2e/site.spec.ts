@@ -9,7 +9,9 @@ test("responsive home renders without horizontal overflow", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   await page.goto("/");
-  const immersive = await page.locator('[data-mode="immersive"]').count();
+  const immersive = await page
+    .locator('[data-mode="immersive"], [data-mode="editorial"]')
+    .count();
   await expect(
     page.getByRole("heading", {
       name: immersive ? "Lobo Studio" : "STUDIO LOBO",
@@ -210,7 +212,7 @@ test("failed preview image has a visible fallback", async ({ page }) => {
   ).toBeVisible();
 });
 
-test("project cards respect hover, keyboard focus and live motion preference", async ({
+test("project tiles preserve framing during hover, keyboard focus and reduced motion", async ({
   page,
 }) => {
   test.skip(
@@ -233,11 +235,13 @@ test("project cards respect hover, keyboard focus and live motion preference", a
     });
 
   await tile.hover();
-  await expect.poll(scale).toBeGreaterThan(1.03);
+  await expect.poll(scale).toBeCloseTo(1, 3);
+  await expect(tile.locator("h3")).toHaveCSS("text-decoration-line", "underline");
   await page.mouse.move(1, 1);
   await expect.poll(scale).toBeCloseTo(1, 3);
   await tile.focus();
-  await expect.poll(scale).toBeGreaterThan(1.03);
+  await expect.poll(scale).toBeCloseTo(1, 3);
+  await expect(tile.locator("h3")).toHaveCSS("text-decoration-line", "underline");
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(scale).toBeCloseTo(1, 3);
   await expect(tile).toBeFocused();

@@ -71,9 +71,7 @@ export function ProjectPresentation({
         {summary && <p>{summary}</p>}
       </header>
       {frames.length === 0 && story}
-      {frames.length > 0 && (
-        <Gallery frames={frames} afterCover={story} />
-      )}
+      {frames.length > 0 && <Gallery frames={frames} afterCover={story} />}
       {credits.length > 0 && (
         <p className="project-credits">
           Crediti immagini · {credits.join(", ")}

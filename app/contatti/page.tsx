@@ -33,9 +33,7 @@ export default async function Page() {
                   Recapiti del sito precedente, in verifica.
                 </p>
               )}
-              {contact.email && (
-                <ContactEmail email={contact.email} />
-              )}
+              {contact.email && <ContactEmail email={contact.email} />}
             </div>
             <address className="not-italic line-list">
               <p>
