@@ -37,9 +37,9 @@ export function immersivePose(
 const editorialKeys: Key[] = [
   { at: 0, eye: [34, 29, -38], target: [0, 4, -2], fov: 41, chapter: 0 },
   { at: 0.17, eye: [33, 13, -30], target: [0, 4, -2], fov: 39, chapter: 1 },
-  { at: 0.38, eye: [29, 13, -15], target: [0, 6, -2], fov: 42, chapter: 2 },
-  { at: 0.54, eye: [23, 13, -3], target: [1, 8, -2], fov: 44, chapter: 2 },
-  { at: 0.66, eye: [31, 19, 13], target: [0, 9, -2], fov: 43, chapter: 3 },
+  { at: 0.38, eye: [33, 14, -19], target: [0, 6, -2], fov: 42, chapter: 2 },
+  { at: 0.54, eye: [32, 16, -3], target: [1, 8, -2], fov: 44, chapter: 2 },
+  { at: 0.66, eye: [34, 20, 13], target: [0, 9, -2], fov: 43, chapter: 3 },
   { at: 0.82, eye: [36, 25, 30], target: [0, 8, -2], fov: 39, chapter: 4 },
   { at: 1, eye: [35, 26, 39], target: [0, 7, -2], fov: 39, chapter: 4 },
 ];
@@ -49,7 +49,23 @@ export function editorialPose(
   p: number,
   aspect: number,
 ) {
-  pose(camera, p, aspect, false, 0, 0, editorialKeys, 1.35);
+  pose(camera, p, aspect, false, 0, 0, editorialKeys, 1.32);
   camera.far = 320;
-  camera.updateProjectionMatrix();
+  // Track across the elevation, leaving the upper margin free for the titles.
+  // Normalized sensor offsets keep the composition continuous on resize.
+  const width = 1000 * aspect;
+  const horizontal = aspect > 1 ? -0.065 * Math.sin(2 * Math.PI * p) : 0;
+  // A panoramic viewport shares its lower margin with the caption and links.
+  // Blend the lens across aspect ratios, including tablets in either orientation.
+  const landscape = Math.max(0, Math.min(1, (aspect - 0.85) / 0.65));
+  camera.zoom = 0.9 - 0.23 * landscape;
+  const vertical = 0.025 + 0.07 * landscape - 0.052 * Math.cos(Math.PI * p);
+  camera.setViewOffset(
+    width,
+    1000,
+    width * horizontal,
+    1000 * vertical,
+    width,
+    1000,
+  );
 }

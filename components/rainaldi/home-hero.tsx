@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { useScroll, useMotionValueEvent } from "motion/react";
+import { useScroll, useMotionValueEvent, useTransform } from "motion/react";
 import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
 import styles from "./home-hero.module.css";
@@ -161,61 +161,96 @@ export function RainaldiCinematicHero({
     listening.current = false;
     if (el) setReady(false);
   }, []);
-  const posterRoot = editorial ? "/__rainaldi/v6/continuous" : "/__rainaldi/v5";
+  const posterRoot = editorial ? "/__rainaldi/v6/recovery" : "/__rainaldi/v5";
+  const loadingOpacity = useTransform(scrollYProgress, [0.005, 0.035], [1, 0]);
+  const extraProfiles = editorial
+    ? [
+        [
+          "(min-width: 601px) and (max-width: 1000px) and (orientation: portrait)",
+          "tablet",
+        ],
+        ["(min-width: 1700px) and (min-height: 441px)", "wide"],
+      ]
+    : [];
   const scene = (
     <>
-      <picture>
-        {immersive && !failed && (
-          <source
-            media="(max-height: 440px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
-            srcSet={posterRoot + "/start-landscape.webp"}
+      {(!editorial || !ready || !motionActive) && (
+        <picture>
+          {!failed &&
+            extraProfiles.map(([media, profile]) => (
+              <source
+                key={profile}
+                media={
+                  media +
+                  " and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
+                }
+                srcSet={posterRoot + "/start-" + profile + ".webp"}
+              />
+            ))}
+          {immersive && !failed && (
+            <source
+              media="(max-height: 440px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
+              srcSet={posterRoot + "/start-landscape.webp"}
+            />
+          )}
+          {(construction || immersive) && !failed && (
+            <>
+              <source
+                media="(max-width: 800px) and (min-height: 441px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
+                srcSet={
+                  immersive
+                    ? posterRoot + "/start-portrait.webp"
+                    : "/__rainaldi/start-portrait.webp"
+                }
+              />
+              <source
+                media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"
+                srcSet={
+                  immersive
+                    ? posterRoot + "/start.webp"
+                    : "/__rainaldi/start.webp"
+                }
+              />
+            </>
+          )}
+          {extraProfiles.map(([media, profile]) => (
+            <source
+              key={profile}
+              media={media}
+              srcSet={posterRoot + "/complete-" + profile + ".webp"}
+            />
+          ))}
+          {immersive && (
+            <>
+              <source
+                media="(max-height: 440px)"
+                srcSet={posterRoot + "/complete-landscape.webp"}
+              />
+              <source
+                media="(max-width: 800px)"
+                srcSet={posterRoot + "/complete-portrait.webp"}
+              />
+            </>
+          )}
+          <m.img
+            style={
+              editorial && !reduced && !failed
+                ? { opacity: loadingOpacity }
+                : undefined
+            }
+            src={
+              immersive
+                ? posterRoot + "/complete.webp"
+                : "/__rainaldi/poster.webp"
+            }
+            alt="Vista prospettica del palazzo Rainaldi"
+            fetchPriority="high"
+            className={
+              !immersive && ready && motionActive ? styles.hidden : undefined
+            }
           />
-        )}
-        {(construction || immersive) && !failed && (
-          <>
-            <source
-              media="(max-width: 800px) and (min-height: 441px) and (prefers-reduced-motion: no-preference) and (scripting: enabled)"
-              srcSet={
-                immersive
-                  ? posterRoot + "/start-portrait.webp"
-                  : "/__rainaldi/start-portrait.webp"
-              }
-            />
-            <source
-              media="(prefers-reduced-motion: no-preference) and (scripting: enabled)"
-              srcSet={
-                immersive
-                  ? posterRoot + "/start.webp"
-                  : "/__rainaldi/start.webp"
-              }
-            />
-          </>
-        )}
-        {immersive && (
-          <>
-            <source
-              media="(max-height: 440px)"
-              srcSet={posterRoot + "/complete-landscape.webp"}
-            />
-            <source
-              media="(max-width: 800px)"
-              srcSet={posterRoot + "/complete-portrait.webp"}
-            />
-          </>
-        )}
-        <img
-          src={
-            immersive
-              ? posterRoot + "/complete.webp"
-              : "/__rainaldi/poster.webp"
-          }
-          alt="Vista prospettica del palazzo Rainaldi"
-          fetchPriority="high"
-          className={
-            !immersive && ready && motionActive ? styles.hidden : undefined
-          }
-        />
-      </picture>
+        </picture>
+      )}
       {motionActive && (
         <iframe
           ref={attach}

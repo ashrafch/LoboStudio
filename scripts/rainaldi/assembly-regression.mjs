@@ -8,7 +8,7 @@ const editorial = process.env.RAINALDI_EDITORIAL_QA === "1";
 const mode = process.argv.includes("--editorial") ? "editorial" : "immersive";
 const out =
   "assets/3d-building/processed/home/" +
-  (mode === "editorial" ? "v6/continuous/" : "v5/") +
+  (mode === "editorial" ? "v6/recovery/" : "v5/") +
   (editorial ? "editorial-assembly" : "assembly");
 const base = editorial ? "http://127.0.0.1:3080/" : "http://127.0.0.1:3091/";
 const phases = [
@@ -117,6 +117,10 @@ try {
     await move(page, p);
     const state = await at(page, p);
     expect(state.mode).toBe(mode);
+    if (mode === "editorial") {
+      expect(state.visibleGuides).toBe(0);
+      await expect(hero(page).locator("picture")).toHaveCount(0);
+    }
     expect(state.groups.length).toBe(18);
     expect(new Set(state.groups.map((g) => g.name)).size).toBe(18);
     expect(visible(state)).toHaveLength(count);
@@ -189,6 +193,11 @@ try {
   await move(delayed, 0.4);
   await delayed.waitForTimeout(250);
   await expect(hero(delayed)).toHaveAttribute("data-rainaldi", "loading");
+  if (mode === "editorial")
+    await expect(hero(delayed).locator("picture img")).toHaveCSS(
+      "opacity",
+      "0",
+    );
   release.resolve();
   await ready(delayed);
   expect(await at(delayed, 0.4)).toEqual(runs[2]);

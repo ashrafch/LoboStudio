@@ -9,6 +9,7 @@ import { editorialPose, immersivePose } from "./immersive-camera";
 import {
   immersiveAssemblyProgress,
   prepareImmersiveAssembly,
+  prepareEditorialAssembly,
 } from "./immersive-assembly";
 import type { Object3D, PerspectiveCamera } from "three";
 import {
@@ -50,6 +51,9 @@ function inspect(
   canvas.dataset.rainaldiFrame = JSON.stringify({
     mode,
     modelUrl,
+    visibleGuides: scene.children.filter(
+      (node) => node.type === "LineSegments" && node.visible,
+    ).length,
     progress: p,
     assemblyProgress: immersive
       ? immersiveAssemblyProgress(p)
@@ -142,11 +146,13 @@ function Frame() {
         onFailure={() => notify("failed")}
         modelUrl={modelUrl}
         prepare={
-          immersive
-            ? prepareImmersiveAssembly
-            : construction
-              ? prepareAssembly
-              : undefined
+          mode === "editorial"
+            ? prepareEditorialAssembly
+            : immersive
+              ? prepareImmersiveAssembly
+              : construction
+                ? prepareAssembly
+                : undefined
         }
         cameraPose={immersive ? immersiveCamera : undefined}
         inspect={probe === "fixed" || probe === "observe" ? inspect : undefined}

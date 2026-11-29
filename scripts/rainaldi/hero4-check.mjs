@@ -7,12 +7,12 @@ const editorial = process.argv.includes("--editorial");
 const featureMode = editorial ? "editorial" : "immersive";
 const archive =
   "assets/3d-building/processed/home/" + (editorial ? "v6" : "v5");
-const root = editorial ? join(archive, "continuous") : archive;
+const root = editorial ? join(archive, "recovery") : archive;
 const base =
   process.env.RAINALDI_EDITORIAL_QA === "1"
     ? "http://127.0.0.1:3080/"
     : "http://127.0.0.1:3091/";
-const shot = [0, 0.2, 0.4, 0.66, 0.76, 0.85, 1];
+const shot = [0, 0.2, 0.4, 0.6, 0.82, 1];
 const sizes = [
   [1440, 900],
   [375, 812],
@@ -24,6 +24,12 @@ const profiles = [
   [1440, 900, ""],
   [375, 812, "-portrait"],
   [667, 320, "-landscape"],
+  ...(editorial
+    ? [
+        [768, 1024, "-tablet"],
+        [1920, 1080, "-wide"],
+      ]
+    : []),
 ];
 const selection = process.argv[2] ?? "all";
 const run = (name) => selection === "all" || name === selection;
@@ -31,11 +37,11 @@ const viewport = (width, height) => ({ width, height });
 const scene = (page) => page.locator(`[data-mode=${featureMode}] figure`);
 const hero = (page) => page.locator("[data-rainaldi]");
 const strip = {
-  style: `[data-mode=${featureMode}] figure ~ div, [data-mode=editorial] h2, [data-mode=editorial] h1, .preview-note { visibility: hidden !important }`,
+  style: `[data-mode=${featureMode}] figure ~ div, [data-mode=editorial] figure ~ nav, [data-mode=editorial] h1, .preview-note { visibility: hidden !important }`,
 };
 const url = (mode) => base + "?hero=" + mode;
 const posters = editorial
-  ? join(archive, "posters", "continuous")
+  ? join(archive, "posters", "recovery")
   : join(root, "posters");
 await mkdir(posters, { recursive: true });
 const browser = await chromium.launch({
@@ -120,7 +126,8 @@ try {
       await expect(hero(page).locator("h1")).toHaveCount(1);
       const frame = await scene(page).boundingBox();
       if (editorial) {
-        expect(frame.width).toBeGreaterThan(w * 0.4);
+        expect(frame).toMatchObject({ x: 0, width: w });
+        await expect(scene(page).locator("picture")).toHaveCount(0);
         expect(frame.y + frame.height).toBeLessThanOrEqual(h);
       } else {
         expect(frame).toMatchObject({ x: 0, width: w });
@@ -253,6 +260,8 @@ try {
         .toBuffer();
       expect(await scene(page).boundingBox()).toEqual(b1);
       const shift = distance(starting, result);
+      if (editorial)
+        await expect(scene(page).locator("picture")).toHaveCount(0);
       expect(shift, "poster RGB distance").toBeLessThan(4);
       console.log("poster -> first frame", w, shift.toFixed(2));
       await page.close();
@@ -326,6 +335,18 @@ try {
             if (message.type() === "error") errors.push(message.text());
           });
           await page.addInitScript(() => {
+            window.addEventListener("message", (event) => {
+              if (
+                event.origin === location.origin &&
+                event.data?.channel === "rainaldi" &&
+                event.data.type === "ready" &&
+                event.source ===
+                  document.querySelector("[data-rainaldi] iframe")
+                    ?.contentWindow
+              ) {
+                window.firstFrameMs ??= performance.now();
+              }
+            });
             window.cls = 0;
             window.shifts = [];
             window.longTasks = [];
@@ -356,8 +377,9 @@ try {
           });
           await open(page, mode);
           const readyMs = await page.evaluate(() =>
-            Math.round(performance.now()),
+            Math.round(window.firstFrameMs),
           );
+          expect(readyMs).toBeGreaterThan(0);
           const stats = await page.evaluate(async () => {
             const rect = document
               .querySelector("[data-rainaldi]")

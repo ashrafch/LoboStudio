@@ -15,6 +15,11 @@ export function immersiveAssemblyProgress(p: number) {
   return 0.65 * Math.min(1, p / revealEnd) ** 1.22;
 }
 
+export function prepareEditorialAssembly(scene: Object3D) {
+  const assemble = prepareAssembly(scene);
+  return (p: number) => assemble(immersiveAssemblyProgress(p));
+}
+
 export function prepareImmersiveAssembly(scene: Object3D) {
   const assemble = prepareAssembly(scene);
   const vertices: number[] = [];
