@@ -11,6 +11,7 @@ import { MotionSettings } from "@/components/motion/settings";
 import "@fontsource-variable/manrope";
 import "@fontsource-variable/dm-sans";
 import "./globals.css";
+import "./editorial.css";
 
 export const metadata: Metadata = {
   metadataBase: siteUrl ?? new URL("http://localhost:3000"),

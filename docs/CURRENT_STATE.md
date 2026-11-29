@@ -99,3 +99,4 @@ M1. Verificati il riferimento, le route e la baseline editoriale sulla 3080. Aud
 M1. Token definiti in globals.css, con famiglie locali, spaziatura fluida e curva condivisa.
 M2. La variante editorial carica il canvas sulla 3080. Verificati build renderer, TypeScript e apertura in Chrome.
 M4. Footer, recapiti e navigazione nella nuova cornice verificati in Chrome.
+M3. Vista verificata nel browser con carosello, intestazione e chiusura della sequenza.
