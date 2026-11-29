@@ -17,3 +17,14 @@ Manrope compone il display, DM Sans i testi e i comandi. Georgia in corsivo iden
 La testata si estende al margine della tavola. Su desktop l’immagine può occupare due terzi e il testo la colonna restante. Su telefono la lettura procede da titolo a immagine e didascalia. Alternare campi aperti e tavole incorniciate. Riservare le numerazioni a sequenze con un ordine reale.
 
 Lo scroll nativo governa camera e montaggio. Transizioni di testo brevi con decelerazione, comandi sempre raggiungibili, nessuna attesa prima di poter navigare. Con movimento ridotto utilizzare la tavola statica e rendere il contenuto dei capitoli disponibile alla lettura. Per nuovi progetti riusare token, componenti, slug e metadati del CMS.
+
+## Specifiche per le pagine
+
+- La cornice cresce fino a 1440 px. Il margine laterale segue `clamp(20px, 4.5vw, 76px)`. Il ritmo tra gruppi principali usa `--section-space`, da 3 a 8 rem.
+- La testata interna va da 3,1 a 9 rem con interlinea 0,96. Sopra 900 px titolo e introduzione occupano colonne in rapporto 1,6 a 1. I titoli dei progetti usano il serif e le schede tecniche il sans.
+- Il portfolio usa dodici colonne sopra 800 px. Le foto si alternano su sette e cinque colonne seguendo l’ordine editoriale. I filtri mostrano categoria e quantità. Titoli sottolineati al passaggio e al focus, fotografie intere nel passe-partout.
+- La navigazione poggia su carta opaca. La pagina attiva è sottolineata e la voce Contatti ha fondo inchiostro. Sotto 801 px il menu si apre sotto il marchio e presenta le destinazioni su righe ampie. Nel footer il nome dello studio precede accessi e crediti.
+- Le tavole dei servizi accostano numero, descrizione e fotografia. La roadmap dispone tre righe con numero corsivo, nome della fase e testo. Le didascalie possono andare a capo.
+- Per i cambi di titolo e fondo usare `--duration-editorial` di 260 ms con `--ease-editorial`. Lo scroll imposta direttamente la posa. Nei pannelli scuri il focus riprende il testo inverso.
+- I componenti condivisi leggono i token in `app/globals.css`. `app/editorial.css` definisce la cornice, i moduli di pagina e le regole di archivio. Le dipendenze specifiche del canvas e della roadmap restano nei rispettivi CSS Modules.
+- Nella Hero l’altezza sticky rimane stabile all’avvio e durante lo scroll. I capitoli traslano il riquadro da un’origine comune e aggiornano il rapporto d’aspetto al cambio di tavola. Verificare il CLS con la telemetria Chrome dopo modifiche alla composizione. [Regia e misure](../3d-hero/HERO_6_ART_DIRECTION.md#stabilità-durante-i-cambi-di-tavola)

@@ -1,4 +1,50 @@
-# Rainaldi · Consegna della demo di ispezione
+# Rainaldi · Handoff
+
+## Visual Experience 6
+
+La homepage della 3080 usa il volume CMS locale. La 3091 usa i contenuti di riferimento. Entrambe accettano `?hero=editorial`, `immersive` (5.0), `construction`, `cinematic` e `original`. I due ambienti servono il renderer con impronta nell’URL e cache disabilitata per HTML e JavaScript del frame. Il modello di costruzione è quello della 5.0.
+
+[Storyboard](HERO_6_ART_DIRECTION.md) · [Home locale](http://127.0.0.1:3080/) · [Versione 5.0](http://127.0.0.1:3080/?hero=immersive) · [Video dello scroll](../../assets/3d-building/processed/home/v6/rainaldi-6-scroll.webm) · [Provini delle pagine](../../assets/3d-building/processed/home/v6/pagine-confronto.jpg)
+
+### Riprodurre il collaudo
+
+Dalla root, `npm --prefix demos/rainaldi run build` costruisce il renderer. Il Compose di collaudo monta GLB e poster dall’archivio privato. In `assets/3d-building/processed/home/v6/posters` si trovano tre formati di apertura e tre viste complete. Si rigenerano sulla 3091 avviata con `node scripts/rainaldi/hero4-check.mjs posters --editorial`.
+
+```powershell
+docker compose -f docker/rainaldi-home/compose.yaml up -d --build
+docker compose -f compose.yaml -f docker/rainaldi-home/editorial.yaml up -d --build --no-deps preview
+$env:LOBO_E2E_PREVIEW = '1'
+$env:LOBO_E2E_BASE_URL = 'http://127.0.0.1:3080'
+npm run test:e2e
+node scripts/rainaldi/editorial-review.mjs
+$env:RAINALDI_EDITORIAL_QA = '1'
+node scripts/rainaldi/assembly-regression.mjs --editorial
+node scripts/rainaldi/hero4-check.mjs fallback --editorial
+node scripts/rainaldi/hero4-check.mjs handover --editorial
+node scripts/rainaldi/hero4-check.mjs performance --editorial
+node scripts/rainaldi/hero4-check.mjs video --editorial
+```
+
+Attendere HTTP 200 sulla Home dopo la ricreazione del container. Il gateway sulla 3091 può rispondere 502 mentre Next avvia il server. Impostare `LOBO_E2E_BASE_URL` sulla 3091 per ripetere la suite con i dati di riferimento. I confronti usano gli screenshot nelle cartelle `before` e `after` sotto `processed/home/v6`.
+
+Chrome verifica **2, 6, 10, 15, 18 e 18 gruppi** alle posizioni 0%, 20%, 40%, 60%, 82% e 100%. Il controllo a camera bloccata legge i gruppi effettivi e confronta anche i fotogrammi. La prova con GLB ritardato verifica il primo frame al 40% e la simulazione del renderer obsoleto verifica il passaggio al poster. I cinque viewport obbligatori hanno superato lo scroll nei due sensi. Le prove del poster coprono anche WebGL assente, modello indisponibile, JavaScript assente e movimento ridotto. [Benchmark e causa del layout shift](HERO_6_ART_DIRECTION.md#stabilità-durante-i-cambi-di-tavola)
+
+Le build Docker delle due preview e dello standalone, la build del renderer, TypeScript, ESLint e 8 test Vitest sono passati. Playwright supera 15 prove sulla 3080 e 15 sulla 3091. La verifica HTTP sulla 3080 copre le 57 schede elencate dall’archivio e le quattro categorie. Il controllo SQLite in sola lettura ha prodotto lo stesso SHA-256 logico prima e dopo la ricreazione del container. Per l’anteprima fotografica, le gesture sono pronte quando si apre il dialog, dopo il caricamento del componente.
+
+Restano il collaudo su Safari/iOS e su un telefono fisico con rete mobile, la revisione visiva dello studio e la conferma dei diritti di distribuzione del derivato Rainaldi prima di una preview esterna. [Prossimi passi](../NEXT_STEPS.md)
+
+### Rollback locale
+
+Il link con `?hero=immersive` apre subito la regia 5.0 dentro la nuova cornice. Per renderla predefinita nella preview corrente, eseguire dalla root i comandi seguenti.
+
+```powershell
+$env:LOBO_RAINALDI_HERO = 'premium'
+docker compose -f compose.yaml -f docker/rainaldi-home/editorial.yaml up -d --no-deps preview
+```
+
+Per ripristinare la 6.0 impostare `editorial` e ripetere lo stesso comando. Per il rollback di tutto il sito, dal working tree con le modifiche committate selezionare il branch `feat/rainaldi-hero-premium-polish` a `fd531a1`, impostare `premium`, ricostruire il renderer e ricreare le due preview con i rispettivi Compose. Il progetto Docker `lobostudio` riutilizza lo stesso volume `cms-data`. [Workflow operativo](../../AGENTS.md)
+
+## Demo di ispezione
 
 **Fase 1 · demo locale.** Aprire [Rainaldi su questo computer](http://127.0.0.1:3090/). I quattro pulsanti richiamano le viste architettoniche. Trascinare per ruotare e usare rotella o gesto a due dita per lo zoom. Se il 3D è indisponibile, la demo presenta il poster. [Misure, selezione e materiali](ASSET_AUDIT.md)
 

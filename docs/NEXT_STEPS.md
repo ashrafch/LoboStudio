@@ -2,7 +2,7 @@
 
 ## Rainaldi · prima della preview cliente
 
-1. Rivedere con lo studio la Hero 5.0 sulla homepage editoriale, soprattutto la luce sulle logge e la lettura dei capitoli in verticale. Confrontare la direzione visiva con le catture della 4.0. [Homepage editoriale](http://127.0.0.1:3080/) · [Consegna 5.0](3d-hero/HANDOFF.md#hero-50)
+1. Rivedere con lo studio la homepage editoriale 6.0 sulla 3080 e la sequenza a cinque capitoli, poi provare il portfolio su un telefono fisico. I provini confrontano le stesse sei posizioni di scroll. [Homepage](http://127.0.0.1:3080/) · [Confronto](../assets/3d-building/processed/home/v6/rainaldi-confronto.jpg)
 2. Collaudare Safari/iOS, un trackpad, un telefono fisico di fascia media e una rete mobile. Confrontare tempi di avvio, fluidità e poster con le misure locali.
 3. Verificare l’autorizzazione a distribuire il derivato GLB scaricabile. Dopo approvazione, verificare in un ambiente riservato la separazione dalle copie editoriali, le regole di accesso del modello, la cache, il fallback e il rollback. Per la copia cliente mantenere la hero fotografica fino al collaudo.
 
@@ -15,7 +15,3 @@
 Al prossimo aggiornamento programmato delle anteprime, usare il Compose che monta `assets/` e verificare di nuovo il logo, le immagini e i due video. Conservare la copia `asset/` finché il mount storico serve a container attivi o al rollback. [Gestione degli asset](asset-workflow.md)
 
 Cloudflare R2 è il candidato per i media e GitHub Container Registry è il candidato per le immagini Docker. Per stimare la capacità, 500 progetti con 20 foto da 300 KB occuperebbero circa 3 GB per un’unica variante WebP, a cui aggiungere video, altre varianti e copie di backup. Per riprodurre un problema scaricare l’immagine identificata dal digest. Quando servono i contenuti correnti, usare una copia coerente e isolata del database e dei media pertinenti.
-M3 · Proseguire con archivio e schede.
-M5 · Collaudare metodo e Studio.
-M6 · Completare servizi e pagine interne.
-M7 · Collaudare le cinque dimensioni e le due Home.

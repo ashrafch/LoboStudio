@@ -1,5 +1,27 @@
 # Stato corrente
 
+## 29 novembre 2026 · Visual Experience 6
+
+La [homepage editoriale](http://127.0.0.1:3080/) apre Rainaldi 6.0. La 5.0 si apre con `?hero=immersive`. Le pagine pubbliche condividono le nuove tavole e i contenuti del volume locale. [Audit](design/LOBO_VISUAL_AUDIT.md) · [Identità](design/LOBO_VISUAL_IDENTITY_2.md) · [Handoff](3d-hero/HANDOFF.md#visual-experience-6)
+
+M1. Token definiti in globals.css, con famiglie locali, spaziatura fluida e curva condivisa.
+
+M1. Verificati il riferimento, le route e la baseline editoriale sulla 3080. Audit e identità in docs/design.
+
+M2. La variante editorial carica il canvas sulla 3080. Verificati build renderer, TypeScript e apertura in Chrome.
+
+M3. Vista verificata nel browser con carosello, intestazione e chiusura della sequenza.
+
+M4. Footer, recapiti e navigazione nella nuova cornice verificati in Chrome.
+
+M5. Galleria e filtri verificati su progetti reali. La foto principale precede il racconto anche in formato compatto.
+
+M6. Roadmap verificata sulle tre fasi reali, mantenendo il segnale di progresso.
+
+M7. Indice e fotografia dei servizi verificati nel browser. La bozza dei contatti apre il programma email del visitatore.
+
+M8. Corretto lo spostamento della figura WebGL nei cambi di capitolo. Verificati cinque viewport, costruzione nei due sensi e a camera bloccata, avvio con modello ritardato, renderer obsoleto e fallback. Docker preview e standalone, lint, TypeScript, 8 test unitari e 15 E2E su ciascuna porta superati. L’impronta logica SQLite calcolata in sola lettura coincide prima e dopo la ricreazione della preview 3080. Il branch `feat/lobo-visual-experience-6` integra le otto milestone, con la correzione di stabilità in `d2e617a`. [Misure e artefatti](3d-hero/HANDOFF.md#visual-experience-6)
+
 ## 29 novembre 2026 · Rainaldi 5.0 nella homepage editoriale
 
 La [Home principale locale](http://127.0.0.1:3080/) apre direttamente la costruzione del palazzo Rainaldi. La 3080 legge i progetti pubblicati nel volume editoriale esistente. La [copia di collaudo](http://127.0.0.1:3091/) usa i dati di riferimento. Sulla 3080 sono stati verificati l’accesso al CMS, l’ordine e le fotografie delle tre schede della sezione «Progetti in fotografia» e l’uguaglianza dell’impronta dei dati SQLite prima e dopo l’aggiornamento.
@@ -92,14 +114,3 @@ Demo di ispezione su [127.0.0.1:3090](http://127.0.0.1:3090/). Il GLB servito co
 Milestone A verificata sul branch `feat/rainaldi-home-hero`. La Home cinematografica sulla porta 3091 riusa il modello e la camera della Fase 2. Il flag server agisce nella sola preview di sviluppo dedicata. Il primo collaudo Chrome ha caricato il canvas nella Home con titolo CMS e CTA. Build del renderer e della preview Docker, TypeScript e test unitari eseguiti. Le viste iniziali della Home originale sono in `assets/3d-building/processed/home/`.
 
 Milestone B. Tutti i 3.809 pezzi della selezione sono stati associati alla gerarchia Vectorworks usando il GLB di riferimento. La variante privata raggruppa i pezzi in 18 gruppi, con 90 mesh, 828.081 triangoli, 23 materiali e 16 immagini. Il validatore ha registrato zero errori sia prima sia dopo la decodifica Meshopt. Sei viste della Home confermano il passaggio dal lotto al palazzo completo. Il modello cinematografico originale resta il riferimento.
-
-## Visual Experience 6 · 29 novembre 2026
-
-M1. Verificati il riferimento, le route e la baseline editoriale sulla 3080. Audit e identità in docs/design.
-M1. Token definiti in globals.css, con famiglie locali, spaziatura fluida e curva condivisa.
-M2. La variante editorial carica il canvas sulla 3080. Verificati build renderer, TypeScript e apertura in Chrome.
-M4. Footer, recapiti e navigazione nella nuova cornice verificati in Chrome.
-M3. Vista verificata nel browser con carosello, intestazione e chiusura della sequenza.
-M5. Galleria e filtri verificati su progetti reali. La foto principale precede il racconto anche in formato compatto.
-M6. Roadmap verificata sulle tre fasi reali, mantenendo il segnale di progresso.
-M7. Indice e fotografia dei servizi verificati nel browser. La bozza dei contatti apre il programma email del visitatore.

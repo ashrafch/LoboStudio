@@ -1,4 +1,6 @@
-# Design system — LOBO v0.1
+# Design system LoboStudio
+
+La preview Visual Experience 6 adotta la [Visual Identity 2.0](design/LOBO_VISUAL_IDENTITY_2.md). Le sezioni seguenti documentano la base precedente.
 
 ## Direzione
 Editoriale architettonico, geometria, tipografia contemporanea, ritmo, asimmetrie controllate. Deve percepirsi l'ingegneria dietro ogni spazio. Le immagini sono prova del lavoro, non wallpaper di repertorio.

@@ -28,3 +28,9 @@ La ripresa mostra passaggi da insieme a dettaglio. Il movimento della mano e del
 | Privacy, Note legali, 404 | Pagine brevi, titolo e testo su bianco | Misura di lettura e cornice comune |
 | Admin | Accesso con password | Mantenere gerarchia funzionale, usare la cornice del sito |
 | Media, sitemap, robots, icon, opengraph-image | Endpoint dati/immagine | Nessun layout di pagina |
+
+## Confronto dopo l’intervento
+
+Il modello parte su una tavola sabbia sotto una sola riga di titolo. Al 20% occupa la metà destra della tavola carbone e al 40% il dettaglio passa a sinistra. Al 60% la testata del prospetto sovrasta il fotogramma su ardesia. Al 100% la didascalia scende sotto la vista completa. Nella 5.0 il riquadro del modello e il quadrante del titolo restavano fissi. [Sei coppie desktop](../../assets/3d-building/processed/home/v6/rainaldi-confronto.jpg) · [Sei coppie mobile](../../assets/3d-building/processed/home/v6/rainaldi-mobile.jpg)
+
+Sulle pagine interne i testi introduttivi passano a una colonna laterale, le categorie diventano un indice e la prima fotografia della scheda compatta precede la descrizione. Il confronto comprende anche accesso CMS, pagine legali, archivio sisma, contatti e tutte le categorie. [Pagine prima e dopo, desktop](../../assets/3d-building/processed/home/v6/pagine-confronto.jpg) · [Pagine prima e dopo, mobile](../../assets/3d-building/processed/home/v6/pagine-mobile.jpg)

@@ -11,7 +11,7 @@ La demo riservata gira in un progetto Docker dedicato e passa da Cloudflare Acce
 | Ritratto, clienti e stampa | PENDING OWNER | Ritratto e loghi originali da acquisire e autorizzare. Fonte Artribune verificata. Confermare pertinenza allo studio e le altre fonti. |
 | Contatti | PENDING OWNER | Email, telefono e indicazioni testabili in anteprima. Confermare i recapiti e le regole di gestione dei messaggi. |
 | Privacy e note legali | PENDING OWNER | Bozze marcate noindex. Completare titolare, finalità, basi, destinatari, conservazione, trasferimenti e diritti con i dati effettivi. |
-| Tecnologie di navigazione | PASS locale | Font serviti dal sito. Il codice applicativo usa link esterni espliciti e non integra analytics, tracker o iframe. Ripetere verifica con l’hosting definitivo. |
+| Tecnologie di navigazione | PASS locale | Font serviti dal sito. La hero locale usa un iframe della stessa origine. I contatti aprono il programma email del visitatore. Il codice usa link esterni espliciti e non integra analytics o tracker. Ripetere verifica con l’hosting definitivo. |
 | Sicurezza pubblicazione | PENDING ENGINEER | Header, noindex di default e separazione media verificabili in locale. Verificare HTTPS, dominio, controlli di accesso, log e rollback dopo configurazione hosting. CSP compatibile con script inline del runtime Next. |
 | Accessibilità | PENDING ENGINEER | Browser Chromium e axe inclusi nelle suite. Revisione con screen reader e dispositivi reali da completare prima della pubblicazione. |
 | Migrazione Weebly | PENDING OWNER | Servono vecchi URL reali e backup. Il registro CSV va compilato prima di attivare i 301. |

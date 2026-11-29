@@ -9,7 +9,7 @@ LoboStudio è il portfolio istituzionale in italiano di uno studio di ingegneria
 - Il CMS Next.js usa SQLite. Il codice contiene contenuti iniziali e metadati. Il database conserva pubblicazioni, bozze, cronologia, copie, sessioni e WebP caricati. `content/cms/public.ts` unisce le pubblicazioni CMS con il catalogo versionato. Le immagini CMS seguono le regole di visibilità di `/media/cms/[id]`.
 - Il design è editoriale e fotografico, con Manrope e DM Sans serviti localmente. Motion governa microinterazioni, gallerie e scroll. Le integrazioni Kokonut presenti sono Momentum Rail, Topo Background e Scroll Index. Il dialog fotografico è un componente locale. `components.json` configura il registry Kokonut. Skill e configurazioni MCP degli agenti restano locali. [Guida alle skill](skills-installation.md)
 
-La futura hero 3D verrà valutata prima in una demo locale isolata. Gli asset di lavorazione restano in `assets/3d-building/` e la hero fotografica rimane il riferimento e il fallback per un’eventuale integrazione. [Piano hero 3D](3d-hero/PRODUCTION_PLAN.md)
+La Home editoriale locale usa la variante Rainaldi `editorial`, con renderer separato e poster statici. La modalità `immersive` conserva la composizione 5.0. Il sito standalone usa la Home fotografica. Le immagini, il modello e le prove video sono nell’archivio locale. [Regia](3d-hero/HERO_6_ART_DIRECTION.md) · [Identità visiva](design/LOBO_VISUAL_IDENTITY_2.md)
 
 ## Ambienti e perimetro
 
