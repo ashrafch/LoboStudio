@@ -2,7 +2,7 @@
 
 ## Rainaldi · prima della preview cliente
 
-1. Rivedere con lo studio la homepage editoriale 6.0 sulla 3080 e la sequenza a cinque capitoli, poi provare il portfolio su un telefono fisico. I provini confrontano le stesse sei posizioni di scroll. [Homepage](http://127.0.0.1:3080/) · [Confronto](../assets/3d-building/processed/home/v6/rainaldi-confronto.jpg)
+1. Rivedere con lo studio la sequenza Rainaldi a riquadro fisso, la chiusura della Home e la griglia dei progetti. Provare il portfolio su un telefono fisico. [Homepage](http://127.0.0.1:3080/) · [Progetti](http://127.0.0.1:3080/progetti)
 2. Collaudare Safari/iOS, un trackpad, un telefono fisico di fascia media e una rete mobile. Confrontare tempi di avvio, fluidità e poster con le misure locali.
 3. Verificare l’autorizzazione a distribuire il derivato GLB scaricabile. Dopo approvazione, verificare in un ambiente riservato la separazione dalle copie editoriali, le regole di accesso del modello, la cache, il fallback e il rollback. Per la copia cliente mantenere la hero fotografica fino al collaudo.
 

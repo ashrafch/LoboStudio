@@ -6,9 +6,11 @@ La homepage della 3080 usa il volume CMS locale. La 3091 usa i contenuti di rife
 
 [Storyboard](HERO_6_ART_DIRECTION.md) · [Home locale](http://127.0.0.1:3080/) · [Versione 5.0](http://127.0.0.1:3080/?hero=immersive) · [Video dello scroll](../../assets/3d-building/processed/home/v6/rainaldi-6-scroll.webm) · [Provini delle pagine](../../assets/3d-building/processed/home/v6/pagine-confronto.jpg)
 
+La revisione a inquadratura continua usa le stesse fasi su fondo e riquadro fissi. Il video e le catture della revisione sono nell’archivio locale. [Video della revisione](../../assets/3d-building/processed/home/v6/continuous/rainaldi-6-scroll.webm) · [Profilo e contatti](../../assets/3d-building/processed/home/v6/continuous/profilo-1440.jpg) · [Portfolio](../../assets/3d-building/processed/home/v6/continuous/progetti-1440.jpg)
+
 ### Riprodurre il collaudo
 
-Dalla root, `npm --prefix demos/rainaldi run build` costruisce il renderer. Il Compose di collaudo monta GLB e poster dall’archivio privato. In `assets/3d-building/processed/home/v6/posters` si trovano tre formati di apertura e tre viste complete. Si rigenerano sulla 3091 avviata con `node scripts/rainaldi/hero4-check.mjs posters --editorial`.
+Dalla root, `npm --prefix demos/rainaldi run build` costruisce il renderer. Il Compose di collaudo monta GLB e poster dall’archivio privato. In `assets/3d-building/processed/home/v6/posters/continuous` si trovano tre formati di apertura e tre viste complete per il riquadro fisso. Si rigenerano sulla 3091 avviata con `node scripts/rainaldi/hero4-check.mjs posters --editorial`. Le catture e i risultati correnti di questo script vanno in `processed/home/v6/continuous`.
 
 ```powershell
 docker compose -f docker/rainaldi-home/compose.yaml up -d --build

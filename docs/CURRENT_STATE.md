@@ -1,5 +1,11 @@
 # Stato corrente
 
+## 29 novembre 2026 · Rainaldi a inquadratura continua
+
+Rainaldi 6.0 scorre in un riquadro fisso, con fondo avorio e didascalie in dissolvenza. Il campo delle pose centrali è più ampio. Il profilo Lorenzo Bolelli si allinea ai contenuti della Home su avorio. La fascia Contatti usa il fondo pietra e il footer quello carbone. Il portfolio usa riquadri 4:3 allineati con fotografie intere e ordine editoriale preservato. [Regia](3d-hero/HERO_6_ART_DIRECTION.md#inquadratura-continua) · [Homepage](http://127.0.0.1:3080/) · [Progetti](http://127.0.0.1:3080/progetti)
+
+Superati TypeScript, lint, 8 unit test e 15 E2E sulla 3080. Verificata la stabilità di posizione e dimensioni del canvas durante lo scroll sui cinque viewport, la corrispondenza dei poster con il primo frame nei tre formati e i fallback. L’impronta logica SQLite rimane la stessa dopo l’aggiornamento della preview.
+
 ## 29 novembre 2026 · Visual Experience 6
 
 La [homepage editoriale](http://127.0.0.1:3080/) apre Rainaldi 6.0. La 5.0 si apre con `?hero=immersive`. Le pagine pubbliche condividono le nuove tavole e i contenuti del volume locale. [Audit](design/LOBO_VISUAL_AUDIT.md) · [Identità](design/LOBO_VISUAL_IDENTITY_2.md) · [Handoff](3d-hero/HANDOFF.md#visual-experience-6)

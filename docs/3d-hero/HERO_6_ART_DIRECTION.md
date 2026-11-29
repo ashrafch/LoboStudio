@@ -1,4 +1,14 @@
-# Cinque tavole per Rainaldi
+# Regia Rainaldi 6.0
+
+## Inquadratura continua
+
+La Hero attuale usa un unico riquadro stabile su fondo caldo. L’apertura, il basamento, le logge, il prospetto e la vista completa seguono la stessa progressione. Il titolo rimane leggibile e le didascalie sfumano mentre cambia la camera. La fascia inferiore indica il progresso. Le pose intermedie hanno un campo più ampio per dare margine alla costruzione. Su telefono il modello occupa il pannello centrale e in orizzontale il testo torna a fianco.
+
+I poster della nuova composizione si trovano in `v6/posters/continuous` nell’archivio locale. I cinque viewport di collaudo mantengono le stesse coordinate e dimensioni della figura mentre cambia la fase. Tre sessioni Chrome sulla 3080 per formato riportano P95 di 16,8–16,9 ms su desktop e 17,0–17,2 ms su mobile emulato, senza long task durante lo scroll. Il contatore ha un contributo al CLS dello scroll di circa 0,000002 su desktop e 0,000011 su mobile. I gruppi visibili ai sei punti di prova restano 2, 6, 10, 15, 18 e 18. [Misure della revisione](../../assets/3d-building/processed/home/v6/continuous/performance.json)
+
+Le composizioni descritte di seguito documentano la prima versione 6.0.
+
+## Composizione iniziale della 6.0
 
 La tela WebGL rimane montata mentre cambiano dimensioni e posizione della finestra. La camera interpola le pose in coordinate locali del modello. La progressione dei pezzi usa la stessa funzione della 5.0. I due rami selezionano esplicitamente il GLB di costruzione.
 

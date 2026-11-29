@@ -8,7 +8,7 @@ const editorial = process.env.RAINALDI_EDITORIAL_QA === "1";
 const mode = process.argv.includes("--editorial") ? "editorial" : "immersive";
 const out =
   "assets/3d-building/processed/home/" +
-  (mode === "editorial" ? "v6/" : "v5/") +
+  (mode === "editorial" ? "v6/continuous/" : "v5/") +
   (editorial ? "editorial-assembly" : "assembly");
 const base = editorial ? "http://127.0.0.1:3080/" : "http://127.0.0.1:3091/";
 const phases = [
@@ -75,7 +75,12 @@ async function record(page, prefix, p) {
             Number(getComputedStyle(heading.parentElement).opacity) > 0.2,
         ).length,
     );
-  expect(visibleTitles).toBe(p === 0 ? 0 : 1);
+  // At an editorial cut the copy fades through zero while the canvas continues.
+  if (mode === "editorial" && p === 0.82) {
+    expect(visibleTitles).toBeLessThanOrEqual(1);
+  } else {
+    expect(visibleTitles).toBe(p === 0 ? 0 : 1);
+  }
   await page.screenshot({ path: join(out, prefix + "-" + shot(p) + ".png") });
 }
 

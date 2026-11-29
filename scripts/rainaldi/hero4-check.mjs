@@ -5,7 +5,9 @@ import sharp from "sharp";
 
 const editorial = process.argv.includes("--editorial");
 const featureMode = editorial ? "editorial" : "immersive";
-const root = "assets/3d-building/processed/home/" + (editorial ? "v6" : "v5");
+const archive =
+  "assets/3d-building/processed/home/" + (editorial ? "v6" : "v5");
+const root = editorial ? join(archive, "continuous") : archive;
 const base =
   process.env.RAINALDI_EDITORIAL_QA === "1"
     ? "http://127.0.0.1:3080/"
@@ -32,7 +34,10 @@ const strip = {
   style: `[data-mode=${featureMode}] figure ~ div, [data-mode=editorial] h2, [data-mode=editorial] h1, .preview-note { visibility: hidden !important }`,
 };
 const url = (mode) => base + "?hero=" + mode;
-await mkdir(join(root, "posters"), { recursive: true });
+const posters = editorial
+  ? join(archive, "posters", "continuous")
+  : join(root, "posters");
+await mkdir(posters, { recursive: true });
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],
@@ -92,7 +97,7 @@ try {
       ]) {
         await scroll(page, p);
         await writeFile(
-          join(root, "posters", label + suffix + ".webp"),
+          join(posters, label + suffix + ".webp"),
           await capturePoster(page),
         );
       }
@@ -124,6 +129,13 @@ try {
       const references = [];
       for (const p of shot) {
         await scroll(page, p);
+        if (editorial) {
+          const current = await scene(page).boundingBox();
+          expect(current.x).toBeCloseTo(frame.x, 0);
+          expect(current.y).toBeCloseTo(frame.y, 0);
+          expect(current.width).toBe(frame.width);
+          expect(current.height).toBe(frame.height);
+        }
         const layout = await page.evaluate(() => {
           const section = document.querySelector("[data-rainaldi]");
           const overflowing = document.documentElement.scrollWidth > innerWidth;

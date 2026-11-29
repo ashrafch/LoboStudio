@@ -6,7 +6,7 @@ import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
 import styles from "./home-hero.module.css";
 import immersiveStyles from "./immersive.module.css";
-import { EditorialComposition } from "./editorial-composition";
+import { EditorialComposition, editorialCuts } from "./editorial-composition";
 import editorialStyles from "./editorial.module.css";
 import { ImmersiveComposition } from "./immersive";
 import { phases } from "./hero-timeline";
@@ -16,7 +16,6 @@ import {
   type FrameProbe,
 } from "./frame-protocol";
 
-const editorialCuts = [0, 0.17, 0.38, 0.59, 0.82];
 const labels = [
   "Vista d’insieme",
   "I prospetti",
@@ -162,7 +161,7 @@ export function RainaldiCinematicHero({
     listening.current = false;
     if (el) setReady(false);
   }, []);
-  const posterRoot = editorial ? "/__rainaldi/v6" : "/__rainaldi/v5";
+  const posterRoot = editorial ? "/__rainaldi/v6/continuous" : "/__rainaldi/v5";
   const scene = (
     <>
       <picture>
@@ -247,6 +246,7 @@ export function RainaldiCinematicHero({
       {editorial ? (
         <EditorialComposition
           chapter={chapter}
+          progress={scrollYProgress}
           still={Boolean(reduced || failed)}
           subtitle={subtitle}
           intro={intro}

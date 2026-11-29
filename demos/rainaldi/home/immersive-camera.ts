@@ -37,9 +37,9 @@ export function immersivePose(
 const editorialKeys: Key[] = [
   { at: 0, eye: [34, 29, -38], target: [0, 4, -2], fov: 41, chapter: 0 },
   { at: 0.17, eye: [33, 13, -30], target: [0, 4, -2], fov: 39, chapter: 1 },
-  { at: 0.38, eye: [29, 13, -15], target: [0, 6, -2], fov: 38, chapter: 2 },
-  { at: 0.54, eye: [23, 13, -3], target: [1, 8, -2], fov: 39, chapter: 2 },
-  { at: 0.66, eye: [31, 19, 13], target: [0, 9, -2], fov: 40, chapter: 3 },
+  { at: 0.38, eye: [29, 13, -15], target: [0, 6, -2], fov: 42, chapter: 2 },
+  { at: 0.54, eye: [23, 13, -3], target: [1, 8, -2], fov: 44, chapter: 2 },
+  { at: 0.66, eye: [31, 19, 13], target: [0, 9, -2], fov: 43, chapter: 3 },
   { at: 0.82, eye: [36, 25, 30], target: [0, 8, -2], fov: 39, chapter: 4 },
   { at: 1, eye: [35, 26, 39], target: [0, 7, -2], fov: 39, chapter: 4 },
 ];
