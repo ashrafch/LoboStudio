@@ -97,3 +97,4 @@ Milestone B. Tutti i 3.809 pezzi della selezione sono stati associati alla gerar
 
 M1. Verificati il riferimento, le route e la baseline editoriale sulla 3080. Audit e identità in docs/design.
 M1. Token definiti in globals.css, con famiglie locali, spaziatura fluida e curva condivisa.
+M2. La variante editorial carica il canvas sulla 3080. Verificati build renderer, TypeScript e apertura in Chrome.

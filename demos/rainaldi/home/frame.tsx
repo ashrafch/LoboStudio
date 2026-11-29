@@ -5,7 +5,7 @@ import Stage from "../cinematic/Stage";
 
 import { prepareAssembly } from "./assembly";
 import { reflectSkyInGlass } from "./glazing";
-import { immersivePose } from "./immersive-camera";
+import { editorialPose, immersivePose } from "./immersive-camera";
 import {
   immersiveAssemblyProgress,
   prepareImmersiveAssembly,
@@ -21,7 +21,7 @@ import {
 const query = new URLSearchParams(location.search);
 const mode = query.get("mode");
 const probe = query.get("probe");
-const immersive = mode === "immersive";
+const immersive = mode === "immersive" || mode === "editorial";
 const construction = mode === "construction";
 const modelUrl = construction || immersive ? assemblyModel : cinematicModel;
 const progress = motionValue(0);
@@ -34,7 +34,7 @@ const immersiveCamera = (
   camera: PerspectiveCamera,
   p: number,
   aspect: number,
-) => immersivePose(camera, probe === "fixed" ? 0 : p, aspect);
+) => (mode === "editorial" ? editorialPose : immersivePose)(camera, probe === "fixed" ? 0 : p, aspect);
 
 function inspect(
   canvas: HTMLCanvasElement,

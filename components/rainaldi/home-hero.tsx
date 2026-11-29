@@ -6,6 +6,8 @@ import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
 import styles from "./home-hero.module.css";
 import immersiveStyles from "./immersive.module.css";
+import { EditorialComposition } from "./editorial-composition";
+import editorialStyles from "./editorial.module.css";
 import { ImmersiveComposition } from "./immersive";
 import { phases } from "./hero-timeline";
 import {
@@ -14,6 +16,7 @@ import {
   type FrameProbe,
 } from "./frame-protocol";
 
+const editorialCuts = [0, .17, .38, .59, .82];
 const labels = [
   "Vista d’insieme",
   "I prospetti",
@@ -46,9 +49,10 @@ export function RainaldiCinematicHero({
   intro: string;
   cta: string;
 }) {
-  const immersive = mode === "immersive";
+  const editorial = mode === "editorial";
+  const immersive = mode === "immersive" || editorial;
   const construction = mode === "construction";
-  const cuts = immersive
+  const cuts = editorial ? editorialCuts : immersive
     ? immersiveCuts
     : construction
       ? assemblyCuts
@@ -218,13 +222,15 @@ export function RainaldiCinematicHero({
   return (
     <section
       ref={host}
-      className={immersive ? immersiveStyles.sequence : styles.sequence}
+      className={editorial ? editorialStyles.sequence : immersive ? immersiveStyles.sequence : styles.sequence}
       data-failed={failed || undefined}
       data-mode={mode}
       aria-label="Rainaldi"
       data-rainaldi={reduced || failed ? "static" : ready ? "ready" : "loading"}
     >
-      {immersive ? (
+      {editorial ? (
+        <EditorialComposition chapter={chapter} still={Boolean(reduced || failed)} subtitle={subtitle} intro={intro} cta={cta} scene={scene} />
+      ) : immersive ? (
         <ImmersiveComposition
           progress={scrollYProgress}
           chapter={chapter}
