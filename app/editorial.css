@@ -24,7 +24,8 @@
 .home .home-profile {
   align-items: start;
   padding-block: var(--section-space);
-  border-block: 1px solid var(--line);
+  border-top: 1px solid var(--line);
+  border-bottom: 0;
 }
 .home .home-profile .eyebrow {
   margin-bottom: 0.65rem;
@@ -187,9 +188,14 @@
   object-fit: contain;
 }
 .project-tile h3 {
+  text-wrap: balance;
   font: 400 clamp(1.5rem, 2.25vw, 2.9rem)/1.12 var(--serif);
 }
-.project-tile:is(:hover, :focus) h3 {
+.project-tile:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 5px;
+}
+.project-tile:is(:hover, :focus-visible) h3 {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;
