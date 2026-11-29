@@ -21,13 +21,30 @@
   font-size: clamp(1rem, 1.65vw, 1.7rem);
   font-weight: 400;
 }
-.home .section.split {
-  padding: var(--section-space) var(--gutter);
-  background: var(--slate);
+.home .home-profile {
+  align-items: start;
+  padding-block: var(--section-space);
+  border-block: 1px solid var(--line);
+}
+.home .home-profile .eyebrow {
+  margin-bottom: 0.65rem;
+}
+.home + .contact-band {
+  background: var(--stone);
+  color: var(--ink);
+}
+.home + .contact-band .split {
+  align-items: start;
+}
+.home + .contact-band h2 {
+  font-size: clamp(2.5rem, 5.3vw, 6rem);
+}
+.home + .contact-band .button {
+  background: var(--ink);
   color: var(--paper);
 }
-.home .section.split :is(.eyebrow, .reading p, .underlined) {
-  color: inherit;
+.home + .contact-band :focus-visible {
+  outline-color: var(--accent);
 }
 .home .section-heading h2,
 .home .section h2 {
@@ -160,16 +177,17 @@
 .archive .project-grid,
 .section .project-grid {
   align-items: start;
-  row-gap: var(--section-space);
+  row-gap: clamp(2rem, 4vw, 4.5rem);
 }
 .project-tile .project-picture {
   background: var(--stone);
+  aspect-ratio: 4/3;
 }
 .project-tile .project-picture img {
   object-fit: contain;
 }
 .project-tile h3 {
-  font: 400 clamp(1.65rem, 3vw, 3.6rem)/1.06 var(--serif);
+  font: 400 clamp(1.5rem, 2.25vw, 2.9rem)/1.12 var(--serif);
 }
 .project-tile:is(:hover, :focus) h3 {
   text-decoration: underline;
@@ -182,21 +200,9 @@
 .project-data {
   background: var(--stone);
 }
-@media (min-width: 801px) {
-  .archive .project-grid,
-  .section .project-grid {
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-  }
-  .project-grid article:nth-child(4n + 1),
-  .project-grid article:nth-child(4n) {
-    grid-column: span 7;
-  }
-  .project-grid article:nth-child(4n + 2),
-  .project-grid article:nth-child(4n + 3) {
-    grid-column: span 5;
-  }
-  .archive .project-grid article:nth-child(even) {
-    padding-top: 4vw;
+@media (min-width: 681px) and (max-width: 1100px) {
+  .project-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
 .founder {

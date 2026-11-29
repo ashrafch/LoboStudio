@@ -194,10 +194,13 @@ export default async function Home({
               <ArchitecturalShowcase projects={showcase} />
             )}
             <ServiceCarousel photos={servicePage?.servicePhotos} />
-            <section className="section split">
+            <section
+              className="section split home-profile"
+              aria-labelledby="home-profile-title"
+            >
               <div>
                 <p className="eyebrow">Lo studio</p>
-                <h2>
+                <h2 id="home-profile-title">
                   {localPreview ? "Lorenzo Bolelli" : "Il progetto integrato"}
                 </h2>
               </div>

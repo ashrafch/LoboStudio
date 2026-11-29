@@ -56,6 +56,7 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
             <ProjectImage
               {...project.gallery[0]}
               src={mediaUrl(project.gallery[0].file)}
+              sizes="(max-width: 680px) 92vw, (max-width: 1100px) 46vw, 30vw"
             />
           }
         >
