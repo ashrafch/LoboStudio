@@ -18,3 +18,4 @@ Cloudflare R2 è il candidato per i media e GitHub Container Registry è il cand
 M3 · Proseguire con archivio e schede.
 M5 · Collaudare metodo e Studio.
 M6 · Completare servizi e pagine interne.
+M7 · Collaudare le cinque dimensioni e le due Home.

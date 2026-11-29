@@ -52,3 +52,22 @@
 .founder .founder-photo {max-width:27rem;margin-top:2rem;}
 .people-grid {column-gap:var(--gutter);}
 .person-card {border-inline:0;border-bottom:1px solid var(--line);background:transparent;}
+.page-intro {padding-block:clamp(2.5rem,6vw,7.5rem);border-bottom-color:var(--ink);}
+.page-intro h1 {font-size:clamp(3.1rem,8.4vw,9rem);max-width:17ch;line-height:.96;text-wrap:balance;overflow-wrap:break-word;}
+.page-intro p {max-width:52ch;font:400 clamp(1.15rem,1.8vw,1.9rem)/1.35 var(--serif);}
+.breadcrumbs {font-size:.83rem;}
+.prose-block {padding-block:2rem;max-width:66ch;}
+.reference-grid li {background:var(--stone);}
+.service-grid {display:block;counter-reset:service;}
+.service-grid .service-card {counter-increment:service;position:relative;display:grid;align-items:start;gap:var(--gutter);grid-template-columns:minmax(0,1fr) minmax(0,1.2fr);background:transparent;border:0;border-top:1px solid var(--ink);padding:clamp(2rem,5vw,5rem) 0;}
+.service-card h3:before {content:counter(service,decimal-leading-zero);display:block;font:italic 1.55rem/1.4 var(--serif);color:var(--accent);margin-bottom:1em;}
+.service-card h3 {font-size:clamp(2rem,3.6vw,4.5rem);line-height:1.03;}
+.service-grid .service-card .service-photo {margin:0;}
+.contact-email {margin-top:2rem;display:grid;gap:.6rem;justify-items:start;}
+.contact-email textarea {width:100%;max-width:42rem;border:1px solid var(--muted);padding:.8rem;background:var(--paper);resize:vertical;}
+.contact-email label {font-weight:650;}
+.inner-page address {padding:clamp(1.3rem,3vw,3rem);background:var(--stone);overflow-wrap:anywhere;}
+@media(min-width:900px){
+ .page-intro:not(:has(.service-index)) > div:first-child {display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);align-items:end;gap:5vw;}
+}
+@media(max-width:680px){.service-grid .service-card {grid-template-columns:1fr;gap:1.25rem;}}

@@ -1,4 +1,5 @@
 import { pageMetadata } from "@/content/metadata";
+import { ContactEmail } from "@/components/contact-email";
 import Link from "next/link";
 import { EditorialPage } from "@/components/editorial-page";
 import { contact as archivedContact } from "@/content/site";
@@ -33,9 +34,7 @@ export default async function Page() {
                 </p>
               )}
               {contact.email && (
-                <a className="button" href={"mailto:" + contact.email}>
-                  Invia un’email
-                </a>
+                <ContactEmail email={contact.email} />
               )}
             </div>
             <address className="not-italic line-list">
