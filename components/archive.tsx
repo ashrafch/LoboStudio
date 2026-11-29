@@ -3,29 +3,15 @@ import Link from "next/link";
 import {
   categories,
   localPreview,
-  mediaUrl,
   searchProjects,
 } from "@/content/projects";
 import { pageContent, publicProjects } from "@/content/cms/public";
 import { ContentBlocks } from "./content-blocks";
-import {
-  ArrowUpRight,
-  Building2,
-  Grid2X2,
-  Hammer,
-  Layers3,
-  Map,
-} from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Breadcrumb, Intro, ProjectGrid } from "./editorial";
-import { ProjectImage } from "./project-image";
+
 import { TopoBackground } from "./kokonutui/topo-background";
 
-const categoryIcons = {
-  "nuove-costruzioni": Building2,
-  ristrutturazioni: Hammer,
-  strutture: Layers3,
-  "piani-urbanistici": Map,
-};
 
 export async function Archive({
   category,
@@ -78,15 +64,9 @@ export async function Archive({
       <section className="archive" aria-label="Archivio">
         <nav className="filters" aria-label="Filtra per categoria">
           {targets.map(({ href, label, slug }) => {
-            const image = available.find(
-              (project) =>
-                project.gallery.length > 0 &&
-                (!slug || project.category === slug),
-            )?.gallery[0];
             const count = slug
               ? matches.filter((project) => project.category === slug).length
               : matches.length;
-            const Icon = slug ? categoryIcons[slug] : Grid2X2;
             return (
               <Link
                 key={href}
@@ -96,17 +76,6 @@ export async function Archive({
                 }
                 aria-current={href === action ? "page" : undefined}
               >
-                <span className="filter-visual" aria-hidden="true">
-                  {image ? (
-                    <ProjectImage
-                      src={mediaUrl(image.file)}
-                      alt=""
-                      sizes="(max-width: 680px) 42vw, 18vw"
-                    />
-                  ) : (
-                    <Icon size={28} />
-                  )}
-                </span>
                 <span className="filter-label">
                   <strong>{label}</strong>
                   <ArrowUpRight size={16} aria-hidden="true" />

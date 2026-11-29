@@ -70,9 +70,9 @@ export function ProjectPresentation({
         <Heading>{title}</Heading>
         {summary && <p>{summary}</p>}
       </header>
-      {!editorial && story}
+      {frames.length === 0 && story}
       {frames.length > 0 && (
-        <Gallery frames={frames} afterCover={editorial ? story : undefined} />
+        <Gallery frames={frames} afterCover={story} />
       )}
       {credits.length > 0 && (
         <p className="project-credits">
