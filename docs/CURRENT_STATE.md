@@ -1,5 +1,11 @@
 # Stato corrente
 
+## 29 novembre 2026 · Rainaldi 6.0 recuperata
+
+La Home Docker sulla 3080 apre la 6.0 con canvas a piena larghezza, titoli che cambiano composizione e fondo che sfuma dall’avorio alla pietra. Rimossi dal Construction Reveal il poster persistente e la guida dei piani futuri. I 18 gruppi sono verificati ai sei progressi, anche a camera fissa. Il profilo Lorenzo e i contatti condividono la griglia della Home. Il footer resta in carbone e il portfolio usa moduli 4:3, immagini intere e focus visibile. [Homepage](http://127.0.0.1:3080/) · [Progetti](http://127.0.0.1:3080/progetti) · [Handoff](3d-hero/HANDOFF.md#recupero-cinematografico-60)
+
+Passano le build Docker delle preview e dello standalone, la build del renderer, TypeScript, lint, 8 test unitari e 15 E2E. La verifica HTTP sulla 3080 copre 72 URL, incluso il login CMS. Il benchmark Chrome misura un P95 di 16,8–16,9 ms e CLS aggiuntivo pari a zero durante lo scroll su desktop e mobile emulato. Restano la revisione dello studio e il collaudo su Safari/iOS e telefono fisico. [Condizioni della prova](3d-hero/HERO_6_ART_DIRECTION.md#collaudo-della-60-recuperata)
+
 ## 29 novembre 2026 · Rainaldi a inquadratura continua
 
 Rainaldi 6.0 scorre in un riquadro fisso, con fondo avorio e didascalie in dissolvenza. Il campo delle pose centrali è più ampio. Il profilo Lorenzo Bolelli si allinea ai contenuti della Home su avorio. La fascia Contatti usa il fondo pietra e il footer quello carbone. Il portfolio usa riquadri 4:3 allineati con fotografie intere e ordine editoriale preservato. [Regia](3d-hero/HERO_6_ART_DIRECTION.md#inquadratura-continua) · [Homepage](http://127.0.0.1:3080/) · [Progetti](http://127.0.0.1:3080/progetti)

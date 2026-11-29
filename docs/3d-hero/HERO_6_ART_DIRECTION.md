@@ -1,8 +1,37 @@
 # Regia Rainaldi 6.0
 
-## Inquadratura continua
 
-La Hero attuale usa un unico riquadro stabile su fondo caldo. L’apertura, il basamento, le logge, il prospetto e la vista completa seguono la stessa progressione. Il titolo rimane leggibile e le didascalie sfumano mentre cambia la camera. La fascia inferiore indica il progresso. Le pose intermedie hanno un campo più ampio per dare margine alla costruzione. Su telefono il modello occupa il pannello centrale e in orizzontale il testo torna a fianco.
+## Recupero cinematografico
+
+La Hero occupa la finestra sotto la navbar. Il canvas resta a piena larghezza con lo stesso ingombro per tutti i capitoli. La testata accosta il sans al corsivo. I titoli partono da sinistra, passano a destra per le logge, si centrano sul prospetto e chiudono sotto il volume completo. Le didascalie occupano i margini liberi. In orizzontale corto il titolo del prospetto lascia il centro alla geometria. I testi sfumano in sincronia con lo scroll e il fondo passa gradualmente dall’avorio alla pietra calda.
+
+| Scroll | Gruppi visibili | Inquadratura |
+| --- | ---: | --- |
+| 0% | 2 | Vista alta del basamento e del lotto |
+| 20% | 6 | Discesa verso i primi livelli |
+| 40% | 10 | Passaggio diagonale davanti alle logge |
+| 60% | 15 | Risalita sul prospetto, con piano terra visibile |
+| 82% | 18 | Volume e fotovoltaico completi |
+| 100% | 18 | Campo più aperto sulla copertura |
+
+La revisione `d6fa236` teneva `start.webp` sotto il canvas trasparente. Il test a scroll 40% sulla Home Docker ha rimosso in Chrome il solo `picture` e ha fatto sparire i solai sospesi e la sagoma del lotto. All’apertura anche il renderer tracciava i contorni dei piani futuri. La 6.0 recuperata elimina quella guida, dissolve il poster del basamento se si scorre durante il caricamento e lo smonta al primo frame 3D. Quando serve il fallback mostra il volume completo. [Prova con poster](../../assets/3d-building/processed/home/v6/recovery/diagnosis-0.4-original.jpg) · [Prova senza poster](../../assets/3d-building/processed/home/v6/recovery/diagnosis-0.4-without-picture.jpg)
+
+Confronti ai sei progressi. [Desktop 1440](../../assets/3d-building/processed/home/v6/recovery/confronto.jpg) · [Desktop 1920](../../assets/3d-building/processed/home/v6/recovery/confronto-1920.jpg) · [Tablet](../../assets/3d-building/processed/home/v6/recovery/confronto-768.jpg) · [Telefono verticale](../../assets/3d-building/processed/home/v6/recovery/confronto-375.jpg) · [Telefono orizzontale](../../assets/3d-building/processed/home/v6/recovery/confronto-667.jpg) · [Video](../../assets/3d-building/processed/home/v6/recovery/rainaldi-6-scroll.webm)
+
+### Collaudo della 6.0 recuperata
+
+Chrome locale con SwiftShader abilitato e server Docker 3080 già avviato. Tre contesti nuovi per formato a DPR 1. P95 degli intervalli tra 80 fotogrammi di scroll programmato. Tempo al primo frame dal caricamento della pagina al messaggio `ready` emesso dal renderer dopo il primo fotogramma.
+
+| Viewport | P95 | Primo frame mediano | CLS totale | CLS durante lo scroll |
+| --- | ---: | ---: | ---: | ---: |
+| 1440 × 900 | 16,8–16,9 ms | 2,04 s | 0,00205 | 0 |
+| 375 × 812 emulato | 16,8–16,9 ms | 1,82 s | 0,00086 | 0 |
+
+Gli spostamenti iniziali sono associati a testo e navbar. Durante il benchmark si registrano zero errori console e zero task da almeno 50 ms durante lo scroll. Le prove responsive coprono anche 667 × 320, 768 × 1024 e 1920 × 1080. [Dati Chrome](../../assets/3d-building/processed/home/v6/recovery/performance.json)
+
+## Inquadratura continua · revisione precedente
+
+La revisione `d6fa236` usa un unico riquadro stabile su fondo caldo. L’apertura, il basamento, le logge, il prospetto e la vista completa seguono la stessa progressione. Il titolo rimane leggibile e le didascalie sfumano mentre cambia la camera. La fascia inferiore indica il progresso. Le pose intermedie hanno un campo più ampio per dare margine alla costruzione. Su telefono il modello occupa il pannello centrale e in orizzontale il testo torna a fianco.
 
 I poster della nuova composizione si trovano in `v6/posters/continuous` nell’archivio locale. I cinque viewport di collaudo mantengono le stesse coordinate e dimensioni della figura mentre cambia la fase. Tre sessioni Chrome sulla 3080 per formato riportano P95 di 16,8–16,9 ms su desktop e 17,0–17,2 ms su mobile emulato, senza long task durante lo scroll. Il contatore ha un contributo al CLS dello scroll di circa 0,000002 su desktop e 0,000011 su mobile. I gruppi visibili ai sei punti di prova restano 2, 6, 10, 15, 18 e 18. [Misure della revisione](../../assets/3d-building/processed/home/v6/continuous/performance.json)
 

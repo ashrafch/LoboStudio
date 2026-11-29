@@ -1,6 +1,26 @@
 # Rainaldi · Handoff
 
-## Visual Experience 6
+## Recupero cinematografico 6.0
+
+La 6.0 recuperata è la Home locale predefinita. Le due copie storiche usano dati di riferimento e bundle del renderer propri. Docker associa la 3092 all’immagine `lobostudio-rainaldi-history:48e00aa` e la 3093 all’immagine `lobostudio-rainaldi-history:d6fa236`. [Recuperata](http://127.0.0.1:3080/) · [Originale](http://127.0.0.1:3092/) · [Semplificata](http://127.0.0.1:3093/)
+
+I cinque poster di apertura e le cinque viste complete si trovano in `assets/3d-building/processed/home/v6/posters/recovery`. Si rigenerano sulla 3091 con `node scripts/rainaldi/hero4-check.mjs posters --editorial`. Gli script editoriali salvano le prove della revisione in `processed/home/v6/recovery`. [Regia e diagnosi](HERO_6_ART_DIRECTION.md#recupero-cinematografico) · [Confronto](../../assets/3d-building/processed/home/v6/recovery/confronto.jpg) · [Video](../../assets/3d-building/processed/home/v6/recovery/rainaldi-6-scroll.webm)
+
+Il confronto usa gli stessi sei progressi per tutte e tre le versioni e copre 1920 × 1080, 1440 × 900, 768 × 1024, 375 × 812 e 667 × 320. Il video verificato in Chrome dura 23,72 s a 1280 × 800. La prova con GLB ritardato conferma che il primo frame segue il 40% dello scroll. Il poster si smonta quando arriva il frame. Il ramo statico funziona con movimento ridotto, WebGL indisponibile, GLB interrotto e JavaScript assente. Il resize a canvas montato, il reload e il ritorno dalla 5.0 preservano la costruzione. [Resize e cache](../../assets/3d-building/processed/home/v6/recovery/resize-cache.json) · [Gruppi](../../assets/3d-building/processed/home/v6/recovery/editorial-assembly/groups.json) · [Percorsi HTTP](../../assets/3d-building/processed/home/v6/recovery/routes.json)
+
+### Rollback della 6.0
+
+Per il confronto aprire la 3092 o la 3093. Se i container storici sono fermi, avviarli con `docker start rainaldi-review-48e00aa rainaldi-review-d6fa236`. Per riportare la 3080 alla versione `d6fa236`, conservare eventuali modifiche locali e ricostruire il renderer e il solo servizio `preview` dal branch storico. Il Compose rimonta il volume `lobostudio_cms-data`.
+
+```powershell
+git switch fix/visual-experience-harmony
+npm --prefix demos/rainaldi run build
+docker compose -f compose.yaml -f docker/rainaldi-home/editorial.yaml up -d --build --no-deps preview
+```
+
+Per tornare alla revisione recuperata, selezionare `fix/rainaldi-hero-6-cinematic-recovery` e ripetere le due build. Verificare la Home e il caricamento 3D dopo il riavvio.
+
+## Visual Experience 6 · cronologia
 
 La homepage della 3080 usa il volume CMS locale. La 3091 usa i contenuti di riferimento. Entrambe accettano `?hero=editorial`, `immersive` (5.0), `construction`, `cinematic` e `original`. I due ambienti servono il renderer con impronta nell’URL e cache disabilitata per HTML e JavaScript del frame. Il modello di costruzione è quello della 5.0.
 
@@ -10,7 +30,7 @@ La revisione a inquadratura continua usa le stesse fasi su fondo e riquadro fiss
 
 ### Riprodurre il collaudo
 
-Dalla root, `npm --prefix demos/rainaldi run build` costruisce il renderer. Il Compose di collaudo monta GLB e poster dall’archivio privato. In `assets/3d-building/processed/home/v6/posters/continuous` si trovano tre formati di apertura e tre viste complete per il riquadro fisso. Si rigenerano sulla 3091 avviata con `node scripts/rainaldi/hero4-check.mjs posters --editorial`. Le catture e i risultati correnti di questo script vanno in `processed/home/v6/continuous`.
+Dalla root, `npm --prefix demos/rainaldi run build` costruisce il renderer. Il Compose di collaudo monta GLB e poster dall’archivio privato. I poster e le catture della revisione a riquadro fisso sono archiviati nelle cartelle `posters/continuous` e `continuous` sotto `processed/home/v6`.
 
 ```powershell
 docker compose -f docker/rainaldi-home/compose.yaml up -d --build
