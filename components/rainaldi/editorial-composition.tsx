@@ -24,14 +24,10 @@ function Chapter({
   index,
   active,
   progress,
-  subtitle,
-  intro,
 }: {
   index: number;
   active: boolean;
   progress: MotionValue<number>;
-  subtitle: string;
-  intro: string;
 }) {
   const [title, description] = chapters[index];
   const start = editorialCuts[index];
@@ -46,16 +42,9 @@ function Chapter({
       aria-hidden={!active}
       style={{ opacity, y }}
     >
-      {index === 0 ? (
-        <span className={styles.headline} aria-hidden="true">
-          Lobo <i>Studio</i>
-        </span>
-      ) : (
-        <h2 className={styles.headline}>{title}</h2>
-      )}
+      <h2 className={styles.headline}>{title}</h2>
       <div className={styles.caption}>
-        {index === 0 && <strong>{subtitle}</strong>}
-        <p>{description || intro}</p>
+        <p>{description}</p>
       </div>
     </m.div>
   );
@@ -79,11 +68,15 @@ export function EditorialComposition({
   scene: ReactNode;
 }) {
   const active = still ? 0 : chapter;
+  const opening = useTransform(
+    progress,
+    [0, 0.09, editorialCuts[1]],
+    [1, 1, 0],
+  );
   const dusk = useTransform(progress, [0, 0.6, 0.82, 1], [0, 0.18, 0.36, 1]);
   return (
     <>
       <div className={styles.board} data-still={still || undefined}>
-        <h1 className="sr-only">Lobo Studio</h1>
         <figure
           className={styles.scene}
           aria-label="Modello architettonico Rainaldi"
@@ -96,17 +89,32 @@ export function EditorialComposition({
           {scene}
         </figure>
         <div className={styles.folio}>
-          <span>Rainaldi · Bologna</span>
-          {!still && <span>{String(active + 1).padStart(2, "0")} / 05</span>}
+          <span>
+            {active === 0
+              ? "Studio di ingegneria · Bologna"
+              : "Rainaldi · Contesto concettuale"}
+          </span>
+          {active > 0 && <span>{String(active).padStart(2, "0")} / 04</span>}
         </div>
-        {chapters.map(([title], index) => (
+        <m.div
+          className={styles.chapter}
+          data-plate="0"
+          style={{ opacity: still ? 1 : opening }}
+        >
+          <h1 className={styles.wordmark}>
+            Lobo <i>Studio</i>
+          </h1>
+          <div className={styles.caption} aria-hidden={active !== 0}>
+            <strong>{subtitle}</strong>
+            <p>{intro}</p>
+          </div>
+        </m.div>
+        {chapters.slice(1).map(([title], index) => (
           <Chapter
             key={title}
-            index={index}
-            active={index === active}
+            index={index + 1}
+            active={index + 1 === active}
             progress={progress}
-            subtitle={subtitle}
-            intro={intro}
           />
         ))}
         <nav className={styles.links} aria-label="Esplora i progetti">

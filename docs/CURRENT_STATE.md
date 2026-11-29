@@ -1,5 +1,9 @@
 # Stato corrente
 
+## Visual Experience 6.1
+
+M1. La testata LOBO STUDIO apre la timeline con la descrizione editoriale della Home. Lo studio precede i quattro capitoli Rainaldi. Verificati in Chrome la testata, le CTA e la scena nella stessa finestra. [Apertura isolata](../assets/3d-building/processed/home/v6/environment/m1-0.jpg)
+
 ## 29 novembre 2026 · Rainaldi 6.0 recuperata
 
 La Home Docker sulla 3080 apre la 6.0 con canvas a piena larghezza, titoli che cambiano composizione e fondo che sfuma dall’avorio alla pietra. Rimossi dal Construction Reveal il poster persistente e la guida dei piani futuri. I 18 gruppi sono verificati ai sei progressi, anche a camera fissa. Il profilo Lorenzo e i contatti condividono la griglia della Home. Il footer resta in carbone e il portfolio usa moduli 4:3, immagini intere e focus visibile. [Homepage](http://127.0.0.1:3080/) · [Progetti](http://127.0.0.1:3080/progetti) · [Handoff](3d-hero/HANDOFF.md#recupero-cinematografico-60)

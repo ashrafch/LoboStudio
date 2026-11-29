@@ -243,3 +243,21 @@
     padding: 0.6rem var(--margin);
   }
 }
+.wordmark {
+  position: absolute;
+  inset: max(48px, 9cqh) var(--margin) auto;
+  margin: 0;
+  font: 690 min(15cqw, 20cqh)/0.9 var(--display);
+  text-transform: uppercase;
+  letter-spacing: -0.075em;
+  white-space: nowrap;
+}
+.wordmark i {
+  font: italic 400 1em/0.9 var(--serif);
+}
+@media (max-height: 440px) {
+  .wordmark {
+    top: 13cqh;
+    font-size: 16cqh;
+  }
+}
