@@ -17,3 +17,4 @@ Al prossimo aggiornamento programmato delle anteprime, usare il Compose che mont
 Cloudflare R2 è il candidato per i media e GitHub Container Registry è il candidato per le immagini Docker. Per stimare la capacità, 500 progetti con 20 foto da 300 KB occuperebbero circa 3 GB per un’unica variante WebP, a cui aggiungere video, altre varianti e copie di backup. Per riprodurre un problema scaricare l’immagine identificata dal digest. Quando servono i contenuti correnti, usare una copia coerente e isolata del database e dei media pertinenti.
 M3 · Proseguire con archivio e schede.
 M5 · Collaudare metodo e Studio.
+M6 · Completare servizi e pagine interne.

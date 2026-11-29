@@ -47,3 +47,8 @@
  .project-grid article:nth-child(4n+2),.project-grid article:nth-child(4n+3) {grid-column:span 5;}
  .archive .project-grid article:nth-child(even) {padding-top:4vw;}
 }
+.founder {background:var(--slate);padding:var(--gutter);align-items:end;}
+.founder h2 {font:400 clamp(2.6rem,5vw,6rem)/1 var(--serif);}
+.founder .founder-photo {max-width:27rem;margin-top:2rem;}
+.people-grid {column-gap:var(--gutter);}
+.person-card {border-inline:0;border-bottom:1px solid var(--line);background:transparent;}

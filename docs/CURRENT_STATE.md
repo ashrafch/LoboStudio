@@ -101,3 +101,4 @@ M2. La variante editorial carica il canvas sulla 3080. Verificati build renderer
 M4. Footer, recapiti e navigazione nella nuova cornice verificati in Chrome.
 M3. Vista verificata nel browser con carosello, intestazione e chiusura della sequenza.
 M5. Galleria e filtri verificati su progetti reali. La foto principale precede il racconto anche in formato compatto.
+M6. Roadmap verificata sulle tre fasi reali, mantenendo il segnale di progresso.
