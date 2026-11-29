@@ -161,7 +161,7 @@ export function RainaldiCinematicHero({
     listening.current = false;
     if (el) setReady(false);
   }, []);
-  const posterRoot = editorial ? "/__rainaldi/v6/recovery" : "/__rainaldi/v5";
+  const posterRoot = editorial ? "/__rainaldi/v6/environment" : "/__rainaldi/v5";
   const loadingOpacity = useTransform(scrollYProgress, [0.005, 0.035], [1, 0]);
   const extraProfiles = editorial
     ? [

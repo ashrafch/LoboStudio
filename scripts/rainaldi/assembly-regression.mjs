@@ -8,7 +8,7 @@ const editorial = process.env.RAINALDI_EDITORIAL_QA === "1";
 const mode = process.argv.includes("--editorial") ? "editorial" : "immersive";
 const out =
   "assets/3d-building/processed/home/" +
-  (mode === "editorial" ? "v6/recovery/" : "v5/") +
+  (mode === "editorial" ? "v6/environment/" : "v5/") +
   (editorial ? "editorial-assembly" : "assembly");
 const base = editorial ? "http://127.0.0.1:3080/" : "http://127.0.0.1:3091/";
 const phases = [
@@ -119,6 +119,7 @@ try {
     expect(state.mode).toBe(mode);
     if (mode === "editorial") {
       expect(state.visibleGuides).toBe(0);
+      expect(state.environmentInstances).toBe(4);
       await expect(hero(page).locator("picture")).toHaveCount(0);
     }
     expect(state.groups.length).toBe(18);

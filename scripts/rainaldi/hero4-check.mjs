@@ -7,7 +7,7 @@ const editorial = process.argv.includes("--editorial");
 const featureMode = editorial ? "editorial" : "immersive";
 const archive =
   "assets/3d-building/processed/home/" + (editorial ? "v6" : "v5");
-const root = editorial ? join(archive, "recovery") : archive;
+const root = editorial ? join(archive, "environment") : archive;
 const base =
   process.env.RAINALDI_EDITORIAL_QA === "1"
     ? "http://127.0.0.1:3080/"
@@ -41,7 +41,7 @@ const strip = {
 };
 const url = (mode) => base + "?hero=" + mode;
 const posters = editorial
-  ? join(archive, "posters", "recovery")
+  ? join(archive, "posters", "environment")
   : join(root, "posters");
 await mkdir(posters, { recursive: true });
 const browser = await chromium.launch({

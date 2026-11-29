@@ -1,4 +1,4 @@
-export const frameRevision = "editorial-3";
+export const frameRevision = "environment-1";
 export const assemblyModel = "/__rainaldi/construction.glb";
 export const cinematicModel = "/__rainaldi/model.glb";
 

@@ -2,6 +2,8 @@
 
 ## Visual Experience 6.1
 
+M2. Il contesto concettuale aggiunge strada, marciapiedi, percorsi, cinque case, alberature e lampioni. Quattro mesh instanziate condividono camera e luce con l’assemblaggio. Le due texture procedurali da 128 px si generano localmente. Sul telefono le chiome passano da undici a sei gruppi di foglie per ramo. [Vista finale](../assets/3d-building/processed/home/v6/environment/m2-1.jpg)
+
 M1. La testata LOBO STUDIO apre la timeline con la descrizione editoriale della Home. Lo studio precede i quattro capitoli Rainaldi. Verificati in Chrome la testata, le CTA e la scena nella stessa finestra. [Apertura isolata](../assets/3d-building/processed/home/v6/environment/m1-0.jpg)
 
 ## 29 novembre 2026 · Rainaldi 6.0 recuperata

@@ -261,3 +261,17 @@
     font-size: 16cqh;
   }
 }
+.atmosphere {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(
+    180deg,
+    #f5f0e6f5 0%,
+    #f5f0e6cf 14%,
+    #f5f0e600 39%,
+    #f5f0e600 63%,
+    #f5f0e6c9 89%,
+    #f5f0e6f2 100%
+  );
+}

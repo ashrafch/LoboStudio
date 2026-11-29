@@ -1,6 +1,7 @@
 import { createRoot } from "react-dom/client";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { motionValue } from "motion/react";
+import { EnvironmentRoot } from "./EnvironmentRoot";
 import Stage from "../cinematic/Stage";
 
 import { prepareAssembly } from "./assembly";
@@ -51,6 +52,9 @@ function inspect(
   canvas.dataset.rainaldiFrame = JSON.stringify({
     mode,
     modelUrl,
+    environmentInstances:
+      scene.parent?.parent?.getObjectByName("EnvironmentRoot")?.children
+        .length ?? 0,
     visibleGuides: scene.children.filter(
       (node) => node.type === "LineSegments" && node.visible,
     ).length,
@@ -140,6 +144,11 @@ function Frame() {
       <Stage
         progress={progress}
         compact={compact}
+        environment={
+          mode === "editorial" ? (
+            <EnvironmentRoot compact={compact} />
+          ) : undefined
+        }
         architecturalLight={immersive}
         surfaceLighting={immersive ? reflectSkyInGlass : undefined}
         onReady={() => requestAnimationFrame(() => notify("ready"))}

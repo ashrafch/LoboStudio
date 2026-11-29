@@ -1,6 +1,7 @@
 import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
+  Fog,
   Mesh,
   PerspectiveCamera,
   ACESFilmicToneMapping,
@@ -12,6 +13,7 @@ import type { MotionValue } from "motion/react";
 import { pose } from "./path";
 
 type Props = {
+  environment?: React.ReactNode;
   progress: MotionValue<number>;
   onReady: () => void;
   onFailure: () => void;
@@ -70,7 +72,7 @@ function Model({
   useEffect(() => {
     invalidate();
   }, [size, compact, invalidate]);
-  useFrame((_, dt) => {
+  useFrame(({ scene: world }, dt) => {
     const p = progress.get();
     updateAssembly?.(p);
     if (cameraPose)
@@ -84,6 +86,11 @@ function Model({
         aimOffset?.(p) ?? 0,
         elevation?.(p) ?? 0,
       );
+    if (world.fog instanceof Fog) {
+      // Keep the subject clear when the portrait lens retreats from the plot.
+      world.fog.near = camera.position.length() + 4;
+      world.fog.far = world.fog.near + 64;
+    }
     inspect?.(gl.domElement, scene, camera as PerspectiveCamera, p);
     if (!ready.current) {
       ready.current = true;
@@ -96,7 +103,11 @@ function Model({
       slow.current = 0;
     }
   });
-  return <primitive object={scene} />;
+  return (
+    <group name="AssemblyRoot">
+      <primitive object={scene} />
+    </group>
+  );
 }
 export default function Stage(props: Props) {
   const { onFailure, compact, architecturalLight } = props;
@@ -124,9 +135,14 @@ export default function Stage(props: Props) {
           gl.toneMappingExposure = architecturalLight ? 1.02 : 1.06;
         }}
       >
-        {architecturalLight && (
-          <fogExp2 attach="fog" args={[0xd7cbbb, 0.0022]} />
+        {props.environment ? (
+          <fog attach="fog" args={[0xe7e0d3, 43, 124]} />
+        ) : (
+          architecturalLight && (
+            <fogExp2 attach="fog" args={[0xd7cbbb, 0.0022]} />
+          )
         )}
+
         <hemisphereLight
           args={
             architecturalLight
@@ -148,7 +164,7 @@ export default function Stage(props: Props) {
           shadow-camera-far={100}
           shadow-normalBias={0.023}
         />
-        {architecturalLight && !compact && (
+        {architecturalLight && !props.environment && !compact && (
           <mesh
             receiveShadow
             rotation={[-Math.PI / 2, 0, 0]}
@@ -158,6 +174,7 @@ export default function Stage(props: Props) {
             <shadowMaterial transparent opacity={0.18} depthWrite={false} />
           </mesh>
         )}
+        {props.environment}
         <Suspense fallback={null}>
           <Model {...props} />
         </Suspense>

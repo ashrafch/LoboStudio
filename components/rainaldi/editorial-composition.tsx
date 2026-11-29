@@ -88,6 +88,7 @@ export function EditorialComposition({
           />
           {scene}
         </figure>
+        <div className={styles.atmosphere} aria-hidden="true" />
         <div className={styles.folio}>
           <span>
             {active === 0
