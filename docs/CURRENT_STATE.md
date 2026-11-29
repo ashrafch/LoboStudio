@@ -92,3 +92,7 @@ Demo di ispezione su [127.0.0.1:3090](http://127.0.0.1:3090/). Il GLB servito co
 Milestone A verificata sul branch `feat/rainaldi-home-hero`. La Home cinematografica sulla porta 3091 riusa il modello e la camera della Fase 2. Il flag server agisce nella sola preview di sviluppo dedicata. Il primo collaudo Chrome ha caricato il canvas nella Home con titolo CMS e CTA. Build del renderer e della preview Docker, TypeScript e test unitari eseguiti. Le viste iniziali della Home originale sono in `assets/3d-building/processed/home/`.
 
 Milestone B. Tutti i 3.809 pezzi della selezione sono stati associati alla gerarchia Vectorworks usando il GLB di riferimento. La variante privata raggruppa i pezzi in 18 gruppi, con 90 mesh, 828.081 triangoli, 23 materiali e 16 immagini. Il validatore ha registrato zero errori sia prima sia dopo la decodifica Meshopt. Sei viste della Home confermano il passaggio dal lotto al palazzo completo. Il modello cinematografico originale resta il riferimento.
+
+## Visual Experience 6 · 29 novembre 2026
+
+M1. Verificati il riferimento, le route e la baseline editoriale sulla 3080. Audit e identità in docs/design.
