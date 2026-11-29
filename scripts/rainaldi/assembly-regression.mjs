@@ -4,8 +4,11 @@ import { mkdir, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 
-const out = "assets/3d-building/processed/home/v4/fix";
-const base = "http://127.0.0.1:3091/";
+const editorial = process.env.RAINALDI_EDITORIAL_QA === "1";
+const out =
+  "assets/3d-building/processed/home/v5/" +
+  (editorial ? "editorial-assembly" : "assembly");
+const base = editorial ? "http://127.0.0.1:3080/" : "http://127.0.0.1:3091/";
 const phases = [
   [0, 2],
   [0.2, 6],
@@ -77,12 +80,20 @@ async function record(page, prefix, p) {
 try {
   const frameResponse = await fetch(new URL("/__rainaldi/frame.html", base));
   expect(frameResponse.headers.get("cache-control")).toBe("no-store");
+  if (editorial) {
+    expect(frameResponse.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+    const homeResponse = await fetch(base);
+    expect(homeResponse.headers.get("x-frame-options")).toBe("DENY");
+    expect(await homeResponse.text()).toContain('data-mode="immersive"');
+  }
   const html = await frameResponse.text();
   const scriptPath = html.match(/src="(\.\/frame\.js\?v=[a-f0-9]{16})"/)?.[1];
   expect(scriptPath).toBeTruthy();
   const scriptResponse = await fetch(new URL(scriptPath, frameResponse.url));
   expect(scriptResponse.headers.get("cache-control")).toBe("no-store");
-  const scriptHash = createHash("sha256").update(Buffer.from(await scriptResponse.arrayBuffer())).digest("hex");
+  const scriptHash = createHash("sha256")
+    .update(Buffer.from(await scriptResponse.arrayBuffer()))
+    .digest("hex");
   expect(scriptPath).toBe("./frame.js?v=" + scriptHash.slice(0, 16));
 
   const page = await browser.newPage(options);

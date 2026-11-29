@@ -127,11 +127,16 @@ test("preview media, carousel, gallery and contact links", async ({
     .poll(() =>
       page
         .getByRole("region", { name: "Progetti in evidenza" })
-        .getByAltText("Rendering di una residenza a due livelli con giardino")
+        .locator('li[data-active="true"] img')
         .evaluate((img: HTMLImageElement) => img.naturalWidth),
     )
     .toBeGreaterThan(0);
   await page.getByRole("button", { name: "Progetto successivo" }).click();
+  await expect(page.locator(".slide-index button").nth(1)).toHaveAttribute(
+    "aria-pressed",
+    "true",
+  );
+  await page.getByRole("button", { name: "Mostra Torri Spadini" }).click();
   await page
     .getByRole("region", { name: "Progetti in evidenza" })
     .getByRole("link", { name: "Torri Spadini" })
@@ -192,12 +197,16 @@ test("gallery keeps its controls visible on a short landscape screen", async ({
 
 test("failed preview image has a visible fallback", async ({ page }) => {
   test.skip(!preview, "Richiede la modalità di anteprima.");
-  await page.route("**/anteprima-media/malvezza", (route) =>
-    route.fulfill({ status: 404 }),
+  await page.goto("/#inizio-home");
+  const featured = page.getByRole("region", { name: "Progetti in evidenza" });
+  const photo = featured.locator('li[data-active="true"] img');
+  const src = await photo.evaluate(
+    (el: HTMLImageElement) => el.currentSrc || el.src,
   );
-  await page.goto("/");
+  await page.route(src, (route) => route.fulfill({ status: 404 }));
+  await page.reload();
   await expect(
-    page.getByText("Immagine non disponibile").first(),
+    featured.getByText("Immagine non disponibile").first(),
   ).toBeVisible();
 });
 

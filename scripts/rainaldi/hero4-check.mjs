@@ -3,8 +3,11 @@ import { mkdir, rename, writeFile } from "node:fs/promises";
 import { join } from "node:path";
 import sharp from "sharp";
 
-const root = "assets/3d-building/processed/home/v4";
-const base = "http://127.0.0.1:3091/";
+const root = "assets/3d-building/processed/home/v5";
+const base =
+  process.env.RAINALDI_EDITORIAL_QA === "1"
+    ? "http://127.0.0.1:3080/"
+    : "http://127.0.0.1:3091/";
 const shot = [0, 0.2, 0.4, 0.66, 0.76, 0.85, 1];
 const sizes = [
   [1440, 900],
@@ -27,7 +30,7 @@ const strip = {
   style:
     "[data-mode=immersive] figure ~ div, .preview-note { visibility: hidden !important }",
 };
-const url = (mode) => base + "?hero=" + mode;
+const url = (mode) => (mode === "immersive" ? base : base + "?hero=" + mode);
 await mkdir(join(root, "posters"), { recursive: true });
 const browser = await chromium.launch({
   channel: "chrome",
@@ -51,6 +54,19 @@ async function scroll(page, p) {
     });
   }, p);
   await page.waitForTimeout(340);
+}
+// Element screenshots can scroll a sticky figure to reveal it. Capture the
+// visible viewport instead, so the measurement never drives the camera.
+async function scenePixels(page) {
+  const frame = await scene(page).boundingBox();
+  const viewport = page.viewportSize();
+  const top = Math.max(0, Math.round(frame.y));
+  const height = Math.min(Math.round(frame.height), viewport.height - top);
+  const pixels = await page.screenshot(strip);
+  return sharp(pixels)
+    .extract({ left: 0, top, width: viewport.width, height })
+    .raw()
+    .toBuffer();
 }
 async function capturePoster(page) {
   return sharp(await scene(page).screenshot(strip))
@@ -114,21 +130,23 @@ try {
           path: join(root, w + "-" + Math.round(p * 100) + ".png"),
         });
         if (w === 1440 || w === 375)
-          references.push([
-            p,
-            await sharp(await scene(page).screenshot(strip))
-              .raw()
-              .toBuffer(),
-          ]);
+          references.push([p, await scenePixels(page)]);
       }
       const reversed = [];
       for (const [p, before] of references.reverse()) {
         await scroll(page, p);
-        const raw = await sharp(await scene(page).screenshot(strip))
-          .raw()
-          .toBuffer();
+        const raw = await scenePixels(page);
         const delta = distance(raw, before);
-        expect(delta, "reversed at " + w + " / " + p).toBeLessThan(0.5);
+        // Chrome dithers the sky gradient differently on touch scroll. Allow
+        // sub-visible quantization only when every channel stays within 2/255.
+        const peak = raw.reduce(
+          (max, value, i) => Math.max(max, Math.abs(value - before[i])),
+          0,
+        );
+        expect(
+          delta < 0.5 || peak <= 2,
+          `reverse ${w}/${p}: mean ${delta}, peak ${peak}`,
+        ).toBe(true);
         reversed.push(+delta.toFixed(3));
       }
       await scroll(page, 0);
@@ -372,7 +390,7 @@ try {
       }
     });
     await context.close();
-    await rename(await video.path(), join(root, "rainaldi-4-scroll.webm"));
+    await rename(await video.path(), join(root, "rainaldi-5-scroll.webm"));
     console.log("video recorded");
   }
 } finally {

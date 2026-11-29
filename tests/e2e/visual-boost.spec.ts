@@ -14,23 +14,23 @@ test("the featured rail snaps with the keyboard and retains the video slides", a
   await expect(
     featured.getByRole("button", { name: "Avvia il carosello" }),
   ).toBeVisible();
-  await expect(
-    rail.getByRole("link", { name: "Residenza con giardino" }),
-  ).toBeVisible();
+  const projectLinks = rail.locator("li a");
+  const firstProject = await projectLinks.first().getAttribute("href");
+  const secondProject = await projectLinks.nth(1).getAttribute("href");
+  expect(firstProject).toMatch(/^\/progetti\//);
+  expect(secondProject).toMatch(/^\/progetti\//);
+  expect(firstProject).not.toBe(secondProject);
+  await expect(rail.getByRole("link")).toHaveAttribute("href", firstProject!);
   await rail.focus();
   await rail.press("ArrowRight");
-  await expect(
-    rail.getByRole("link", { name: "Torri Spadini" }),
-  ).toHaveAttribute("href", "/progetti/torri-residenziali");
+  await expect(rail.getByRole("link")).toHaveAttribute("href", secondProject!);
   await expect
     .poll(() => rail.evaluate((element) => element.scrollLeft))
     .toBeGreaterThan(0);
   await rail.press("End");
   await expect(rail.locator("video[controls]")).toBeVisible();
   await rail.press("Home");
-  await expect(
-    rail.getByRole("link", { name: "Residenza con giardino" }),
-  ).toBeVisible();
+  await expect(rail.getByRole("link")).toHaveAttribute("href", firstProject!);
 });
 
 test("the topographic background only appears on the urban-planning category", async ({
