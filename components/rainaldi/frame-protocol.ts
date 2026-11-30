@@ -1,4 +1,8 @@
 export const frameRevision = "environment-1";
+export const editorialRevision = "scroll-71";
+export interface EditorialFrameElement extends HTMLIFrameElement {
+  readRainaldiProgress?: () => number;
+}
 export const orbitRevision = "orbit-1";
 export const assemblyModel = "/__rainaldi/construction.glb";
 export const cinematicModel = "/__rainaldi/model.glb";

@@ -1,4 +1,4 @@
-import { Canvas, useFrame, useLoader, useThree } from "@react-three/fiber";
+import { Canvas, addAfterEffect, useFrame, useLoader, useThree } from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   Fog,
@@ -13,6 +13,8 @@ import type { MotionValue } from "motion/react";
 import { pose } from "./path";
 
 type Props = {
+  readProgress?: () => number;
+  mark?: (phase: string) => void;
   environment?: React.ReactNode;
   manualCamera?: React.ReactNode;
   progress: MotionValue<number>;
@@ -39,9 +41,18 @@ type Props = {
     progress: number,
   ) => void;
 };
+function configureDecoder(loader: GLTFLoader) {
+  loader.setMeshoptDecoder(MeshoptDecoder);
+}
+export function preloadBuilding(url: string) {
+  useLoader.preload(GLTFLoader, url, configureDecoder);
+}
 function Model({
   progress,
+  readProgress,
+  mark,
   onReady,
+  onFailure,
   compact,
   modelUrl = "/model.glb",
   prepare,
@@ -53,14 +64,62 @@ function Model({
   manualCamera,
   inspect,
 }: Props) {
-  const { scene } = useLoader(GLTFLoader, modelUrl, (loader) =>
-    loader.setMeshoptDecoder(MeshoptDecoder),
-  );
+  const { scene } = useLoader(GLTFLoader, modelUrl, configureDecoder);
   const { camera, gl, size, invalidate, setDpr } = useThree();
+  useLayoutEffect(() => {
+    mark?.("assets-decoded");
+  }, [mark]);
   useLayoutEffect(() => surfaceLighting?.(scene), [scene, surfaceLighting]);
   const updateAssembly = useMemo(() => prepare?.(scene), [prepare, scene]);
   const ready = useRef(false),
+    modelDrew = useRef(false),
     slow = useRef(0);
+  useLayoutEffect(() => {
+    if (!readProgress || ready.current) return;
+    mark?.("scene-initialized");
+    const activeContext = gl.getContext();
+    if (!(activeContext instanceof WebGL2RenderingContext)) return onFailure();
+    const context = activeContext;
+    let fence: WebGLSync | null = null;
+    let request = 0;
+    let completed = false;
+    function poll() {
+      if (!fence) return;
+      const status = context.clientWaitSync(fence, 0, 0);
+      if (status === context.TIMEOUT_EXPIRED) {
+        request = requestAnimationFrame(poll);
+        return;
+      }
+      context.deleteSync(fence);
+      fence = null;
+      if (status === context.WAIT_FAILED) return onFailure();
+      mark?.("pipeline-ready");
+      completed = true;
+      // Re-sample the native offset after GPU work, even if scrolling stopped.
+      invalidate();
+    }
+    const unsubscribe = addAfterEffect(() => {
+      if (!modelDrew.current) return;
+      modelDrew.current = false;
+      if (completed) {
+        unsubscribe();
+        ready.current = true;
+        mark?.("first-valid-frame");
+        onReady();
+      } else if (!fence) {
+        mark?.("first-draw-submitted");
+        fence = context.fenceSync(context.SYNC_GPU_COMMANDS_COMPLETE, 0);
+        if (!fence) return onFailure();
+        context.flush();
+        request = requestAnimationFrame(poll);
+      }
+    });
+    return () => {
+      cancelAnimationFrame(request);
+      if (fence) context.deleteSync(fence);
+      unsubscribe();
+    };
+  }, [gl, invalidate, readProgress, mark, onReady, onFailure]);
   useLayoutEffect(() => {
     scene.traverse((o) => {
       if (o instanceof Mesh) {
@@ -75,7 +134,7 @@ function Model({
     invalidate();
   }, [size, compact, invalidate]);
   useFrame(({ scene: world }, dt) => {
-    const p = progress.get();
+    const p = readProgress?.() ?? progress.get();
     updateAssembly?.(p);
     if (cameraPose)
       cameraPose(camera as PerspectiveCamera, p, size.width / size.height);
@@ -94,7 +153,8 @@ function Model({
       world.fog.far = world.fog.near + 64;
     }
     inspect?.(gl.domElement, scene, camera as PerspectiveCamera, p);
-    if (!ready.current) {
+    if (readProgress && !ready.current) modelDrew.current = true;
+    if (!readProgress && !ready.current) {
       ready.current = true;
       onReady();
     }
@@ -180,9 +240,10 @@ export default function Stage(props: Props) {
             <shadowMaterial transparent opacity={0.18} depthWrite={false} />
           </mesh>
         )}
-        {props.environment}
+        {!props.readProgress && props.environment}
         {props.manualCamera}
         <Suspense fallback={null}>
+          {props.readProgress && props.environment}
           <Model {...props} />
         </Suspense>
       </Canvas>

@@ -41,6 +41,76 @@
 .scene img {
   object-fit: cover;
 }
+.sequence {
+  view-timeline: --rainaldi-sequence block;
+  view-timeline-inset: var(--top) 0px;
+}
+.previewClip {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
+.scene .strip {
+  position: absolute;
+  width: 4100%;
+  inset: 0 auto 0 0;
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+@media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+  .strip {
+    background-image: var(--strip-desktop);
+  }
+  @media (max-width: 800px) {
+    .strip {
+      background-image: var(--strip-portrait);
+    }
+  }
+  @media (min-width: 601px) and (max-width: 1000px) and (orientation: portrait) {
+    .strip {
+      background-image: var(--strip-tablet);
+    }
+  }
+  @media (min-width: 1700px) {
+    .strip {
+      background-image: var(--strip-wide);
+    }
+  }
+  @media (max-height: 440px) {
+    .strip {
+      background-image: var(--strip-landscape);
+    }
+  }
+}
+/* Native scroll sampling also works during hydration and GL initialization.
+   Motion supplies the same discrete frame on browsers without view timelines. */
+@supports (animation-timeline: view()) {
+  .scene .strip {
+    animation:
+      rainaldi-frames 1s steps(40, end) both,
+      rainaldi-first-tile 1s steps(1, end) both;
+    animation-timeline: --rainaldi-sequence;
+    animation-range: contain;
+  }
+  @keyframes rainaldi-frames {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-97.5609756098%);
+    }
+  }
+  @keyframes rainaldi-first-tile {
+    0% {
+      opacity: 0;
+    }
+    2.5%,
+    100% {
+      opacity: 1;
+    }
+  }
+}
 .folio,
 .links {
   position: absolute;

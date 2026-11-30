@@ -1,5 +1,9 @@
 # Stato corrente
 
+## Rainaldi 7.1
+
+M1. Sulla 3080 la 7.0 perdeva sia il poster sia il canvas al primo scroll. Riprodotto anche con ricaricamento e ripristino a metà sezione. La preview intermedia segue lo scroll con 41 fotogrammi del modello per formato. Il primo disegno WebGL rilegge la posizione dopo il completamento dei comandi GPU. Tre test con GLB trattenuto verificano crescita, confronto dei pixel e riavvolgimento a 1440, 375 e 667 px. [Traccia della baseline](../assets/3d-building/processed/home/v71/before/trace.json)
+
 ## LoboStudio 7.0
 
 M5. Preview finale sulla 3080. Passano TypeScript, lint, build Docker preview e standalone, 8 unit test e 23 E2E. Verificati i percorsi A–H, 74 risposte 200 e un 404 atteso, ordine delle 57 schede, cinque viewport e 19 campioni Axe. CMS autenticato e lettura su un database temporaneo di prova. Confermati Hero 6.1, 18 gruppi, GLB invariato, poster, fallback, autoplay con entrambi i video e un solo frame Rainaldi attivo. La 7.0 è pronta per la revisione locale. Il rilascio pubblico attende approvazioni, hosting e prove su dispositivi reali. [Checklist e rollback](quality/RELEASE_CHECKLIST.md)

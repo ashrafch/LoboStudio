@@ -3,7 +3,7 @@ import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { motionValue } from "motion/react";
 import { EnvironmentRoot } from "./EnvironmentRoot";
 import { BuildingOrbit } from "./BuildingOrbit";
-import Stage from "../cinematic/Stage";
+import Stage, { preloadBuilding } from "../cinematic/Stage";
 
 import { prepareAssembly } from "./assembly";
 import { reflectSkyInGlass } from "./glazing";
@@ -18,6 +18,8 @@ import {
   assemblyModel,
   cinematicModel,
   frameRevision,
+  editorialRevision,
+  type EditorialFrameElement,
   isFrameMode,
   orbitRevision,
 } from "../../../components/rainaldi/frame-protocol";
@@ -25,18 +27,30 @@ import {
 const query = new URLSearchParams(location.search);
 const mode = query.get("mode");
 const orbit = mode === "orbit";
-const revision = orbit ? orbitRevision : frameRevision;
+const revision = orbit
+  ? orbitRevision
+  : mode === "editorial"
+    ? editorialRevision
+    : frameRevision;
 const probe = query.get("probe");
 const immersive = mode === "immersive" || mode === "editorial";
 const construction = mode === "construction";
 const modelUrl =
   construction || immersive || orbit ? assemblyModel : cinematicModel;
 const progress = motionValue(0);
+function latestProgress() {
+  const element = window.frameElement as EditorialFrameElement | null;
+  return element?.readRainaldiProgress?.() ?? progress.get();
+}
+const markPhase = (phase: string) => performance.mark("rainaldi:" + phase);
 const notify = (type: string) =>
   parent.postMessage(
     { channel: "rainaldi", revision, mode, type },
     location.origin,
   );
+const ready = () => notify("ready");
+const readyNextFrame = () => requestAnimationFrame(ready);
+const failed = () => notify("failed");
 const immersiveCamera = (
   camera: PerspectiveCamera,
   p: number,
@@ -136,6 +150,8 @@ function Frame() {
       progress.set(orbit ? 1 : Math.max(0, Math.min(1, e.data.progress)));
       const small = e.data.compact === true;
       if (small !== previous.current) {
+        if (previous.current === null && mode === "editorial")
+          preloadBuilding(modelUrl);
         previous.current = small;
         setCompact(small);
       }
@@ -157,8 +173,10 @@ function Frame() {
         manualCamera={orbit ? <BuildingOrbit /> : undefined}
         architecturalLight={immersive || orbit}
         surfaceLighting={immersive || orbit ? reflectSkyInGlass : undefined}
-        onReady={() => requestAnimationFrame(() => notify("ready"))}
-        onFailure={() => notify("failed")}
+        readProgress={mode === "editorial" ? latestProgress : undefined}
+        mark={probe && mode === "editorial" ? markPhase : undefined}
+        onReady={mode === "editorial" ? ready : readyNextFrame}
+        onFailure={failed}
         modelUrl={modelUrl}
         prepare={
           mode === "editorial" || orbit

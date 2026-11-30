@@ -1,7 +1,13 @@
 "use client";
 import Link from "next/link";
-import { useCallback, useEffect, useRef, useState } from "react";
-import { useScroll, useMotionValueEvent, useTransform } from "motion/react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+} from "react";
+import { useMotionValueEvent, useTransform } from "motion/react";
 import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
 import styles from "./home-hero.module.css";
@@ -10,8 +16,11 @@ import { EditorialComposition, editorialCuts } from "./editorial-composition";
 import editorialStyles from "./editorial.module.css";
 import { ImmersiveComposition } from "./immersive";
 import { phases } from "./hero-timeline";
+import { useSequenceProgress } from "./use-sequence-progress";
 import {
+  editorialRevision,
   frameRevision,
+  type EditorialFrameElement,
   type FrameMode,
   type FrameProbe,
 } from "./frame-protocol";
@@ -33,6 +42,12 @@ const assemblyLabels = [
   "La copertura fotovoltaica",
   "Il volume completo",
 ];
+const stripSources = Object.fromEntries(
+  ["desktop", "portrait", "landscape", "tablet", "wide"].map((profile) => [
+    "--strip-" + profile,
+    `url("/__rainaldi/v6/scroll-71/${profile}.webp")`,
+  ]),
+) as CSSProperties;
 export function RainaldiCinematicHero({
   mode,
   title,
@@ -49,6 +64,7 @@ export function RainaldiCinematicHero({
   cta: string;
 }) {
   const editorial = mode === "editorial";
+  const revision = editorial ? editorialRevision : frameRevision;
   const immersive = mode === "immersive" || editorial;
   const construction = mode === "construction";
   const cuts = editorial
@@ -69,18 +85,18 @@ export function RainaldiCinematicHero({
   const visible = useRef(false),
     last = useRef(0),
     compact = useRef(false);
-  const [headerHeight, setHeaderHeight] = useState(80);
-  const { scrollYProgress } = useScroll({
-    target: host,
-    offset: [editorial ? `start ${headerHeight}px` : "start 80px", "end end"],
-  });
+  const { progress: scrollYProgress, read } = useSequenceProgress(
+    host,
+    editorial,
+    Boolean(probe),
+  );
   const send = useCallback(
     (p: number) => {
       if (listening.current && visible.current && !document.hidden)
         frame.current?.contentWindow?.postMessage(
           {
             channel: "rainaldi",
-            revision: frameRevision,
+            revision,
             mode,
             progress: p,
             compact: compact.current,
@@ -88,7 +104,7 @@ export function RainaldiCinematicHero({
           location.origin,
         );
     },
-    [mode],
+    [mode, revision],
   );
   useMotionValueEvent(scrollYProgress, "change", (p) => {
     send(p);
@@ -103,13 +119,7 @@ export function RainaldiCinematicHero({
     const q = matchMedia("(max-width:800px), (max-height:440px)");
     const sync = () => {
       compact.current = q.matches;
-      setHeaderHeight(
-        Math.round(
-          document.querySelector(".site-header")?.getBoundingClientRect()
-            .height ?? 80,
-        ),
-      );
-      send(scrollYProgress.get());
+      send(read());
     };
     const observe = new IntersectionObserver(([e]) => {
       visible.current = e.isIntersecting;
@@ -118,7 +128,12 @@ export function RainaldiCinematicHero({
         sync();
       }
     });
-    if (host.current) observe.observe(host.current);
+    if (host.current) {
+      const rect = host.current.getBoundingClientRect();
+      visible.current = rect.top < innerHeight && rect.bottom > 0;
+      if (visible.current) setSeen(true);
+      observe.observe(host.current);
+    }
     function receive(e: MessageEvent) {
       if (
         e.origin !== location.origin ||
@@ -126,7 +141,7 @@ export function RainaldiCinematicHero({
         e.data?.channel !== "rainaldi"
       )
         return;
-      if (e.data.revision !== frameRevision || e.data.mode !== mode) {
+      if (e.data.revision !== revision || e.data.mode !== mode) {
         // A cached renderer must never make the full model look like an assembly.
         listening.current = false;
         setFailed("renderer");
@@ -149,20 +164,38 @@ export function RainaldiCinematicHero({
       q.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [mode, scrollYProgress, send]);
+  }, [mode, revision, read, send]);
   const motionActive = seen && !reduced && !failed;
   useEffect(() => {
     if (!motionActive || ready) return;
-    const timeout = window.setTimeout(() => setFailed("timeout"), 25000);
+    const timeout = window.setTimeout(() => {
+      // A missing frame script cannot report an error. Once connected, a slow
+      // model may finish at any time while the scroll preview remains usable.
+      if (!editorial || !listening.current) setFailed("timeout");
+    }, 25000);
     return () => clearTimeout(timeout);
-  }, [motionActive, ready]);
-  const attach = useCallback((el: HTMLIFrameElement | null) => {
-    frame.current = el;
-    listening.current = false;
-    if (el) setReady(false);
-  }, []);
-  const posterRoot = editorial ? "/__rainaldi/v6/environment" : "/__rainaldi/v5";
-  const loadingOpacity = useTransform(scrollYProgress, [0.005, 0.035], [1, 0]);
+  }, [editorial, motionActive, ready]);
+  const attach = useCallback(
+    (el: EditorialFrameElement | null) => {
+      frame.current = el;
+      listening.current = false;
+      if (el) {
+        if (editorial) el.readRainaldiProgress = read;
+        setReady(false);
+      }
+    },
+    [editorial, read],
+  );
+  const posterRoot = editorial
+    ? "/__rainaldi/v6/environment"
+    : "/__rainaldi/v5";
+  const stripX = useTransform(
+    scrollYProgress,
+    (p) => `${(-100 * Math.floor(p * 40)) / 41}%`,
+  );
+  const stripOpacity = useTransform(scrollYProgress, (p) =>
+    p >= 1 / 40 ? 1 : 0,
+  );
   const extraProfiles = editorial
     ? [
         [
@@ -233,11 +266,6 @@ export function RainaldiCinematicHero({
             </>
           )}
           <m.img
-            style={
-              editorial && !reduced && !failed
-                ? { opacity: loadingOpacity }
-                : undefined
-            }
             src={
               immersive
                 ? posterRoot + "/complete.webp"
@@ -251,10 +279,23 @@ export function RainaldiCinematicHero({
           />
         </picture>
       )}
+      {editorial && !failed && !ready && (
+        <div
+          className={editorialStyles.previewClip}
+          aria-hidden="true"
+          style={stripSources}
+        >
+          <m.div
+            className={editorialStyles.strip}
+            data-scroll-preview=""
+            style={{ x: stripX, opacity: stripOpacity }}
+          />
+        </div>
+      )}
       {motionActive && (
         <iframe
           ref={attach}
-          src={`/__rainaldi/frame.html?mode=${mode}&rev=${frameRevision}${probe ? "&probe=" + probe : ""}`}
+          src={`/__rainaldi/frame.html?mode=${mode}&rev=${revision}${probe ? "&probe=" + probe : ""}`}
           title="Modello tridimensionale Rainaldi"
           tabIndex={-1}
           aria-hidden="true"

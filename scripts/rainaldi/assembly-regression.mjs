@@ -196,11 +196,16 @@ try {
   await move(delayed, 0.4);
   await delayed.waitForTimeout(250);
   await expect(hero(delayed)).toHaveAttribute("data-rainaldi", "loading");
-  if (mode === "editorial")
+  if (mode === "editorial") {
     await expect(hero(delayed).locator("picture img")).toHaveCSS(
       "opacity",
-      "0",
+      "1",
     );
+    await expect(hero(delayed).locator("[data-scroll-preview]")).toHaveCSS(
+      "opacity",
+      "1",
+    );
+  }
   release.resolve();
   await ready(delayed);
   expect(await at(delayed, 0.4)).toEqual(runs[2]);
