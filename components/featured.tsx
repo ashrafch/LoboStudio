@@ -14,40 +14,73 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
   const [hovered, setHovered] = useState(false);
   const featuredRef = useRef<HTMLElement>(null);
   const rotation = useRef<HTMLButtonElement>(null);
+  const previewVideo = useRef<HTMLVideoElement | null>(null);
   const inView = useInView(featuredRef, { amount: 0.25 });
   const reducedMotion = useReducedPreference();
   const slide = slides[index];
   const automatic = playing && !reducedMotion;
   const rotating = automatic && inView && !hovered && slides.length > 1;
-  const duration = slide?.video ? 12000 : 6000;
 
   useEffect(() => {
     if (!rotating) return;
+    const section = featuredRef.current;
+    if (!section) return;
+    const video = section.querySelector("video");
     let timer: number;
+
+    function pausePreview() {
+      if (video && previewVideo.current === video) {
+        previewVideo.current = null;
+        video.pause();
+      }
+    }
+
+    const visible = () => {
+      const { top, bottom, height } = section.getBoundingClientRect();
+      const visibleHeight = Math.min(bottom, innerHeight) - Math.max(top, 0);
+      return (
+        !document.hidden && visibleHeight > 0 && visibleHeight >= height * 0.25
+      );
+    };
+
     function schedule() {
       window.clearTimeout(timer);
-      if (document.hidden) return;
+      if (!visible()) {
+        pausePreview();
+        return;
+      }
+      if (video?.paused && !video.ended) {
+        previewVideo.current = video;
+        video.muted = true;
+        void video.play().catch(() => {
+          // A blocked preview still yields to the next slide on time.
+        });
+      }
       timer = window.setTimeout(() => {
-        const section = featuredRef.current;
-        if (document.hidden || !section) return;
-        const { top, bottom, height } = section.getBoundingClientRect();
-        const visibleHeight = Math.min(bottom, innerHeight) - Math.max(top, 0);
-        if (visibleHeight <= 0 || visibleHeight < height * 0.25) return;
-        const video = section.querySelector("video");
-        if (video && !video.paused && !video.ended) {
+        if (!visible()) {
+          pausePreview();
+          return;
+        }
+        if (
+          video &&
+          previewVideo.current !== video &&
+          !video.paused &&
+          !video.ended
+        ) {
           schedule();
           return;
         }
         setIndex((current) => (current + 1) % slides.length);
-      }, duration);
+      }, 6000);
     }
     schedule();
     document.addEventListener("visibilitychange", schedule);
     return () => {
       window.clearTimeout(timer);
       document.removeEventListener("visibilitychange", schedule);
+      pausePreview();
     };
-  }, [rotating, index, slides.length, duration]);
+  }, [rotating, index, slide, slides.length]);
 
   const select = useCallback((next: number) => {
     setPlaying(false);
@@ -136,7 +169,15 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
         slides={slides}
         index={index}
         onIndexChange={select}
-        onVideoPlay={() => setPlaying(false)}
+        onVideoPlay={(video) => {
+          if (!video.paused && previewVideo.current !== video)
+            setPlaying(false);
+        }}
+        onVideoUnmute={(video) => {
+          if (previewVideo.current !== video) return;
+          previewVideo.current = null;
+          setPlaying(false);
+        }}
       />
       {slides.length > 1 && (
         <div

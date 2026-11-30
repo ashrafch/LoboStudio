@@ -49,11 +49,81 @@ test("the featured rail advances, wraps forward, and stays anchored to the page"
   const last = await position();
   await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
   await page.mouse.move(0, 0);
-  await page.clock.runFor(12250);
+  await page.clock.runFor(6250);
   await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
   expect(await position()).toBeGreaterThan(last);
   await page.clock.runFor(1000);
   expect(Math.abs((await position()) - first)).toBeLessThan(2);
+});
+
+test("both featured videos play muted and the carousel wraps to the first photo", async ({
+  page,
+}) => {
+  test.skip(!preview, "Richiede i video della preview.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  const { carousel, rail, dots } = await openRail(page);
+  const total = await dots.count();
+  await dots.nth(total - 3).click();
+  await expect(dots.nth(total - 3)).toHaveAttribute("aria-pressed", "true");
+  await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
+  await page.mouse.move(0, 0);
+
+  const video = rail.locator("video");
+  for (const position of [total - 2, total - 1]) {
+    await page.clock.runFor(6600);
+    await expect(dots.nth(position)).toHaveAttribute("aria-pressed", "true");
+    await expect(video).toHaveJSProperty("muted", true);
+    await expect
+      .poll(() =>
+        video.evaluate((element: HTMLVideoElement) => element.currentTime),
+      )
+      .toBeGreaterThan(0.15);
+    await expect(
+      carousel.getByRole("button", { name: "Pausa del carosello" }),
+    ).toBeVisible();
+  }
+  await page.clock.runFor(6600);
+  await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(video).toHaveCount(0);
+
+  await dots.last().click();
+  await expect(video).toHaveJSProperty("paused", true);
+  await video.evaluate((element: HTMLVideoElement) => {
+    element.muted = true;
+    return element.play();
+  });
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(6600);
+  await expect(dots.last()).toHaveAttribute("aria-pressed", "true");
+  await expect(video).toHaveJSProperty("paused", false);
+});
+
+test("the featured rail advances if the browser blocks a video preview", async ({
+  page,
+}) => {
+  test.skip(!preview, "Richiede i video della preview.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.clock.install();
+  await page.addInitScript(() => {
+    const play = HTMLMediaElement.prototype.play;
+    HTMLMediaElement.prototype.play = function () {
+      if (this.closest(".featured")) {
+        return Promise.reject(
+          new DOMException("Blocked preview", "NotAllowedError"),
+        );
+      }
+      return play.call(this);
+    };
+  });
+  const { carousel, rail, dots } = await openRail(page);
+  await dots.last().click();
+  await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
+  await page.mouse.move(0, 0);
+  await page.clock.runFor(3500);
+  await expect(rail.locator("video")).toHaveJSProperty("paused", true);
+  await page.clock.runFor(3000);
+  await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
 });
 
 test("hover and visibility suspend the rail while focus and manual input stop it", async ({

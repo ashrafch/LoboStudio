@@ -516,11 +516,13 @@ export function CarouselCards({
   index,
   onIndexChange,
   onVideoPlay,
+  onVideoUnmute,
 }: {
   slides: RailSlide[];
   index: number;
   onIndexChange: (index: number) => void;
-  onVideoPlay: () => void;
+  onVideoPlay: (video: HTMLVideoElement) => void;
+  onVideoUnmute: (video: HTMLVideoElement) => void;
 }) {
   const scrollerRef = useRef<HTMLElement>(null);
   const trackRef = useRef<HTMLUListElement>(null);
@@ -611,7 +613,13 @@ export function CarouselCards({
                         playsInline
                         preload="metadata"
                         aria-label={item.title}
-                        onPlay={onVideoPlay}
+                        onPlay={({ currentTarget }) =>
+                          onVideoPlay(currentTarget)
+                        }
+                        onVolumeChange={({ currentTarget }) => {
+                          if (!currentTarget.muted)
+                            onVideoUnmute(currentTarget);
+                        }}
                       />
                     ) : (
                       <div
