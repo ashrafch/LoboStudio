@@ -6,8 +6,10 @@ export function ContactEmail({ email }: { email: string }) {
   return (
     <div className="contact-email">
       <label htmlFor="contact-message">Messaggio per lo studio</label>
+      <p id="contact-help">Il link apre il tuo programma di posta.</p>
       <textarea
         id="contact-message"
+        aria-describedby="contact-help"
         rows={4}
         maxLength={1600}
         value={message}
@@ -26,7 +28,7 @@ export function ContactEmail({ email }: { email: string }) {
             : "")
         }
       >
-        {message ? "Apri nella tua email ↗" : "Invia un’email"}
+        Apri il programma di posta ↗
       </a>
     </div>
   );

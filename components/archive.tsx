@@ -57,11 +57,6 @@ export async function Archive({
       ) : (
         intro
       )}
-      {!category && availableExperiences().length > 0 && (
-        <Link href="/esplora" className="underlined">
-          Esplora in 3D ↗
-        </Link>
-      )}
       <section className="archive" aria-label="Archivio">
         <nav className="filters" aria-label="Filtra per categoria">
           {targets.map(({ href, label, slug }) => {
@@ -108,9 +103,18 @@ export async function Archive({
             </Link>
           )}
         </form>
-        <p className="results" role="status">
-          {projects.length === 1 ? "1 progetto" : projects.length + " progetti"}
-        </p>
+        <div className="archive-summary">
+          <p className="results" role="status">
+            {projects.length === 1
+              ? "1 progetto"
+              : projects.length + " progetti"}
+          </p>
+          {!category && availableExperiences().length > 0 && (
+            <Link href="/esplora" className="underlined">
+              Esplora in 3D ↗
+            </Link>
+          )}
+        </div>
         {illustrated.length > 0 && <ProjectGrid projects={illustrated} />}
         {documented.length > 0 && (
           <section

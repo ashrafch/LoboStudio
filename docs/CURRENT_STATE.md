@@ -2,6 +2,8 @@
 
 ## LoboStudio 7.0
 
+M2. Il viewer mostra l’avvio sopra il poster. In Chrome il comando è visibile alla prima apertura a 1440 × 900 e 375 × 812. Il link «Progetti in evidenza» focalizza ora la testata del carosello. L’archivio allinea Esplora in 3D al conteggio e Contatti comunica come viene aperta la bozza. [Schermate della rifinitura](../assets/3d-building/processed/home/v7/ux/)
+
 M1. Audit eseguito dalla preview `d06f7c5` con 75 URL visitati. Individuati problemi di accesso al viewer, ancoraggio della Home, nome della CTA email, landmark, gerarchia dei titoli e immagini social. [Audit 7.0](quality/UX_UI_AUDIT_V7.md)
 
 

@@ -165,7 +165,7 @@ test("preview media, carousel, gallery and contact links", async ({
   await expect(thumb).toBeFocused();
   await page.goto("/contatti");
   await expect(
-    page.getByRole("link", { name: "Invia un’email" }),
+    page.getByRole("link", { name: /Apri il programma di posta/ }),
   ).toHaveAttribute("href", "mailto:studiobolelli@gmail.com");
   expect(
     (await request.get("/anteprima-media/lobo")).headers()["content-type"],
@@ -236,12 +236,18 @@ test("project tiles preserve framing during hover, keyboard focus and reduced mo
 
   await tile.hover();
   await expect.poll(scale).toBeCloseTo(1, 3);
-  await expect(tile.locator("h3")).toHaveCSS("text-decoration-line", "underline");
+  await expect(tile.locator("h3")).toHaveCSS(
+    "text-decoration-line",
+    "underline",
+  );
   await page.mouse.move(1, 1);
   await expect.poll(scale).toBeCloseTo(1, 3);
   await tile.focus();
   await expect.poll(scale).toBeCloseTo(1, 3);
-  await expect(tile.locator("h3")).toHaveCSS("text-decoration-line", "underline");
+  await expect(tile.locator("h3")).toHaveCSS(
+    "text-decoration-line",
+    "underline",
+  );
   await page.emulateMedia({ reducedMotion: "reduce" });
   await expect.poll(scale).toBeCloseTo(1, 3);
   await expect(tile).toBeFocused();

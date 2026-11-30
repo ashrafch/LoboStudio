@@ -88,27 +88,6 @@ export function BuildingViewer({
 
   return (
     <section aria-label={"Visualizzatore 3D · " + title} data-viewer={state}>
-      <div className={styles.viewport}>
-        {state !== "ready" && (
-          <Image
-            fill
-            unoptimized
-            src={exterior.poster.src}
-            alt={exterior.poster.alt}
-            priority
-          />
-        )}
-        {mounted && (
-          <iframe
-            ref={iframe}
-            src={exterior.frame}
-            title={"Modello tridimensionale navigabile · " + title}
-            aria-hidden={state !== "ready"}
-            data-ready={state === "ready"}
-            tabIndex={-1}
-          />
-        )}
-      </div>
       <div className={styles.toolbar}>
         <div>
           <p role="status">
@@ -165,6 +144,27 @@ export function BuildingViewer({
               </button>
             ))}
         </div>
+      </div>
+      <div className={styles.viewport}>
+        {state !== "ready" && (
+          <Image
+            fill
+            unoptimized
+            src={exterior.poster.src}
+            alt={exterior.poster.alt}
+            priority
+          />
+        )}
+        {mounted && (
+          <iframe
+            ref={iframe}
+            src={exterior.frame}
+            title={"Modello tridimensionale navigabile · " + title}
+            aria-hidden={state !== "ready"}
+            data-ready={state === "ready"}
+            tabIndex={-1}
+          />
+        )}
       </div>
     </section>
   );

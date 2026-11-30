@@ -303,6 +303,24 @@
 .contact-email label {
   font-weight: 650;
 }
+.contact-email p {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+#home-in-evidenza {
+  scroll-margin-top: 5.75rem;
+}
+.archive-summary {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.35rem 1rem;
+  margin-bottom: 0.9rem;
+}
+.archive-summary .results {
+  margin-bottom: 0;
+}
 .inner-page address {
   padding: clamp(1.3rem, 3vw, 3rem);
   background: var(--stone);

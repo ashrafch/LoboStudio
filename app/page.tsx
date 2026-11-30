@@ -149,7 +149,11 @@ export default async function Home({
       <div className="frame home" id="inizio-home">
         {cinematic && mode !== "immersive" && mode !== "editorial" && hero}
         {cinematic && featuredSlides.length > 0 && (
-          <header className="home-archive-title">
+          <header
+            className="home-archive-title"
+            id="home-in-evidenza"
+            tabIndex={-1}
+          >
             <h2>Progetti in evidenza</h2>
             <Link className="underlined" href="/progetti">
               Archivio completo ↗
@@ -157,8 +161,11 @@ export default async function Home({
           </header>
         )}
         <div
-          id={cinematic ? "home-in-evidenza" : undefined}
-          style={cinematic ? { scrollMarginTop: 80 } : undefined}
+          id={
+            cinematic && featuredSlides.length === 0
+              ? "home-in-evidenza"
+              : undefined
+          }
           className={
             cinematic
               ? "cover"
