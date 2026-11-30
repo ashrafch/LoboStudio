@@ -1,5 +1,10 @@
 # Stato corrente
 
+## Architectural Explorer 1.0 e carosello
+
+M1. La preview Docker locale espone l’indice `/esplora` e l’esperienza `/esplora/rainaldi`. Il viewer parte su richiesta dal poster, usa il medesimo frame e lo stesso GLB della Home, e apre l’edificio completo nel quartiere. Verificati in Chrome orbita, zoom, ripristino, ritorno a Progetti e console. [Indice](http://127.0.0.1:3080/esplora) · [Viewer](http://127.0.0.1:3080/esplora/rainaldi)
+
+
 ## 30 novembre 2026 · Visual Experience 6.1
 
 M4. La 6.1 è attiva sulla 3080. La 6.0 approvata resta consultabile sulla 3094. Passano TypeScript, lint, build del renderer, preview e standalone Docker, 8 unit test, 15 E2E e 72 verifiche HTTP. Il primo frame mediano arriva in 2,015 s su desktop e 1,978 s a 375 px emulati. Il P95 dello scroll è 16,9–17,3 ms su desktop e 16,9–17,2 ms su mobile, con CLS aggiuntivo pari a zero. Confermati i 18 gruppi, il ritorno alla posa iniziale, la consegna dal poster a WebGL e i fallback. Restano il collaudo Safari/iOS e su telefono fisico e la disponibilità degli asset per l’Explorer. [6.1](http://127.0.0.1:3080/) · [6.0](http://127.0.0.1:3094/) · [Misure e rollback](3d-hero/HANDOFF.md#visual-experience-61)

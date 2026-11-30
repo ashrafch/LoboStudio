@@ -1,0 +1,112 @@
+.page {
+  padding-block: clamp(2.5rem, 6vw, 6rem) var(--section-space);
+}
+.page h1 {
+  font: italic 400 clamp(3.4rem, 9vw, 9rem)/0.92 var(--serif);
+  letter-spacing: -0.065em;
+  margin-block: 0.7rem 1rem;
+}
+.page header > p:not(.eyebrow) {
+  max-width: 58ch;
+}
+.trail {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 1.2rem;
+  color: var(--muted);
+}
+.card,
+.viewer {
+  margin-top: clamp(2rem, 5vw, 5rem);
+  border-top: 1px solid var(--line);
+  padding-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+.card {
+  display: grid;
+  grid-template-columns: 1.45fr 1fr;
+  align-items: center;
+  gap: clamp(1.25rem, 5vw, 6rem);
+}
+.card img {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.card h2 {
+  font: italic 400 clamp(2.7rem, 6vw, 6rem)/1 var(--serif);
+  letter-spacing: -0.055em;
+  margin-bottom: 0.5rem;
+}
+.card p {
+  margin-bottom: 1rem;
+  max-width: 45ch;
+}
+.viewport {
+  position: relative;
+  block-size: clamp(17rem, 66svh, 46rem);
+  background: linear-gradient(160deg, #eeeadf 10%, #dfd8ca);
+}
+.viewport img,
+.viewport iframe {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  border: 0;
+}
+.viewport img {
+  object-fit: contain;
+}
+.viewport iframe[data-ready="false"] {
+  opacity: 0;
+  pointer-events: none;
+}
+.toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.5rem;
+  padding-block: 0.65rem;
+  border-bottom: 1px solid var(--line);
+}
+.toolbar p {
+  font-size: 0.92rem;
+}
+.controls {
+  display: flex;
+  gap: 0.25rem;
+}
+.controls button,
+.launch {
+  display: inline-grid;
+  place-items: center;
+  min-height: 44px;
+  min-width: 44px;
+  border: 1px solid var(--line);
+  background: transparent;
+  color: inherit;
+}
+.launch {
+  padding-inline: 1rem;
+  background: var(--ink);
+  color: var(--paper);
+}
+.launch[aria-label] {
+  padding-inline: 0;
+}
+.controls button:hover:not(:disabled) {
+  background: var(--stone);
+}
+.controls button:disabled {
+  opacity: 0.45;
+}
+.next {
+  margin-top: 1.5rem;
+  max-width: 68ch;
+}
+@media (max-width: 760px) {
+  .card {
+    grid-template-columns: 1fr;
+  }
+}

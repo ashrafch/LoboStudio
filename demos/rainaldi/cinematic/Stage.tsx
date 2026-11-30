@@ -14,6 +14,7 @@ import { pose } from "./path";
 
 type Props = {
   environment?: React.ReactNode;
+  manualCamera?: React.ReactNode;
   progress: MotionValue<number>;
   onReady: () => void;
   onFailure: () => void;
@@ -49,6 +50,7 @@ function Model({
   surfaceLighting,
   elevation,
   cameraPose,
+  manualCamera,
   inspect,
 }: Props) {
   const { scene } = useLoader(GLTFLoader, modelUrl, (loader) =>
@@ -77,7 +79,7 @@ function Model({
     updateAssembly?.(p);
     if (cameraPose)
       cameraPose(camera as PerspectiveCamera, p, size.width / size.height);
-    else
+    else if (!manualCamera)
       pose(
         camera as PerspectiveCamera,
         cameraProgress?.(p) ?? p,
@@ -175,6 +177,7 @@ export default function Stage(props: Props) {
           </mesh>
         )}
         {props.environment}
+        {props.manualCamera}
         <Suspense fallback={null}>
           <Model {...props} />
         </Suspense>

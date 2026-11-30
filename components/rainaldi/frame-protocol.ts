@@ -1,8 +1,11 @@
 export const frameRevision = "environment-1";
+export const orbitRevision = "orbit-1";
 export const assemblyModel = "/__rainaldi/construction.glb";
 export const cinematicModel = "/__rainaldi/model.glb";
 
 export type FrameProbe = "observe" | "fixed";
+export const orbitCommands = ["left", "right", "in", "out", "reset"] as const;
+export type OrbitCommand = (typeof orbitCommands)[number];
 export type FrameMode =
   "construction" | "cinematic" | "immersive" | "editorial";
 

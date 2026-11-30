@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { motionValue } from "motion/react";
 import { EnvironmentRoot } from "./EnvironmentRoot";
+import { BuildingOrbit } from "./BuildingOrbit";
 import Stage from "../cinematic/Stage";
 
 import { prepareAssembly } from "./assembly";
@@ -18,18 +19,22 @@ import {
   cinematicModel,
   frameRevision,
   isFrameMode,
+  orbitRevision,
 } from "../../../components/rainaldi/frame-protocol";
 
 const query = new URLSearchParams(location.search);
 const mode = query.get("mode");
+const orbit = mode === "orbit";
+const revision = orbit ? orbitRevision : frameRevision;
 const probe = query.get("probe");
 const immersive = mode === "immersive" || mode === "editorial";
 const construction = mode === "construction";
-const modelUrl = construction || immersive ? assemblyModel : cinematicModel;
+const modelUrl =
+  construction || immersive || orbit ? assemblyModel : cinematicModel;
 const progress = motionValue(0);
 const notify = (type: string) =>
   parent.postMessage(
-    { channel: "rainaldi", revision: frameRevision, mode, type },
+    { channel: "rainaldi", revision, mode, type },
     location.origin,
   );
 const immersiveCamera = (
@@ -110,7 +115,7 @@ function Frame() {
   const [compact, setCompact] = useState<boolean | null>(null);
   const previous = useRef<boolean | null>(null);
   useEffect(() => {
-    if (!isFrameMode(mode) || query.get("rev") !== frameRevision) {
+    if ((!orbit && !isFrameMode(mode)) || query.get("rev") !== revision) {
       notify("failed");
       return;
     }
@@ -119,7 +124,7 @@ function Frame() {
         e.origin !== location.origin ||
         e.source !== parent ||
         e.data?.channel !== "rainaldi" ||
-        e.data.revision !== frameRevision ||
+        e.data.revision !== revision ||
         e.data.mode !== mode
       )
         return;
@@ -128,7 +133,7 @@ function Frame() {
         !Number.isFinite(e.data.progress)
       )
         return;
-      progress.set(Math.max(0, Math.min(1, e.data.progress)));
+      progress.set(orbit ? 1 : Math.max(0, Math.min(1, e.data.progress)));
       const small = e.data.compact === true;
       if (small !== previous.current) {
         previous.current = small;
@@ -145,17 +150,18 @@ function Frame() {
         progress={progress}
         compact={compact}
         environment={
-          mode === "editorial" ? (
+          mode === "editorial" || orbit ? (
             <EnvironmentRoot compact={compact} />
           ) : undefined
         }
-        architecturalLight={immersive}
-        surfaceLighting={immersive ? reflectSkyInGlass : undefined}
+        manualCamera={orbit ? <BuildingOrbit /> : undefined}
+        architecturalLight={immersive || orbit}
+        surfaceLighting={immersive || orbit ? reflectSkyInGlass : undefined}
         onReady={() => requestAnimationFrame(() => notify("ready"))}
         onFailure={() => notify("failed")}
         modelUrl={modelUrl}
         prepare={
-          mode === "editorial"
+          mode === "editorial" || orbit
             ? prepareEditorialAssembly
             : immersive
               ? prepareImmersiveAssembly
@@ -165,7 +171,7 @@ function Frame() {
         }
         cameraPose={immersive ? immersiveCamera : undefined}
         inspect={probe === "fixed" || probe === "observe" ? inspect : undefined}
-        maxDpr={immersive ? 1 : undefined}
+        maxDpr={immersive || orbit ? 1 : undefined}
         cameraProgress={construction ? assemblyCameraProgress : undefined}
         aimOffset={
           construction

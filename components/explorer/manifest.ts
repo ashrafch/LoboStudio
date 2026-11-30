@@ -1,3 +1,5 @@
+import { assemblyModel, orbitRevision } from "../rainaldi/frame-protocol";
+
 export type Point3 = readonly [number, number, number];
 export type Transform = {
   position: Point3;
@@ -12,6 +14,10 @@ export type Asset =
       description: string;
     };
 export type Viewpoint = { position: Point3; target: Point3 };
+export type ExplorerExterior = {
+  frame: string;
+  poster: { src: string; alt: string };
+};
 export type ExplorerUnit = {
   unitId: string;
   label: string;
@@ -31,10 +37,16 @@ export type ExplorerFloor = {
 };
 export type ExplorerProject = {
   projectId: string;
-  metadata: { title: string; previewDescription: string };
+  portfolioSlug?: string;
+  metadata: {
+    title: string;
+    exteriorDescription: string;
+    previewDescription: string;
+  };
   buildings: readonly {
     buildingId: string;
     modelAsset: Asset;
+    exterior?: ExplorerExterior;
     floors: readonly ExplorerFloor[];
   }[];
 };
@@ -43,6 +55,8 @@ export const rainaldiExplorer: ExplorerProject = {
   projectId: "rainaldi",
   metadata: {
     title: "Rainaldi",
+    exteriorDescription:
+      "Osserva i prospetti, le logge e la copertura del palazzo Rainaldi. Il modello dello studio è inserito in un contesto residenziale concettuale.",
     previewDescription:
       "Stiamo preparando un percorso dal modello dell’edificio alle piante dei piani e agli spazi degli alloggi.",
   },
@@ -51,10 +65,27 @@ export const rainaldiExplorer: ExplorerProject = {
       buildingId: "rainaldi",
       modelAsset: {
         availability: "available",
-        src: "/__rainaldi/construction.glb",
+        src: assemblyModel,
         description: "Modello esterno Rainaldi",
+      },
+      exterior: {
+        frame: "/__rainaldi/frame.html?mode=orbit&rev=" + orbitRevision,
+        poster: {
+          src: "/__rainaldi/v6/environment/complete.webp",
+          alt: "Palazzo Rainaldi con logge e copertura fotovoltaica nel contesto residenziale concettuale",
+        },
       },
       floors: [],
     },
   ],
 };
+
+export const explorerProjects: readonly ExplorerProject[] = [rainaldiExplorer];
+
+export function exteriorBuildings(project: ExplorerProject) {
+  return project.buildings.filter(
+    (building): building is typeof building & { exterior: ExplorerExterior } =>
+      building.modelAsset.availability === "available" &&
+      Boolean(building.exterior),
+  );
+}

@@ -6,6 +6,7 @@ services:
       target: preview
     environment:
       LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-editorial}
+      LOBO_RAINALDI_LOCAL_FILES: "1"
       CMS_DB_PATH: /data/local.sqlite
     tmpfs:
       - /data:uid=1000,gid=1000
