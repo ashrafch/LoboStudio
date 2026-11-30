@@ -36,6 +36,10 @@
   transition: opacity 220ms ease-out;
 }
 
+.scroller:not([data-loop]) .card[data-copy] {
+  display: none;
+}
+
 .card[data-active="true"] {
   opacity: 1;
 }

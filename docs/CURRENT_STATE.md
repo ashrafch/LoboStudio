@@ -2,6 +2,8 @@
 
 ## Architectural Explorer 1.0 e carosello
 
+M3. Momentum Rail avanza ogni sei secondi sulle fotografie e conserva il tempo di sosta dei video. Due copie visive per lato mantengono allineati i bordi al rientro del loop. Il controllo Pausa/Riprendi viene prima dei contenuti nella sequenza di tabulazione. Hover e visibilità sospendono, focus e azioni manuali fermano fino a una richiesta esplicita. Con movimento ridotto restano i comandi manuali. Verificati tre avanzamenti a tempo reale, ultimo → primo, frecce, tastiera, drag e swipe a 375 px. [Schermata](../assets/3d-building/processed/home/explorer-1/carosello-autoplay.jpg) · [Video](../assets/3d-building/processed/home/explorer-1/carosello-autoplay.webm)
+
 M2. Il teaser Home e il collegamento nell’archivio aprono **Esplora in 3D**. Verificato il percorso Home → Esplora → Progetti → Esplora → Rainaldi → Home. Il catalogo corrente non ha una scheda Rainaldi associata. Il manifest prevede lo slug CMS da usare quando sarà verificato. [Teaser](../assets/3d-building/processed/home/explorer-1/teaser.jpg)
 
 M1. La preview Docker locale espone l’indice `/esplora` e l’esperienza `/esplora/rainaldi`. Il viewer parte su richiesta dal poster, usa il medesimo frame e lo stesso GLB della Home, e apre l’edificio completo nel quartiere. Verificati in Chrome orbita, zoom, ripristino, ritorno a Progetti e console. [Indice](http://127.0.0.1:3080/esplora) · [Viewer](http://127.0.0.1:3080/esplora/rainaldi)

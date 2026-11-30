@@ -7,7 +7,14 @@
 import Link from "next/link";
 import { ArrowUpRight, Play } from "lucide-react";
 import * as m from "motion/react-m";
-import { type RefObject, useCallback, useEffect, useId, useRef } from "react";
+import {
+  type RefObject,
+  useCallback,
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+} from "react";
 import { useReducedPreference } from "../motion/settings";
 import { gestureTransition, instant, revealEase } from "../motion/transitions";
 import { ProjectImage } from "../project-image";
@@ -31,6 +38,9 @@ const STIFFNESS = 170;
 const DAMPING = 26; // about 2·√170: critically damped, so no bounce at the card
 const DECELERATION = 0.997; // UIScrollView's normal rate, per ms
 const DRAG_THRESHOLD = 4;
+
+// One matching neighbour on each side of a wrap keeps the card peeks stable.
+const LOOP_BUFFER = 2;
 
 const rubber = (overshoot: number, size: number) =>
   Math.sign(overshoot) *
@@ -96,7 +106,13 @@ function useMomentumRail(
   scrollerRef: RefObject<HTMLElement | null>,
   trackRef: RefObject<HTMLUListElement | null>,
   onIndex: (index: number) => void,
+  count: number,
 ) {
+  const padding = count > 1 ? LOOP_BUFFER : 0;
+  const logicalIndex = useCallback(
+    (position: number) => (position - padding + count) % count,
+    [count, padding],
+  );
   const state = useRef<RailState>({
     mode: "idle",
     pointerId: -1,
@@ -154,6 +170,20 @@ function useMomentumRail(
     [scrollerRef],
   );
 
+  const settle = useCallback(
+    (pos: number) => {
+      const scroller = scrollerRef.current;
+      const track = trackRef.current;
+      if (!(scroller && track) || !padding) return pos;
+      const points = snapPoints(scroller, track);
+      const position = nearestIndex(points, pos);
+      return Math.abs(points[position] - pos) < 2
+        ? points[padding + logicalIndex(position)]
+        : pos;
+    },
+    [scrollerRef, trackRef, padding, logicalIndex],
+  );
+
   const step = useCallback(
     function advance(now: number) {
       const s = state.current;
@@ -167,17 +197,17 @@ function useMomentumRail(
         s.pos += s.vel * h;
       }
       if (Math.abs(s.pos - s.target) < 0.5 && Math.abs(s.vel) < 8) {
-        s.pos = s.target;
+        s.pos = settle(s.target);
         s.vel = 0;
         s.mode = "idle";
-        apply(s.target);
+        apply(s.pos);
         setFree(false);
         return;
       }
       apply(s.pos);
       s.raf = requestAnimationFrame(advance);
     },
-    [apply, setFree],
+    [apply, setFree, settle],
   );
 
   const springTo = useCallback(
@@ -199,8 +229,9 @@ function useMomentumRail(
       s.vel = velocity;
       if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
         s.mode = "idle";
-        s.pos = target;
-        apply(target);
+        s.pos = settle(target);
+        setFree(true);
+        apply(s.pos);
         setFree(false);
         return;
       }
@@ -209,7 +240,7 @@ function useMomentumRail(
       s.last = performance.now();
       s.raf = requestAnimationFrame(step);
     },
-    [apply, scrollerRef, setFree, step],
+    [apply, scrollerRef, setFree, settle, step],
   );
 
   const goTo = useCallback(
@@ -221,12 +252,44 @@ function useMomentumRail(
       }
       const s = state.current;
       const points = snapPoints(scroller, track);
-      const i = clamp(index, 0, points.length - 1);
-      springTo(points[i], s.mode === "spring" ? s.vel : 0);
+      const i = clamp(index, 0, count - 1);
+      const at = nearestIndex(points, scroller.scrollLeft);
+      // The forward wrap travels one card into the trailing copy. The
+      // spring then settles on the same frame at its canonical position.
+      const previous = logicalIndex(at);
+      const physical =
+        previous === count - 1 && i === 0
+          ? at + 1
+          : count > 2 && previous === 0 && i === count - 1
+            ? at - 1
+            : padding + i;
+      springTo(
+        points[physical] ?? points[padding + i],
+        s.mode === "spring" ? s.vel : 0,
+      );
       observedIndex.current = i;
     },
-    [scrollerRef, springTo, trackRef],
+    [count, logicalIndex, padding, scrollerRef, springTo, trackRef],
   );
+
+  useLayoutEffect(() => {
+    const scroller = scrollerRef.current;
+    const track = trackRef.current;
+    if (!(scroller && track) || !padding) return;
+    scroller.dataset.loop = "true";
+    const align = () => {
+      if (state.current.mode !== "idle") return;
+      setFree(true);
+      scroller.scrollLeft = snapPoints(scroller, track)[
+        padding + observedIndex.current
+      ];
+      setFree(false);
+    };
+    align();
+    const resize = new ResizeObserver(align);
+    resize.observe(scroller);
+    return () => resize.disconnect();
+  }, [count, padding, scrollerRef, setFree, trackRef]);
 
   useEffect(() => {
     const scroller = scrollerRef.current;
@@ -241,17 +304,28 @@ function useMomentumRail(
       cancelAnimationFrame(scrollRaf);
       scrollRaf = requestAnimationFrame(() => {
         if (s.mode !== "idle") return;
-        const index = nearestIndex(
-          snapPoints(scroller, track),
-          scroller.scrollLeft,
+        const index = logicalIndex(
+          nearestIndex(snapPoints(scroller, track), scroller.scrollLeft),
         );
         if (index !== observedIndex.current) select(index);
       });
     };
 
+    const onScrollEnd = () => {
+      if (s.mode !== "idle") return;
+      const position = settle(scroller.scrollLeft);
+      if (position !== scroller.scrollLeft) {
+        setFree(true);
+        apply(position);
+        setFree(false);
+      }
+    };
+
+    let clickTimer: ReturnType<typeof setTimeout>;
     const suppressNextClick = () => {
       s.suppressClick = true;
-      setTimeout(() => {
+      clearTimeout(clickTimer);
+      clickTimer = setTimeout(() => {
         s.suppressClick = false;
       }, 0);
     };
@@ -312,7 +386,7 @@ function useMomentumRail(
           const points = snapPoints(scroller, track);
           const index = nearestIndex(points, s.pos);
           springTo(points[index], 0);
-          select(index);
+          select(logicalIndex(index));
           return;
         }
         // A press that never became a drag hands back to native snapping.
@@ -335,7 +409,7 @@ function useMomentumRail(
       const points = snapPoints(scroller, track);
       const index = nearestIndex(points, projected);
       springTo(points[index], v * 1000);
-      select(index);
+      select(logicalIndex(index));
     };
 
     // A drag that ends over a card must not follow its link.
@@ -363,10 +437,12 @@ function useMomentumRail(
       if (e.target !== scroller) {
         return;
       }
-      const last = track.children.length - 1;
-      const index = nearestIndex(
-        snapPoints(scroller, track),
-        s.mode === "spring" ? s.target : scroller.scrollLeft,
+      const last = count - 1;
+      const index = logicalIndex(
+        nearestIndex(
+          snapPoints(scroller, track),
+          s.mode === "spring" ? s.target : scroller.scrollLeft,
+        ),
       );
       let next = -1;
       switch (e.key) {
@@ -393,6 +469,7 @@ function useMomentumRail(
 
     scroller.addEventListener("keydown", onKeyDown);
     scroller.addEventListener("scroll", onScroll, { passive: true });
+    scroller.addEventListener("scrollend", onScrollEnd);
     scroller.addEventListener("pointerdown", onPointerDown);
     scroller.addEventListener("pointermove", onPointerMove);
     window.addEventListener("pointerup", onRelease);
@@ -404,8 +481,10 @@ function useMomentumRail(
     return () => {
       cancelAnimationFrame(scrollRaf);
       cancelAnimationFrame(s.raf);
+      clearTimeout(clickTimer);
       scroller.removeEventListener("keydown", onKeyDown);
       scroller.removeEventListener("scroll", onScroll);
+      scroller.removeEventListener("scrollend", onScrollEnd);
       scroller.removeEventListener("pointerdown", onPointerDown);
       scroller.removeEventListener("pointermove", onPointerMove);
       window.removeEventListener("pointerup", onRelease);
@@ -415,7 +494,18 @@ function useMomentumRail(
       scroller.removeEventListener("wheel", onNativeInput);
       scroller.removeEventListener("touchstart", onNativeInput);
     };
-  }, [apply, goTo, scrollerRef, select, setFree, springTo, trackRef]);
+  }, [
+    apply,
+    count,
+    goTo,
+    logicalIndex,
+    scrollerRef,
+    select,
+    setFree,
+    settle,
+    springTo,
+    trackRef,
+  ]);
 
   return { goTo, observedIndex };
 }
@@ -439,11 +529,28 @@ export function CarouselCards({
     scrollerRef,
     trackRef,
     onIndexChange,
+    slides.length,
   );
 
   useEffect(() => {
     if (observedIndex.current !== index) goTo(index);
   }, [goTo, index, observedIndex]);
+
+  const copies =
+    slides.length > 1
+      ? Array.from({ length: slides.length + 2 * LOOP_BUFFER }, (_, slot) => {
+          const relative = slot - LOOP_BUFFER;
+          return {
+            position: (relative + slides.length) % slides.length,
+            copy: relative < 0 || relative >= slides.length,
+            slot: relative,
+          };
+        })
+      : slides.map((_, position) => ({
+          position,
+          copy: false,
+          slot: position,
+        }));
 
   return (
     <m.section
@@ -458,20 +565,44 @@ export function CarouselCards({
       data-single={slides.length === 1 || undefined}
     >
       <ul className={styles.track} ref={trackRef}>
-        {slides.map((item, position) => {
+        {copies.map(({ position, copy, slot }) => {
+          const item = slides[position];
           const isActive = position === index;
+          const photo = !item.video && (
+            <>
+              <div className={styles.media}>
+                <m.div
+                  className={styles.image}
+                  variants={imageVariants}
+                  transition={reduced ? instant : gestureTransition}
+                >
+                  <ProjectImage
+                    src={item.src}
+                    alt={copy ? "" : item.alt}
+                    priority={!copy && position === 0}
+                    sizes="(max-width: 760px) 84vw, (max-width: 1580px) 48vw, 760px"
+                  />
+                </m.div>
+              </div>
+              <span className={styles.title}>
+                {item.title}
+                <ArrowUpRight size={18} aria-hidden="true" />
+              </span>
+            </>
+          );
           return (
             <li
               className={styles.card}
-              key={item.video ? item.src : item.href}
-              aria-hidden={!isActive || undefined}
-              inert={!isActive}
+              key={(item.video ? item.src : item.href) + ":" + slot}
+              aria-hidden={copy || !isActive || undefined}
+              inert={copy || !isActive}
+              data-copy={copy || undefined}
               data-active={isActive}
             >
               {item.video ? (
                 <>
                   <div className={styles.media}>
-                    {isActive ? (
+                    {isActive && !copy ? (
                       <video
                         src={item.src}
                         controls
@@ -493,38 +624,28 @@ export function CarouselCards({
                 </>
               ) : (
                 <>
-                  <ProjectLink
-                    href={item.href}
-                    className={styles.link}
-                    aria-label={item.title}
-                    aria-describedby={`${railId}-${position}`}
-                    draggable={false}
-                    prefetch={false}
-                    initial={false}
-                    animate="rest"
-                    whileHover={reduced ? undefined : "engaged"}
-                    whileFocus={reduced ? undefined : "engaged"}
+                  {copy ? (
+                    <div className={styles.link}>{photo}</div>
+                  ) : (
+                    <ProjectLink
+                      href={item.href}
+                      className={styles.link}
+                      aria-label={item.title}
+                      aria-describedby={`${railId}-${position}`}
+                      draggable={false}
+                      prefetch={false}
+                      initial={false}
+                      animate="rest"
+                      whileHover={reduced ? undefined : "engaged"}
+                      whileFocus={reduced ? undefined : "engaged"}
+                    >
+                      {photo}
+                    </ProjectLink>
+                  )}
+                  <span
+                    className={styles.meta}
+                    id={copy ? undefined : `${railId}-${position}`}
                   >
-                    <div className={styles.media}>
-                      <m.div
-                        className={styles.image}
-                        variants={imageVariants}
-                        transition={reduced ? instant : gestureTransition}
-                      >
-                        <ProjectImage
-                          src={item.src}
-                          alt={item.alt}
-                          priority={position === 0}
-                          sizes="(max-width: 760px) 84vw, (max-width: 1580px) 48vw, 760px"
-                        />
-                      </m.div>
-                    </div>
-                    <span className={styles.title}>
-                      {item.title}
-                      <ArrowUpRight size={18} aria-hidden="true" />
-                    </span>
-                  </ProjectLink>
-                  <span className={styles.meta} id={`${railId}-${position}`}>
                     {[item.category, item.location].filter(Boolean).join(" · ")}
                   </span>
                 </>

@@ -904,6 +904,15 @@ button {
 .cover .slider-controls .icon {
   border-color: #73686c;
 }
+.slider-controls .rotation-control {
+  display: inline-flex;
+  width: auto;
+  gap: 0.4rem;
+  padding-inline: 0.65rem;
+}
+.rotation-control:disabled {
+  opacity: 0.65;
+}
 .archive-strip {
   display: grid;
   grid-template-columns: repeat(4, 1fr);

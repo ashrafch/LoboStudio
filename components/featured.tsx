@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useInView } from "motion/react";
 import * as m from "motion/react-m";
@@ -10,36 +10,49 @@ import { gestureTransition } from "./motion/transitions";
 
 export function Featured({ slides }: { slides: RailSlide[] }) {
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState<boolean | null>(null);
+  const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
-  const [focused, setFocused] = useState(false);
   const featuredRef = useRef<HTMLElement>(null);
+  const rotation = useRef<HTMLButtonElement>(null);
   const inView = useInView(featuredRef, { amount: 0.25 });
   const reducedMotion = useReducedPreference();
   const slide = slides[index];
-  const automatic = playing ?? !reducedMotion;
-  const rotating = automatic && inView && !hovered && !focused;
-  const duration = slide?.video ? 12000 : 5500;
+  const automatic = playing && !reducedMotion;
+  const rotating = automatic && inView && !hovered && slides.length > 1;
+  const duration = slide?.video ? 12000 : 6000;
+
   useEffect(() => {
-    if (!rotating || slides.length < 2) return;
+    if (!rotating) return;
     let timer: number;
-    const restart = () => {
+    function schedule() {
       window.clearTimeout(timer);
-      if (!document.hidden)
-        timer = window.setTimeout(() => {
-          setIndex((current) => (current + 1) % slides.length);
-        }, duration);
-    };
-    restart();
-    document.addEventListener("visibilitychange", restart);
+      if (document.hidden) return;
+      timer = window.setTimeout(() => {
+        if (document.hidden) return;
+        const video = featuredRef.current?.querySelector("video");
+        if (video && !video.paused && !video.ended) {
+          schedule();
+          return;
+        }
+        setIndex((current) => (current + 1) % slides.length);
+      }, duration);
+    }
+    schedule();
+    document.addEventListener("visibilitychange", schedule);
     return () => {
       window.clearTimeout(timer);
-      document.removeEventListener("visibilitychange", restart);
+      document.removeEventListener("visibilitychange", schedule);
     };
   }, [rotating, index, slides.length, duration]);
-  if (!slide) return null;
+
+  const select = useCallback((next: number) => {
+    setPlaying(false);
+    setIndex(next);
+  }, []);
   const move = (offset: number) =>
-    setIndex((current) => (current + offset + slides.length) % slides.length);
+    select((index + offset + slides.length) % slides.length);
+
+  if (!slide) return null;
   const tap = reducedMotion ? undefined : { scale: 0.95 };
   return (
     <section
@@ -51,39 +64,46 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
         event.pointerType === "mouse" && setHovered(true)
       }
       onPointerLeave={() => setHovered(false)}
-      onFocus={() => setFocused(true)}
-      onBlur={(event) => {
-        if (!event.currentTarget.contains(event.relatedTarget))
-          setFocused(false);
+      onFocusCapture={(event) => {
+        if (
+          event.target !== rotation.current ||
+          event.target.matches(":focus-visible")
+        )
+          setPlaying(false);
+      }}
+      onPointerDownCapture={(event) => {
+        if (!rotation.current?.contains(event.target as Node))
+          setPlaying(false);
       }}
     >
-      <CarouselCards
-        slides={slides}
-        index={index}
-        onIndexChange={setIndex}
-        onVideoPlay={() => setPlaying(false)}
-      />
-      <div className="caption featured-caption">
-        <span className="sr-only" aria-live={rotating ? "off" : "polite"}>
-          {slide.title}
-        </span>
-        {slides.length > 1 && (
+      {slides.length > 1 && (
+        <div className="caption featured-caption">
+          <span className="sr-only" aria-live={automatic ? "off" : "polite"}>
+            {slide.title}
+          </span>
           <div className="slider-controls">
             <span aria-live="off">
               {String(index + 1).padStart(2, "0")} /{" "}
               {String(slides.length).padStart(2, "0")}
             </span>
             <m.button
-              className="icon"
+              className="icon rotation-control"
               type="button"
+              ref={rotation}
               aria-label={
                 automatic ? "Metti in pausa il carosello" : "Avvia il carosello"
               }
-              onClick={() => setPlaying(!automatic)}
+              disabled={reducedMotion}
+              onClick={() => setPlaying((on) => !on)}
               whileTap={tap}
               transition={gestureTransition}
             >
-              {automatic ? <Pause size={17} /> : <Play size={17} />}
+              {automatic ? (
+                <Pause size={17} aria-hidden="true" />
+              ) : (
+                <Play size={17} aria-hidden="true" />
+              )}
+              <span>{automatic ? "Pausa" : "Riprendi"}</span>
             </m.button>
             <m.button
               className="icon"
@@ -93,7 +113,7 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
               whileTap={tap}
               transition={gestureTransition}
             >
-              <ArrowLeft size={19} />
+              <ArrowLeft size={19} aria-hidden="true" />
             </m.button>
             <m.button
               className="icon"
@@ -103,11 +123,17 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
               whileTap={tap}
               transition={gestureTransition}
             >
-              <ArrowRight size={19} />
+              <ArrowRight size={19} aria-hidden="true" />
             </m.button>
           </div>
-        )}
-      </div>
+        </div>
+      )}
+      <CarouselCards
+        slides={slides}
+        index={index}
+        onIndexChange={select}
+        onVideoPlay={() => setPlaying(false)}
+      />
       {slides.length > 1 && (
         <div
           className="slide-index"
@@ -120,7 +146,7 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
               key={item.video ? item.src : item.href}
               aria-label={"Mostra " + item.title}
               aria-pressed={position === index}
-              onClick={() => setIndex(position)}
+              onClick={() => select(position)}
             >
               <span aria-hidden="true" />
             </button>
