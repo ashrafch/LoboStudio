@@ -24,6 +24,10 @@ Nella copia di prova con editor sono stati verificati il blocco Cloudflare prima
 
 Riferimenti per la revisione dell’informativa e delle tecnologie di navigazione. [Articolo 13 GDPR, EUR-Lex](https://eur-lex.europa.eu/eli/reg/2016/679/oj/?locale=it) · [FAQ Cookie, Garante](https://www.garanteprivacy.it/faq/Cookie) · [WCAG 2.2, W3C](https://www.w3.org/TR/WCAG22/)
 
+## Evidenze LoboStudio 7.0 · 30 novembre 2026
+
+La preview Docker supera il collaudo locale di 75 URL inclusa la risposta 404 attesa, 19 campioni Axe desktop e cinque viewport. Le schede social risolvono la preview 3080. L’area CMS sul volume editoriale è stata verificata fino al login. L’accesso autenticato e la lettura delle sezioni Pagine e Progetti sono passati su un container temporaneo con un database di prova isolato. Restano i gate di pubblicazione elencati sopra e la verifica su dispositivi reali. [Checklist 7.0](quality/RELEASE_CHECKLIST.md) · [Accessibilità](quality/ACCESSIBILITY_REPORT_V7.md) · [SEO](quality/SEO_READINESS_V7.md)
+
 ## Evidenze del 24 novembre 2026
 
 Quindici prove Chromium passate nel container della demo di consultazione. Sette prove applicabili passate sulla build di produzione locale. Sul gateway, i percorsi riservati rispondono `404` alle richieste di lettura verificate. Dall’esterno, il link HTTPS richiede il codice email prima di esporre il sito. Resta il collaudo dalla casella autorizzata. [Stato corrente](CURRENT_STATE.md)

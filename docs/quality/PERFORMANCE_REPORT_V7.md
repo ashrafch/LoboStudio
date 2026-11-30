@@ -21,6 +21,10 @@ Nell’indice Explorer l’immagine principale risulta il candidato LCP. La prio
 
 Il CLS massimo osservato è 0,0133 su Studio mobile. Home massimo 0,0102 desktop e 0,0022 mobile. La mediana è sette long task all’avvio della Home, contro una o due per la maggior parte delle altre route. Nelle prove Hero non sono emerse long task durante lo scroll. Il JavaScript trasferito inizialmente dal documento Home in dev è circa 1,00 MB e include runtime e strumenti di sviluppo. Le gallerie avanzate si caricano su richiesta e il viewer crea il frame soltanto dopo l’avvio. [Risorse e copertura](../../assets/3d-building/processed/home/v7/coverage.json)
 
+La copertura Chromium del solo avvio registra 4.315 funzioni non eseguite su 7.600 in Home, 4.512 su 6.578 nel portfolio e 4.038 su 5.669 nel viewer al poster. I conteggi includono runtime dev e funzioni attivate da navigazione e interazioni. Il campione iniziale registra zero richieste RSC di prefetch per queste tre pagine in dev. [Copertura](../../assets/3d-building/processed/home/v7/coverage.json)
+
+Il campione Event Timing dei percorsi espone 39 eventi associati a interazioni. I comandi da tastiera del viewer sono fra 16 e 40 ms. L’evento più alto è 464 ms sul passaggio da Home all’archivio durante una sessione dev con build in parallelo. È un picco di laboratorio, distinto dall’INP di campo. [Event Timing](../../assets/3d-building/processed/home/v7/journeys.json)
+
 ## Hero e ciclo WebGL
 
 Il P95 della cadenza dello scroll 7.0 è 16,9–17,5 ms a 1440 × 900 e 17,0 ms a 375 × 812. Il CLS aggiuntivo durante lo scroll è zero. Il primo frame mediano nelle sei prove è 1,646 s su desktop e 1,548 s su mobile emulato. La regia e gli asset non sono stati cambiati. Il benchmark precedente dell’Explorer osservava mediane 1,985 s e 2,008 s e un P95 intorno a 17 ms. [Campioni Hero](../../assets/3d-building/processed/home/v7/hero/performance.json)

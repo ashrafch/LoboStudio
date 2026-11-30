@@ -14,4 +14,6 @@ Con Tab → Enter sullo skip link il focus arriva a `main#contenuto`. A 1440, 37
 - Contatti ha un’etichetta associata alla bozza e un’azione che dichiara l’apertura del programma di posta. La verifica controlla il link senza aprire il client.
 - Firefox, Safari/iOS, lettura con screen reader, zoom del testo, contrasto su tutte le fasi della Hero e verifica editoriale di alternative ai video richiedono ancora un collaudo dedicato. [Procedura dispositivi reali](RELEASE_CHECKLIST.md)
 
+La verifica finale a 1440 × 900 sui 19 campioni non ha riportato violazioni. Il controllo di overflow è passato anche a 1920 × 1080, 768 × 1024, 375 × 812 e 667 × 320. Entrambi gli MP4 hanno una traccia audio. La valutazione del contenuto di quella traccia e delle alternative testuali è aperta. [Axe finale](../../assets/3d-building/processed/home/v7/after/routes.json) · [Tracce audio](../../assets/3d-building/processed/home/v7/video-tracks.json)
+
 I risultati riguardano il browser, gli stati e le regole eseguite. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)

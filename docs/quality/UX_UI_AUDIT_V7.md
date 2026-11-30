@@ -25,3 +25,7 @@ Preview Docker 3080, revisione `d06f7c5`. L’audit parte dalla versione che rip
 - **Privacy, Note legali, CMS e 404.** Bozze legali riconoscibili, ritorno all’archivio dal 404 e login raggiungibile. L’accesso reale e la pubblicazione di contenuti restano fuori dal collaudo sul volume editoriale.
 
 La scala considera High un ostacolo a un risultato principale, Medium un difetto concreto di orientamento o accessibilità, Low una correzione di semantica o coerenza. I risultati di Axe riguardano le regole eseguite e gli stati osservati. [WCAG 2.2](https://www.w3.org/TR/WCAG22/)
+
+## Confronti finali
+
+Il viewer espone avvio e stato nella prima sequenza di lettura. La testata del carosello è l’arrivo della CTA Home. Il collegamento Explorer è nella riga dei risultati e il contatto esplicita il passaggio al programma di posta. La griglia mantiene proporzioni, fotografie, ordine e interazioni. [Desktop prima/dopo](../../assets/3d-building/processed/home/v7/confronto-1440.jpg) · [Mobile prima/dopo](../../assets/3d-building/processed/home/v7/confronto-375.jpg) · [Pagine desktop](../../assets/3d-building/processed/home/v7/pagine-1440.jpg) · [Pagine mobile](../../assets/3d-building/processed/home/v7/pagine-375.jpg)

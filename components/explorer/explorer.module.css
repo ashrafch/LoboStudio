@@ -88,13 +88,18 @@
 }
 .launch {
   padding-inline: 1rem;
+}
+.controls .launch:not([aria-label]) {
   background: var(--ink);
   color: var(--paper);
+}
+.controls .launch:not([aria-label], [aria-disabled="true"]):hover {
+  background: var(--accent);
 }
 .launch[aria-label] {
   padding-inline: 0;
 }
-.controls button:hover:not(:disabled) {
+.controls button:hover:not(:disabled, [aria-disabled="true"]) {
   background: var(--stone);
 }
 .controls button:disabled {
