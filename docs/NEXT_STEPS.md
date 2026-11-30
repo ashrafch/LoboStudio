@@ -2,7 +2,7 @@
 
 ## Rainaldi · prima della preview cliente
 
-1. Rivedere con lo studio la 6.0 recuperata usando il confronto ai sei progressi e il video avanti e indietro. Verificare la chiusura della Home e la griglia dei progetti anche su un telefono fisico. [Homepage](http://127.0.0.1:3080/) · [Progetti](http://127.0.0.1:3080/progetti)
+1. Rivedere con lo studio l’apertura, il quartiere concettuale, la leggibilità della costruzione e il teaser della 6.1. Confrontarli con la 6.0 approvata. Per il primo piano esplorabile chiedere una tavola quotata, i perimetri e gli identificativi delle unità. [6.1](http://127.0.0.1:3080/) · [6.0](http://127.0.0.1:3094/) · [Materiali Explorer](architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
 2. Collaudare Safari/iOS, un trackpad, un telefono fisico di fascia media e una rete mobile. Confrontare tempi di avvio, fluidità e poster con le misure locali.
 3. Verificare l’autorizzazione a distribuire il derivato GLB scaricabile. Dopo approvazione, verificare in un ambiente riservato la separazione dalle copie editoriali, le regole di accesso del modello, la cache, il fallback e il rollback. Per la copia cliente mantenere la hero fotografica fino al collaudo.
 

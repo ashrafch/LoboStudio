@@ -2,7 +2,7 @@
 
 ## Cosa si può vedere oggi
 
-La Home locale presenta una vista del modello esterno Rainaldi con il suo contesto concettuale e un testo che introduce l’esplorazione futura. Il teaser riusa il poster ottimizzato della scena e il catalogo dei progetti. Se il catalogo visibile contiene una scheda Rainaldi, il link apre quella scheda. Negli altri casi apre l’archivio. La Home carica un solo canvas.
+La Home locale presenta una vista del modello esterno Rainaldi con il suo contesto concettuale e un testo che introduce l’esplorazione futura. Il teaser riusa il poster ottimizzato della scena e il catalogo dei progetti. Se il catalogo visibile contiene una scheda Rainaldi, il link apre quella scheda. Negli altri casi apre l’archivio. La Home carica un solo canvas. Sulla preview editoriale della 6.1 il collegamento apre l’archivio. Verificati in Chrome la decodifica del poster, il collegamento e l’assenza di un canvas nella sezione a 1440 e 375 px. [Desktop](../../assets/3d-building/processed/home/v6/environment/teaser.jpg) · [Mobile](../../assets/3d-building/processed/home/v6/environment/teaser-mobile.jpg)
 
 ## Manifest di progetto
 
@@ -43,4 +43,3 @@ Caricare pianta e interno solo alla selezione. Conservare un unico interno resid
 - Collegare il piano pilota alla scheda con selettore accessibile, tavola e perimetri revisionati. Collaudare gli stati di disponibilità.
 - Integrare un alloggio approvato. Verificare scala, ingresso, percorsi interni ed esterni e ritorno alla pianta.
 - Validare una seconda commessa con lo stesso contratto prima di introdurre eventuali controlli redazionali nel CMS.
-

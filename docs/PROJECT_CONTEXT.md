@@ -11,6 +11,8 @@ LoboStudio è il portfolio istituzionale in italiano di uno studio di ingegneria
 
 La Home editoriale locale usa la variante Rainaldi `editorial`, con renderer separato e poster statici. La modalità `immersive` conserva la composizione 5.0. Il sito standalone usa la Home fotografica. Le immagini, il modello e le prove video sono nell’archivio locale. [Regia](3d-hero/HERO_6_ART_DIRECTION.md) · [Identità visiva](design/LOBO_VISUAL_IDENTITY_2.md)
 
+La 6.1 conserva i 18 gruppi costruttivi nel GLB Rainaldi e genera il quartiere concettuale in un gruppo indipendente nel medesimo canvas. Il teaser della Home e i futuri visualizzatori possono leggere un manifest TypeScript per progetto. La disponibilità di un piano dipende dalla consegna di una pianta calibrata e approvata. [Architettura Explorer](architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
+
 ## Ambienti e perimetro
 
 `compose.yaml` resta alla root per l’avvio locale e la CI. `docker/` raggruppa i Compose di consultazione e redazione con le configurazioni dei gateway Nginx.

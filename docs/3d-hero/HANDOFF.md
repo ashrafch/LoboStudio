@@ -1,8 +1,82 @@
 # Rainaldi · Handoff
 
+## Visual Experience 6.1
+
+La 3080 apre la 6.1 sulla preview Docker. La 3094 conserva la 6.0 approvata, commit `a2dc470`, con dati di riferimento e un renderer separato. Entrambe hanno prodotto il primo frame in Chrome. [6.1](http://127.0.0.1:3080/) · [6.0](http://127.0.0.1:3094/)
+
+| Milestone | Checkpoint | Verifica locale |
+| --- | --- | --- |
+| M1 · Apertura LOBO STUDIO | `5b3c191` | Testata, CTA e transizione verso i quattro capitoli |
+| M2 · Quartiere | `8e3e12d` | Camera condivisa, contesto stabile e costruzione avanti e indietro |
+| M3 · Architectural Explorer | `c7fec63` | Teaser desktop e mobile, immagine decodificata e destinazione esistente |
+| M4 · Integrazione e collaudo | Commit di questo handoff | Preview Docker, regressioni, misure e prove visive |
+
+La tavola confronta la 6.0 e la 6.1 a edificio completo, il passaggio delle logge e l’apertura LOBO STUDIO. Il video verificato in Chrome dura 24,64 s a 1280 × 800. [Confronto](../../assets/3d-building/processed/home/v6/environment/confronto-60-61.jpg) · [Mobile](../../assets/3d-building/processed/home/v6/environment/mobile-review.jpg) · [Video](../../assets/3d-building/processed/home/v6/environment/rainaldi-6-scroll.webm) · [Teaser](../../assets/3d-building/processed/home/v6/environment/teaser.jpg)
+
+### Componenti e asset
+
+- `editorial-composition.tsx` e `editorial.module.css` organizzano apertura e capitoli. `home-hero.tsx` seleziona i poster della scena e usa il protocollo frame `environment-1`.
+- `Stage.tsx` monta `EnvironmentRoot` accanto ad `AssemblyRoot`. Quattro mesh instanziate condividono camera, luce e ombre con Rainaldi. L’hash SHA-256 del GLB è `646d920a7208d57852d683fe0f75564f2e850ced43f123d8e380629d0ab6ceae`. [Regia, quote e materiali](HERO_6_ART_DIRECTION.md#apertura-e-quartiere-della-61)
+- Geometrie del quartiere e due texture procedurali sono create per questa preview e non richiedono licenze di terzi. I dieci WebP derivano dalla scena e occupano 833.348 byte. Screenshot e video sono riprese del browser. I derivati che raffigurano Rainaldi seguono le autorizzazioni del modello di partenza. Gli asset della revisione restano nell’archivio locale escluso da Git. [Poster](../../assets/3d-building/processed/home/v6/posters/environment)
+- Prima del profilo Studio, `ExplorerPreview` riusa il poster completo e apre la scheda Rainaldi se visibile nel catalogo. Nella copia editoriale verificata il link apre `/progetti`. [Piano Explorer](../architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
+
+### Prestazioni
+
+Chrome locale e DPR 1, tre contesti freschi per formato dopo una visita di riscaldamento. Il primo frame misura il tempo dalla navigazione al messaggio di disponibilità del renderer. Il P95 dello scroll misura gli intervalli fra gli aggiornamenti del documento durante 80 incrementi. [Dati 6.0](../../assets/3d-building/processed/home/v6/recovery/performance.json) · [Dati 6.1](../../assets/3d-building/processed/home/v6/environment/performance.json)
+
+| Metrica | Desktop 6.0 → 6.1 | Mobile emulato 6.0 → 6.1 |
+| --- | ---: | ---: |
+| Primo frame mediano | 2,039 → 2,015 s | 1,821 → 1,978 s |
+| P95 dello scroll, intervallo delle tre prove | 16,8–16,9 → 16,9–17,3 ms | 16,8–16,9 → 16,9–17,2 ms |
+| CLS iniziale | 0,0021 → 0,0102 | 0,0009 → 0,0022 |
+| CLS aggiuntivo durante lo scroll | 0 → 0 | 0 → 0 |
+| Long task all’avvio per prova | 5–7 → 7–8 | 5 → 7 |
+| Long task durante lo scroll · errori console | 0 · 0 → 0 · 0 | 0 · 0 → 0 · 0 |
+
+Una seconda prova misura gli aggiornamenti del renderer lungo uno scroll di 4,5 s. Il P95 resta a 20 ms su desktop e passa da 18 a 19 ms sul mobile emulato. Le chiamate WebGL rilevate stimano +7 draw call e +18.550 triangoli su desktop, ombre incluse, e +4 draw call e +8.436 triangoli nel profilo compatto. A vista completa le chiamate passano da 190 a 197 su desktop e da 99 a 103 su mobile. [Cadenza](../../assets/3d-building/processed/home/v6/environment/cadence.json) · [Chiamate WebGL](../../assets/3d-building/processed/home/v6/environment/render-cost.json)
+
+Il GLB trasferisce 2.446.590 byte in entrambe le versioni. In una sessione per formato la richiesta del GLB impiega 637 → 936 ms su desktop e 249 → 243 ms su mobile. Il bundle del frame impiega 1.479 → 1.367 ms e 55 → 60 ms rispettivamente. Sono singoli campioni di rete locale. Il poster di apertura 6.1 pesa 121.314 byte su desktop e 23.838 byte in verticale. La memoria CPU/GPU resta da misurare. [Tempi e risorse](../../assets/3d-building/processed/home/v6/environment/render-cost.json)
+
+### Verifiche e riproduzione
+
+Superati build del renderer, build Docker delle preview e dello standalone, TypeScript, lint, 8 unit test e 15 E2E. La verifica locale copre 72 URL con esito 200, inclusa la pagina login CMS, e cinque viewport (1920 × 1080, 1440 × 900, 768 × 1024, 375 × 812 e 667 × 320). Verificati tastiera, touch emulato, portfolio, navigazione, teaser, scroll inverso, resize a canvas montato, reload e ritorno dalla 5.0. I gruppi visibili sono 2/6/10/15/18/18 a camera fissa e cinematografica. Passano anche le prove con GLB ritardato al 40%, renderer obsoleto, movimento ridotto, WebGL indisponibile, GLB interrotto e JavaScript assente. Il poster iniziale si smonta al primo frame e il fallback usa la vista completa. [Gruppi](../../assets/3d-building/processed/home/v6/environment/editorial-assembly/groups.json) · [Resize e cache](../../assets/3d-building/processed/home/v6/environment/resize-cache.json) · [Percorsi HTTP](../../assets/3d-building/processed/home/v6/environment/routes.json)
+
+```powershell
+npm --prefix demos/rainaldi run build
+npm run typecheck
+npm run lint
+npm run test:unit
+docker build --target production --tag lobostudio-environment-check .
+$env:LOBO_E2E_BASE_URL = 'http://127.0.0.1:3080'
+$env:LOBO_E2E_PREVIEW = '1'
+npm run test:e2e
+$env:RAINALDI_EDITORIAL_QA = '1'
+node scripts/rainaldi/assembly-regression.mjs --editorial
+node scripts/rainaldi/hero4-check.mjs views --editorial
+node scripts/rainaldi/hero4-check.mjs handover --editorial
+node scripts/rainaldi/hero4-check.mjs fallback --editorial
+node scripts/rainaldi/hero4-check.mjs teaser --editorial
+node scripts/rainaldi/hero4-check.mjs performance --editorial
+node scripts/rainaldi/hero4-check.mjs video --editorial
+```
+
+I WebP si rigenerano con `node scripts/rainaldi/hero4-check.mjs posters --editorial` sulla preview 6.1. Restano il collaudo su Safari/iOS, telefono fisico e rete mobile e la revisione del quartiere con lo studio. Per l’Explorer servono tavole, perimetri e modelli autorizzati.
+
+### Rollback dalla 6.1 alla 6.0
+
+Per il confronto usare la 3094. Se il container è fermo, avviarlo con `docker start rainaldi-review-a2dc470`. Per riportare la 3080 alla baseline, salvare le eventuali modifiche locali e ricostruire il renderer e il solo servizio `preview` dalla revisione approvata. Compose riusa il volume `lobostudio_cms-data`.
+
+```powershell
+git switch fix/rainaldi-hero-6-cinematic-recovery
+npm --prefix demos/rainaldi run build
+docker compose -f compose.yaml -f docker/rainaldi-home/editorial.yaml up -d --build --no-deps preview
+```
+
+Per riaprire la 6.1, selezionare `feat/rainaldi-environment-explorer-foundation` e ripetere le due build. Attendere il primo frame sulla 3080 e verificare il link del teaser.
+
 ## Recupero cinematografico 6.0
 
-La 6.0 recuperata è la Home locale predefinita. Le due copie storiche usano dati di riferimento e bundle del renderer propri. Docker associa la 3092 all’immagine `lobostudio-rainaldi-history:48e00aa` e la 3093 all’immagine `lobostudio-rainaldi-history:d6fa236`. [Recuperata](http://127.0.0.1:3080/) · [Originale](http://127.0.0.1:3092/) · [Semplificata](http://127.0.0.1:3093/)
+La 6.0 recuperata ha costituito la base approvata per la Home locale. Le tre copie storiche usano dati di riferimento e bundle del renderer propri. Docker associa la 3092 all’immagine `lobostudio-rainaldi-history:48e00aa` e la 3093 all’immagine `lobostudio-rainaldi-history:d6fa236`. [Recuperata](http://127.0.0.1:3094/) · [Originale](http://127.0.0.1:3092/) · [Semplificata](http://127.0.0.1:3093/)
 
 I cinque poster di apertura e le cinque viste complete si trovano in `assets/3d-building/processed/home/v6/posters/recovery`. Si rigenerano sulla 3091 con `node scripts/rainaldi/hero4-check.mjs posters --editorial`. Gli script editoriali salvano le prove della revisione in `processed/home/v6/recovery`. [Regia e diagnosi](HERO_6_ART_DIRECTION.md#recupero-cinematografico) · [Confronto](../../assets/3d-building/processed/home/v6/recovery/confronto.jpg) · [Video](../../assets/3d-building/processed/home/v6/recovery/rainaldi-6-scroll.webm)
 

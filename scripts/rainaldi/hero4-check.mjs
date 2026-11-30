@@ -224,6 +224,32 @@ try {
     }
   }
 
+  if (editorial && run("teaser")) {
+    for (const [width, height] of sizes.slice(0, 2)) {
+      const page = await browser.newPage({
+        viewport: { width, height },
+        reducedMotion: "reduce",
+      });
+      await page.goto(url(featureMode));
+      const teaser = page.getByRole("region", {
+        name: "Esplorare il progetto, prima di viverlo.",
+      });
+      await teaser.scrollIntoViewIfNeeded();
+      await teaser.locator("img").evaluate((img) => img.decode());
+      await expect(teaser.locator("canvas, iframe")).toHaveCount(0);
+      const href = await teaser.getByRole("link").getAttribute("href");
+      expect(href).toMatch(/^\/progetti(?:\/|$)/);
+      expect((await page.request.get(new URL(href, base).href)).status()).toBe(
+        200,
+      );
+      await page.evaluate(() => document.fonts.ready);
+      await teaser.screenshot({
+        path: join(root, width === 375 ? "teaser-mobile.jpg" : "teaser.jpg"),
+      });
+      await page.close();
+    }
+  }
+
   if (run("handover")) {
     for (const [w, h, suffix] of profiles) {
       const page = await browser.newPage({ viewport: viewport(w, h) });

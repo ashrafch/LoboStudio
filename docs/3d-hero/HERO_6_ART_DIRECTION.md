@@ -1,4 +1,14 @@
-# Regia Rainaldi 6.0
+# Regia Rainaldi
+
+## Apertura e quartiere della 6.1
+
+Il nome dello studio occupa la prima riga della tavola. Il sans di LOBO e il corsivo di STUDIO condividono la linea di base. Il sottotitolo e la descrizione provengono dai contenuti della Home. Il titolo rimane pieno fino al 9% dello scroll, poi sfuma prima della prima didascalia costruttiva, intorno al 15%. La navbar e i due link della hero restano raggiungibili. Durante i quattro capitoli la dicitura «Rainaldi · Contesto concettuale» identifica la natura del quartiere. [Apertura](../../assets/3d-building/processed/home/v6/environment/1440-0.png)
+
+Il sistema locale del GLB usa metri e asse Y verticale. Le coordinate estreme X/Y/Z misurate sul derivato decodificato sono (−21,702; −0,701; −18,171) e (13,789; 16,500; 14,774). Il gruppo site contiene muri di confine, cordolini, pavimentazioni e verde originario. Sul lato Z negativo si riconosce una superficie pavimentata con segnaletica. Posizione geografica, orientamento rispetto al nord e uso degli accessi attendono il rilievo dello studio. Il muro rimane continuo dove lo prevede il modello. La nuova strada corre longitudinalmente all’esterno, centrata a Z = −23,25 m.
+
+Il terreno di sfondo sottopassa il minimo del GLB. Fasce esterne rialzate portano prati e percorsi alla quota del quartiere. Le case di due piani e gli alberi occupano i margini del campo. Il lotto reale, gli spazi aperti interni, i solai e i prospetti mantengono l’ordine originale. La camera della 6.0 conserva le pose di riferimento. La profondità atmosferica varia con la distanza della camera per lasciare leggibile la geometria anche in verticale. [Costruzione](../../assets/3d-building/processed/home/v6/environment/1440-40.png) · [Vista completa](../../assets/3d-building/processed/home/v6/environment/1440-100.png)
+
+Geometrie, distribuzione, texture di grana e foglie sono realizzate per questa implementazione. Le chiome a trasparenza ritagliata lasciano passare il cielo. I materiali standard condividono luce direzionale, illuminazione emisferica e tone mapping con Rainaldi. Le istanze raggruppano terreno, manufatti, legno e foglie in quattro mesh. Il profilo compatto dimezza circa i ciuffi per ramo e disattiva le ombre proiettate. Per sostituire il quartiere con un contesto rilevato si può cambiare EnvironmentRoot mantenendo riferimento metrico, camera e AssemblyRoot. [Sorgente](../../demos/rainaldi/home/EnvironmentRoot.tsx)
 
 
 ## Recupero cinematografico
