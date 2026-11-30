@@ -513,12 +513,14 @@ function useMomentumRail(
 
 export function CarouselCards({
   slides,
+  prioritizeFirstImage,
   index,
   onIndexChange,
   onVideoPlay,
   onVideoUnmute,
 }: {
   slides: RailSlide[];
+  prioritizeFirstImage: boolean;
   index: number;
   onIndexChange: (index: number) => void;
   onVideoPlay: (video: HTMLVideoElement) => void;
@@ -582,7 +584,7 @@ export function CarouselCards({
                   <ProjectImage
                     src={item.src}
                     alt={copy ? "" : item.alt}
-                    priority={!copy && position === 0}
+                    priority={prioritizeFirstImage && !copy && position === 0}
                     sizes="(max-width: 760px) 84vw, (max-width: 1580px) 48vw, 760px"
                   />
                 </m.div>

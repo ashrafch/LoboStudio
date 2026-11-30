@@ -2,6 +2,7 @@ import { expect, test } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 
 const preview = process.env.LOBO_E2E_PREVIEW === "1";
+const explorer = process.env.LOBO_E2E_EXPLORER === "1";
 
 test("skip navigation focuses the main content below the sticky header", async ({
   page,
@@ -59,6 +60,34 @@ test("responsive home renders without horizontal overflow", async ({
     .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
     .analyze();
   expect(audit.violations).toEqual([]);
+});
+
+test("local social cards use the preview origin and keep indexing disabled", async ({
+  page,
+}) => {
+  test.skip(
+    !explorer,
+    "Richiede la preview Docker con origine locale configurata.",
+  );
+  for (const path of ["/", "/progetti", "/studio", "/esplora/rainaldi"]) {
+    await page.goto(path);
+    const card = page.locator('meta[property="og:image"]');
+    const image = new URL("/opengraph-image", page.url());
+    await expect(card).toHaveAttribute("content", image.href);
+    await expect(page.locator('meta[name="twitter:card"]')).toHaveAttribute(
+      "content",
+      "summary_large_image",
+    );
+    await expect(page.locator('meta[name="robots"]')).toHaveAttribute(
+      "content",
+      /noindex/,
+    );
+    await expect(page.locator('link[rel="canonical"]')).toHaveCount(0);
+    const response = await page.request.get(image.href);
+    expect(response.ok()).toBe(true);
+    expect(response.headers()["content-type"]).toBe("image/png");
+    await response.dispose();
+  }
 });
 
 test("desktop project menu supports hover, keyboard activation and Escape", async ({
@@ -149,10 +178,11 @@ test("preview media, carousel, gallery and contact links", async ({
 }) => {
   test.skip(!preview, "Richiede gli originali locali derivati.");
   await page.goto("/");
+  const rail = page.getByRole("region", { name: "Progetti in evidenza" });
+  await rail.scrollIntoViewIfNeeded();
   await expect
     .poll(() =>
-      page
-        .getByRole("region", { name: "Progetti in evidenza" })
+      rail
         .locator('li[data-active="true"] img')
         .evaluate((img: HTMLImageElement) => img.naturalWidth),
     )
@@ -260,7 +290,7 @@ test("project tiles preserve framing during hover, keyboard focus and reduced mo
 
   await tile.hover();
   await expect.poll(scale).toBeCloseTo(1, 3);
-  await expect(tile.locator("h3")).toHaveCSS(
+  await expect(tile.getByRole("heading", { level: 2 })).toHaveCSS(
     "text-decoration-line",
     "underline",
   );
@@ -268,7 +298,7 @@ test("project tiles preserve framing during hover, keyboard focus and reduced mo
   await expect.poll(scale).toBeCloseTo(1, 3);
   await tile.focus();
   await expect.poll(scale).toBeCloseTo(1, 3);
-  await expect(tile.locator("h3")).toHaveCSS(
+  await expect(tile.getByRole("heading", { level: 2 })).toHaveCSS(
     "text-decoration-line",
     "underline",
   );

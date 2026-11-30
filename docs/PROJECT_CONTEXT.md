@@ -13,6 +13,8 @@ La Home editoriale locale usa la variante Rainaldi `editorial`, con renderer sep
 
 La 6.1 conserva i 18 gruppi costruttivi nel GLB Rainaldi e genera il quartiere concettuale in un gruppo indipendente nel medesimo canvas. Il teaser della Home e i futuri visualizzatori possono leggere un manifest TypeScript per progetto. La disponibilità di un piano dipende dalla consegna di una pianta calibrata e approvata. [Architettura Explorer](architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
 
+La 7.0 separa il canonical pubblico dal riferimento alle immagini social. La preview può usare una base loopback per la scheda social e resta noindex. Senza un’origine pubblica HTTPS configurata, la build standalone omette i riferimenti assoluti al dominio. [SEO tecnico](quality/SEO_READINESS_V7.md)
+
 ## Ambienti e perimetro
 
 `compose.yaml` resta alla root per l’avvio locale e la CI. `docker/` raggruppa i Compose di consultazione e redazione con le configurazioni dei gateway Nginx.

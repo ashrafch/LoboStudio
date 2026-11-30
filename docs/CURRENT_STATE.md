@@ -2,6 +2,8 @@
 
 ## LoboStudio 7.0
 
+M4. La Home cinematografica evita 72.116 byte di trasferimento iniziale del carosello. Hero a 16,9–17,5 ms P95 e CLS aggiuntivo zero durante lo scroll. Le schede social usano l’origine configurata e la preview resta noindex. [Misure](quality/PERFORMANCE_REPORT_V7.md) · [SEO](quality/SEO_READINESS_V7.md)
+
 M3. Ripristinati focus e offset dello skip link a 1440, 375 e 667 px. Nota di preview in un landmark e gerarchia H2 nelle cinque griglie di archivio. Axe riporta zero violazioni nei sette stati mirati, inclusi menu e galleria aperti in orizzontale. [Report accessibilità](quality/ACCESSIBILITY_REPORT_V7.md)
 
 M2. Il viewer mostra l’avvio sopra il poster. In Chrome il comando è visibile alla prima apertura a 1440 × 900 e 375 × 812. Il link «Progetti in evidenza» focalizza ora la testata del carosello. L’archivio allinea Esplora in 3D al conteggio e Contatti comunica come viene aperta la bozza. [Schermate della rifinitura](../assets/3d-building/processed/home/v7/ux/)

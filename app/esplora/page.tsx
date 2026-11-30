@@ -7,10 +7,14 @@ import {
 } from "@/components/explorer/catalog";
 import { exteriorBuildings } from "@/components/explorer/manifest";
 import styles from "@/components/explorer/explorer.module.css";
+import { pageMetadata } from "@/content/metadata";
 
 export const metadata = {
-  title: "Esplora in 3D",
-  description: "Modelli architettonici navigabili di LoboStudio.",
+  ...pageMetadata(
+    "/esplora",
+    "Esplora in 3D",
+    "Modelli architettonici navigabili di LoboStudio.",
+  ),
   robots: { index: false, follow: false },
 };
 
@@ -32,7 +36,7 @@ export default function ExplorePage() {
         <h1>Esplora in 3D</h1>
         <p>Modelli architettonici da osservare da più punti di vista.</p>
       </header>
-      {projects.map((project) => {
+      {projects.map((project, index) => {
         const { poster } = exteriorBuildings(project)[0].exterior;
         return (
           <article key={project.projectId} className={styles.card}>
@@ -42,6 +46,8 @@ export default function ExplorePage() {
               width={1440}
               height={820}
               unoptimized
+              loading={index === 0 ? "eager" : "lazy"}
+              fetchPriority={index === 0 ? "high" : undefined}
             />
             <div>
               <h2>{project.metadata.title}</h2>

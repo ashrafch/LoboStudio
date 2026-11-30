@@ -72,6 +72,7 @@ export default async function Home({
   );
   const explorerExterior = rainaldi && exteriorBuildings(rainaldi)[0]?.exterior;
   const showExisting = home?.mode !== "sostituisci";
+  const hasFilmIntro = localPreview && showExisting && !cinematic;
   const slides = orderFeatured(
     projects.filter((project) => project.featured),
     home?.featuredOrder,
@@ -139,7 +140,7 @@ export default async function Home({
   );
   return (
     <>
-      {localPreview && showExisting && !cinematic && (
+      {hasFilmIntro && (
         <FilmIntro
           src="/anteprima-media/bologna-work-in-progress"
           title={previewVideos["bologna-work-in-progress"].title}
@@ -189,7 +190,10 @@ export default async function Home({
               </Link>
             </HeroReveal>
           )}
-          <Featured slides={featuredSlides} />
+          <Featured
+            slides={featuredSlides}
+            prioritizeFirstImage={!cinematic && !hasFilmIntro}
+          />
         </div>
         {showExisting && (
           <>

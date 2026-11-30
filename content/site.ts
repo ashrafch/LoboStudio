@@ -25,7 +25,22 @@ function readSiteUrl(value: string | undefined) {
   }
 }
 
-export const siteUrl = readSiteUrl(process.env.SITE_URL);
+const preview = localPreview || process.env.LOBO_LOCAL_PREVIEW === "1";
+export const siteUrl = preview ? undefined : readSiteUrl(process.env.SITE_URL);
+
+function previewOrigin() {
+  if (!preview || !process.env.CMS_ORIGIN) return;
+  const url = URL.parse(process.env.CMS_ORIGIN);
+  if (
+    url &&
+    (url.protocol === "https:" || url.protocol === "http:") &&
+    ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname) &&
+    url.href === url.origin + "/"
+  )
+    return url;
+}
+
+export const metadataOrigin = siteUrl ?? previewOrigin();
 export const indexing = Boolean(
   siteUrl &&
   process.env.LOBO_INDEXING === "1" &&

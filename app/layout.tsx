@@ -4,7 +4,8 @@ import { adminHref } from "@/content/cms/auth";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { categories, clientPreview, localPreview } from "@/content/projects";
-import { indexing, site, siteUrl } from "@/content/site";
+import { indexing, metadataOrigin, site } from "@/content/site";
+import { sharingMetadata } from "@/content/metadata";
 import { Navigation } from "@/components/navigation";
 import { ProjectImage } from "@/components/project-image";
 import { MotionSettings } from "@/components/motion/settings";
@@ -14,20 +15,14 @@ import "./globals.css";
 import "./editorial.css";
 
 export const metadata: Metadata = {
-  metadataBase: siteUrl ?? new URL("http://localhost:3000"),
+  metadataBase: metadataOrigin,
   title: {
     default: "LoboStudio — Studio di ingegneria",
     template: "%s | LoboStudio",
   },
   description: site.description,
   robots: { index: indexing, follow: indexing },
-  openGraph: {
-    title: "LoboStudio — Studio di ingegneria",
-    description: site.description,
-    siteName: site.name,
-    locale: "it_IT",
-    type: "website",
-  },
+  ...sharingMetadata("LoboStudio — Studio di ingegneria", site.description),
 };
 
 async function StudioAccess() {

@@ -8,7 +8,13 @@ import { CarouselCards, type RailSlide } from "./kokonutui/carousel-cards";
 import { useReducedPreference } from "./motion/settings";
 import { gestureTransition } from "./motion/transitions";
 
-export function Featured({ slides }: { slides: RailSlide[] }) {
+export function Featured({
+  slides,
+  prioritizeFirstImage = false,
+}: {
+  slides: RailSlide[];
+  prioritizeFirstImage?: boolean;
+}) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
   const [hovered, setHovered] = useState(false);
@@ -167,6 +173,7 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
       )}
       <CarouselCards
         slides={slides}
+        prioritizeFirstImage={prioritizeFirstImage}
         index={index}
         onIndexChange={select}
         onVideoPlay={(video) => {

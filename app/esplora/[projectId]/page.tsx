@@ -4,6 +4,7 @@ import { BuildingViewer } from "@/components/explorer/building-viewer";
 import { availableExperiences } from "@/components/explorer/catalog";
 import { exteriorBuildings } from "@/components/explorer/manifest";
 import styles from "@/components/explorer/explorer.module.css";
+import { pageMetadata } from "@/content/metadata";
 
 type Props = { params: Promise<{ projectId: string }> };
 
@@ -13,8 +14,12 @@ export async function generateMetadata({ params }: Props) {
     (item) => item.projectId === projectId,
   );
   return {
-    title: project ? project.metadata.title + " in 3D" : "Esplora in 3D",
-    description: project?.metadata.exteriorDescription,
+    ...pageMetadata(
+      project ? "/esplora/" + project.projectId : "/esplora",
+      project ? project.metadata.title + " in 3D" : "Esplora in 3D",
+      project?.metadata.exteriorDescription ??
+        "Modelli architettonici navigabili di LoboStudio.",
+    ),
     robots: { index: false, follow: false },
   };
 }
