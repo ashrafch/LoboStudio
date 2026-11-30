@@ -73,7 +73,7 @@ export default async function Page({ params }: { params: Params }) {
       {related.length > 0 && (
         <section className="section">
           <h2>Progetti correlati</h2>
-          <ProjectGrid projects={related} />
+          <ProjectGrid projects={related} heading="h3" />
         </section>
       )}
       <div className="prose-block">

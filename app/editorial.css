@@ -187,15 +187,16 @@
 .project-tile .project-picture img {
   object-fit: contain;
 }
-.project-tile h3 {
+.project-tile :is(h2, h3) {
   text-wrap: balance;
   font: 400 clamp(1.5rem, 2.25vw, 2.9rem)/1.12 var(--serif);
+  letter-spacing: -0.035em;
 }
 .project-tile:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 5px;
 }
-.project-tile:is(:hover, :focus-visible) h3 {
+.project-tile:is(:hover, :focus-visible) :is(h2, h3) {
   text-decoration: underline;
   text-decoration-thickness: 1px;
   text-underline-offset: 0.15em;

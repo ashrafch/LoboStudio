@@ -3,6 +3,30 @@ import AxeBuilder from "@axe-core/playwright";
 
 const preview = process.env.LOBO_E2E_PREVIEW === "1";
 
+test("skip navigation focuses the main content below the sticky header", async ({
+  page,
+}) => {
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 375, height: 812 },
+    { width: 667, height: 320 },
+  ]) {
+    await page.setViewportSize(viewport);
+    await page.goto("/servizi");
+    await page.keyboard.press("Tab");
+    await expect(
+      page.getByRole("link", { name: "Vai al contenuto" }),
+    ).toBeFocused();
+    await page.keyboard.press("Enter");
+    const main = page.getByRole("main");
+    await expect(main).toBeFocused();
+    const header = (await page.getByRole("banner").boundingBox())!;
+    expect((await main.boundingBox())!.y).toBeGreaterThanOrEqual(
+      header.height - 1,
+    );
+  }
+});
+
 test("responsive home renders without horizontal overflow", async ({
   page,
 }, testInfo) => {

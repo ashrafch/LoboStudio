@@ -109,3 +109,16 @@
     grid-template-columns: 1fr;
   }
 }
+@media (max-height: 440px) {
+  .page {
+    padding-block-start: 1rem;
+  }
+  .page h1 {
+    font-size: clamp(2.75rem, 7.2vw, 4rem);
+    margin-block: 0.45rem 0.6rem;
+  }
+  .viewer {
+    margin-top: 0.75rem;
+    padding-top: 0.5rem;
+  }
+}

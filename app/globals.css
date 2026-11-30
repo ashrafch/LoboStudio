@@ -63,6 +63,14 @@ body {
 main {
   min-height: 55vh;
 }
+#contenuto {
+  scroll-margin-top: 5rem;
+}
+@media (max-width: 800px) {
+  #contenuto {
+    scroll-margin-top: 4.1875rem;
+  }
+}
 h1,
 h2,
 h3,
@@ -178,6 +186,7 @@ button {
 }
 .navigation a:hover,
 .navigation [aria-current="page"],
+.navigation [data-section-current],
 .underlined:hover {
   color: var(--accent);
 }
@@ -1348,7 +1357,7 @@ body:has(.opening-film) .preview-note .frame {
   .slide-index button:hover span {
     background: var(--cover-accent);
   }
-  .project-tile:hover h3 {
+  .project-tile:hover :is(h2, h3) {
     color: var(--accent);
   }
 }

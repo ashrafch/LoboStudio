@@ -74,14 +74,16 @@ export default function RootLayout({
             }
           />
           {localPreview && (
-            <div className="preview-note">
+            <aside className="preview-note" aria-label="Stato dell’anteprima">
               <div className="frame">
                 {clientPreview ? "Anteprima riservata" : "Anteprima locale"} ·
                 Contenuti in revisione
               </div>
-            </div>
+            </aside>
           )}
-          <main id="contenuto">{children}</main>
+          <main id="contenuto" tabIndex={-1}>
+            {children}
+          </main>
           <footer className="footer">
             <div className="frame footer-inner">
               <Link className="brand" href="/">

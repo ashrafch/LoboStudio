@@ -2,6 +2,8 @@
 
 ## LoboStudio 7.0
 
+M3. Ripristinati focus e offset dello skip link a 1440, 375 e 667 px. Nota di preview in un landmark e gerarchia H2 nelle cinque griglie di archivio. Axe riporta zero violazioni nei sette stati mirati, inclusi menu e galleria aperti in orizzontale. [Report accessibilità](quality/ACCESSIBILITY_REPORT_V7.md)
+
 M2. Il viewer mostra l’avvio sopra il poster. In Chrome il comando è visibile alla prima apertura a 1440 × 900 e 375 × 812. Il link «Progetti in evidenza» focalizza ora la testata del carosello. L’archivio allinea Esplora in 3D al conteggio e Contatti comunica come viene aperta la bozza. [Schermate della rifinitura](../assets/3d-building/processed/home/v7/ux/)
 
 M1. Audit eseguito dalla preview `d06f7c5` con 75 URL visitati. Individuati problemi di accesso al viewer, ancoraggio della Home, nome della CTA email, landmark, gerarchia dei titoli e immagini social. [Audit 7.0](quality/UX_UI_AUDIT_V7.md)

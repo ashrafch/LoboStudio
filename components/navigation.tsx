@@ -126,6 +126,9 @@ export function Navigation({
               <Link
                 href="/progetti"
                 aria-current={pathname === "/progetti" ? "page" : undefined}
+                data-section-current={
+                  pathname.startsWith("/progetti/") || undefined
+                }
                 onClick={close}
               >
                 Progetti
@@ -163,7 +166,15 @@ export function Navigation({
             >
               {categories.map(({ slug, label }) => (
                 <li key={slug}>
-                  <Link href={"/progetti/categoria/" + slug} onClick={close}>
+                  <Link
+                    href={"/progetti/categoria/" + slug}
+                    aria-current={
+                      pathname === "/progetti/categoria/" + slug
+                        ? "page"
+                        : undefined
+                    }
+                    onClick={close}
+                  >
                     {label}
                   </Link>
                 </li>

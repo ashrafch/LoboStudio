@@ -45,7 +45,13 @@ export function Intro({
   );
 }
 
-export function ProjectGrid({ projects }: { projects: Project[] }) {
+export function ProjectGrid({
+  projects,
+  heading: Heading = "h2",
+}: {
+  projects: Project[];
+  heading?: "h2" | "h3";
+}) {
   return (
     <div className="project-grid">
       {projects.map((project) => (
@@ -67,7 +73,7 @@ export function ProjectGrid({ projects }: { projects: Project[] }) {
             }
             {project.status !== "published" ? " · Anteprima" : ""}
           </p>
-          <h3>{project.title}</h3>
+          <Heading>{project.title}</Heading>
         </ProjectCard>
       ))}
     </div>
