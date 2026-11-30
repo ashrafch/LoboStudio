@@ -286,12 +286,13 @@ function useMomentumRail(
       setFree(false);
     };
     align();
+    if (typeof ResizeObserver === "undefined") return;
     const resize = new ResizeObserver(align);
     resize.observe(scroller);
     return () => resize.disconnect();
   }, [count, padding, scrollerRef, setFree, trackRef]);
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     const scroller = scrollerRef.current;
     const track = trackRef.current;
     if (!(scroller && track)) {
@@ -597,7 +598,8 @@ export function CarouselCards({
               aria-hidden={copy || !isActive || undefined}
               inert={copy || !isActive}
               data-copy={copy || undefined}
-              data-active={isActive}
+              data-active={copy ? undefined : isActive}
+              data-copy-active={copy && isActive ? true : undefined}
             >
               {item.video ? (
                 <>

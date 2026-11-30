@@ -125,7 +125,11 @@ export default function Stage(props: Props) {
         frameloop="demand"
         shadows={!compact}
         dpr={[1, props.maxDpr ?? (compact ? 1 : 1.5)]}
-        camera={{ near: 0.15, far: 160 }}
+        camera={
+          props.manualCamera
+            ? { near: 0.15, far: 320, fov: 42 }
+            : { near: 0.15, far: 160 }
+        }
         gl={{
           alpha: true,
           antialias: true,

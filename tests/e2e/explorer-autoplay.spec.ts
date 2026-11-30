@@ -30,7 +30,7 @@ test("the featured rail advances, wraps forward, and stays anchored to the page"
   const first = await position();
   const startY = await page.evaluate(() => scrollY);
   await expect(
-    carousel.getByRole("button", { name: "Metti in pausa il carosello" }),
+    carousel.getByRole("button", { name: "Pausa del carosello" }),
   ).toBeVisible();
   for (let n = 1; n <= 3; n++) {
     await page.clock.runFor(6600);
@@ -43,9 +43,11 @@ test("the featured rail advances, wraps forward, and stays anchored to the page"
   await page.clock.runFor(1200);
   await expect(dots.last()).toHaveAttribute("aria-pressed", "true");
   await expect(rail.locator("video[controls]")).toBeVisible();
-  expect(await rail.locator("video").evaluate((v) => v.paused)).toBe(true);
+  expect(
+    await rail.locator("video").evaluate((v) => (v as HTMLVideoElement).paused),
+  ).toBe(true);
   const last = await position();
-  await carousel.getByRole("button", { name: "Avvia il carosello" }).click();
+  await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(12250);
   await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
@@ -62,9 +64,11 @@ test("hover and visibility suspend the rail while focus and manual input stop it
   await page.clock.install();
   const { carousel, rail, dots } = await openRail(page);
   const pause = carousel.getByRole("button", {
-    name: "Metti in pausa il carosello",
+    name: "Pausa del carosello",
   });
-  const resume = carousel.getByRole("button", { name: "Avvia il carosello" });
+  const resume = carousel.getByRole("button", {
+    name: "Riprendi il carosello",
+  });
   await expect(pause).toBeVisible();
   await rail.hover();
   await page.clock.runFor(6500);
@@ -94,6 +98,9 @@ test("hover and visibility suspend the rail while focus and manual input stop it
     document.dispatchEvent(new Event("visibilitychange"));
     scrollTo({ top: 0, behavior: "instant" });
   });
+  await expect
+    .poll(() => carousel.evaluate((el) => el.getBoundingClientRect().top))
+    .toBeGreaterThan(900);
   await page.clock.runFor(6500);
   await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
   await carousel.scrollIntoViewIfNeeded();
@@ -144,7 +151,7 @@ test("drag and native touch swipe preserve manual navigation", async ({
   test.skip(!preview, "Richiede il catalogo della preview.");
   const { carousel, rail, dots } = await openRail(page);
   await expect(
-    carousel.getByRole("button", { name: "Avvia il carosello" }),
+    carousel.getByRole("button", { name: "Riprendi il carosello" }),
   ).toBeDisabled();
   const desktop = (await rail.boundingBox())!;
   const y = desktop.y + Math.min(180, desktop.height / 2);

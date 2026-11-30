@@ -6,10 +6,12 @@ import sharp from "sharp";
 
 const editorial = process.env.RAINALDI_EDITORIAL_QA === "1";
 const mode = process.argv.includes("--editorial") ? "editorial" : "immersive";
-const out =
-  "assets/3d-building/processed/home/" +
-  (mode === "editorial" ? "v6/environment/" : "v5/") +
-  (editorial ? "editorial-assembly" : "assembly");
+const out = join(
+  process.env.RAINALDI_QA_OUT ??
+    "assets/3d-building/processed/home/" +
+      (mode === "editorial" ? "v6/environment" : "v5"),
+  editorial ? "editorial-assembly" : "assembly",
+);
 const base = editorial ? "http://127.0.0.1:3080/" : "http://127.0.0.1:3091/";
 const phases = [
   [0, 2],

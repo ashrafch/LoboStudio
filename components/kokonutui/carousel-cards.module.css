@@ -40,11 +40,11 @@
   display: none;
 }
 
-.card[data-active="true"] {
+.card:is([data-active="true"], [data-copy-active="true"]) {
   opacity: 1;
 }
 
-.card[data-active="false"] :is(.title, .meta) {
+.card:not([data-active="true"], [data-copy-active="true"]) :is(.title, .meta) {
   visibility: hidden;
 }
 

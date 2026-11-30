@@ -25,14 +25,11 @@ export function BuildingOrbit() {
       controls.target.set(0, 7, -2);
       const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
       const scale = Math.max(1, Math.min(1.6, 0.96 / aspect));
-      camera.fov = 42;
-      camera.far = 320;
       camera.position
         .set(35, 26, 39)
         .sub(controls.target)
         .multiplyScalar(scale)
         .add(controls.target);
-      camera.updateProjectionMatrix();
       controls.update();
       invalidate();
     };

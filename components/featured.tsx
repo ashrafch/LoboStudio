@@ -28,8 +28,12 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
       window.clearTimeout(timer);
       if (document.hidden) return;
       timer = window.setTimeout(() => {
-        if (document.hidden) return;
-        const video = featuredRef.current?.querySelector("video");
+        const section = featuredRef.current;
+        if (document.hidden || !section) return;
+        const { top, bottom, height } = section.getBoundingClientRect();
+        const visibleHeight = Math.min(bottom, innerHeight) - Math.max(top, 0);
+        if (visibleHeight <= 0 || visibleHeight < height * 0.25) return;
+        const video = section.querySelector("video");
         if (video && !video.paused && !video.ended) {
           schedule();
           return;
@@ -91,7 +95,7 @@ export function Featured({ slides }: { slides: RailSlide[] }) {
               type="button"
               ref={rotation}
               aria-label={
-                automatic ? "Metti in pausa il carosello" : "Avvia il carosello"
+                automatic ? "Pausa del carosello" : "Riprendi il carosello"
               }
               disabled={reducedMotion}
               onClick={() => setPlaying((on) => !on)}

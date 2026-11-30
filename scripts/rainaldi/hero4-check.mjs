@@ -7,7 +7,9 @@ const editorial = process.argv.includes("--editorial");
 const featureMode = editorial ? "editorial" : "immersive";
 const archive =
   "assets/3d-building/processed/home/" + (editorial ? "v6" : "v5");
-const root = editorial ? join(archive, "environment") : archive;
+const root =
+  process.env.RAINALDI_QA_OUT ??
+  (editorial ? join(archive, "environment") : archive);
 const base =
   process.env.RAINALDI_EDITORIAL_QA === "1"
     ? "http://127.0.0.1:3080/"
@@ -44,6 +46,7 @@ const posters = editorial
   ? join(archive, "posters", "environment")
   : join(root, "posters");
 await mkdir(posters, { recursive: true });
+await mkdir(root, { recursive: true });
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],

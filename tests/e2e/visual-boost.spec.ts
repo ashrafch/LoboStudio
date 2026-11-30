@@ -12,8 +12,9 @@ test("the featured rail snaps with the keyboard and retains the video slides", a
     name: "Scorri le schede con i tasti freccia",
   });
   await expect(
-    featured.getByRole("button", { name: "Avvia il carosello" }),
+    featured.getByRole("button", { name: "Riprendi il carosello" }),
   ).toBeVisible();
+  await expect(rail).toHaveAttribute("data-loop", "true");
   const projectLinks = rail.locator("li a");
   const firstProject = await projectLinks.first().getAttribute("href");
   const secondProject = await projectLinks.nth(1).getAttribute("href");

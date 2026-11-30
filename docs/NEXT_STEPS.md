@@ -1,5 +1,11 @@
 # Prossimi passi
 
+## Explorer · prima visita a un piano
+
+1. Far verificare allo studio modello esterno, contesto concettuale e associazione a una scheda del catalogo. Confermare lo slug della scheda prima di attivare il link da quel progetto.
+2. Ottenere tavola quotata, perimetri e identificativi delle unità di un piano pilota. Calibrare la pianta sul modello e validare il percorso da tastiera prima di abilitare la selezione. [Piano Explorer](architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
+3. Provare orbita, zoom a due dita e carosello su Safari/iOS e telefono Android fisico. Verificare il fallback su rete mobile e la memoria nelle navigazioni ripetute.
+
 ## Rainaldi · prima della preview cliente
 
 1. Rivedere con lo studio l’apertura, il quartiere concettuale, la leggibilità della costruzione e il teaser della 6.1. Confrontarli con la 6.0 approvata. Per il primo piano esplorabile chiedere una tavola quotata, i perimetri e gli identificativi delle unità. [6.1](http://127.0.0.1:3080/) · [6.0](http://127.0.0.1:3094/) · [Materiali Explorer](architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
