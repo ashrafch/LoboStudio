@@ -238,13 +238,16 @@ try {
       await teaser.locator("img").evaluate((img) => img.decode());
       await expect(teaser.locator("canvas, iframe")).toHaveCount(0);
       const href = await teaser.getByRole("link").getAttribute("href");
-      expect(href).toMatch(/^\/progetti(?:\/|$)/);
+      expect(href).toBe("/esplora");
       expect((await page.request.get(new URL(href, base).href)).status()).toBe(
         200,
       );
       await page.evaluate(() => document.fonts.ready);
       await teaser.screenshot({
-        path: join(root, width === 375 ? "teaser-mobile.jpg" : "teaser.jpg"),
+        path: join(
+          "assets/3d-building/processed/home/explorer-1",
+          width === 375 ? "teaser-mobile.jpg" : "teaser.jpg",
+        ),
       });
       await page.close();
     }

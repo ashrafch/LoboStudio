@@ -58,7 +58,7 @@ export const rainaldiExplorer: ExplorerProject = {
     exteriorDescription:
       "Osserva i prospetti, le logge e la copertura del palazzo Rainaldi. Il modello dello studio è inserito in un contesto residenziale concettuale.",
     previewDescription:
-      "Stiamo preparando un percorso dal modello dell’edificio alle piante dei piani e agli spazi degli alloggi.",
+      "Ruota il modello Rainaldi e osserva l’edificio dall’esterno. La visita di piani e interni sarà aggiunta con le planimetrie e i modelli approvati.",
   },
   buildings: [
     {

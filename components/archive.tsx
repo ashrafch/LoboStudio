@@ -7,6 +7,7 @@ import { ArrowUpRight } from "lucide-react";
 import { Breadcrumb, Intro, ProjectGrid } from "./editorial";
 
 import { TopoBackground } from "./kokonutui/topo-background";
+import { availableExperiences } from "./explorer/catalog";
 
 export async function Archive({
   category,
@@ -55,6 +56,11 @@ export async function Archive({
         <TopoBackground>{intro}</TopoBackground>
       ) : (
         intro
+      )}
+      {!category && availableExperiences().length > 0 && (
+        <Link href="/esplora" className="underlined">
+          Esplora in 3D ↗
+        </Link>
       )}
       <section className="archive" aria-label="Archivio">
         <nav className="filters" aria-label="Filtra per categoria">

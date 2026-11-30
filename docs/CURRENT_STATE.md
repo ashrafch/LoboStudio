@@ -2,6 +2,8 @@
 
 ## Architectural Explorer 1.0 e carosello
 
+M2. Il teaser Home e il collegamento nell’archivio aprono **Esplora in 3D**. Verificato il percorso Home → Esplora → Progetti → Esplora → Rainaldi → Home. Il catalogo corrente non ha una scheda Rainaldi associata. Il manifest prevede lo slug CMS da usare quando sarà verificato. [Teaser](../assets/3d-building/processed/home/explorer-1/teaser.jpg)
+
 M1. La preview Docker locale espone l’indice `/esplora` e l’esperienza `/esplora/rainaldi`. Il viewer parte su richiesta dal poster, usa il medesimo frame e lo stesso GLB della Home, e apre l’edificio completo nel quartiere. Verificati in Chrome orbita, zoom, ripristino, ritorno a Progetti e console. [Indice](http://127.0.0.1:3080/esplora) · [Viewer](http://127.0.0.1:3080/esplora/rainaldi)
 
 

@@ -5,6 +5,10 @@ import { Breadcrumb, ProjectGrid } from "@/components/editorial";
 import { ProjectPresentation } from "@/components/project-presentation";
 import { categories, localPreview, mediaUrl } from "@/content/projects";
 import { publicProjects } from "@/content/cms/public";
+import {
+  availableExperiences,
+  experienceUrl,
+} from "@/components/explorer/catalog";
 
 type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }) {
@@ -25,6 +29,9 @@ export default async function Page({ params }: { params: Params }) {
   const projects = await publicProjects(localPreview);
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
+  const experience = availableExperiences().find(
+    (item) => item.portfolioSlug === slug,
+  );
   const category = categories.find((item) => item.slug === project.category)!;
   const related = projects
     .filter(
@@ -58,6 +65,11 @@ export default async function Page({ params }: { params: Params }) {
           role: project.role,
         }}
       />
+      {experience && (
+        <Link href={experienceUrl(experience)} className="underlined">
+          Esplora {project.title} in 3D ↗
+        </Link>
+      )}
       {related.length > 0 && (
         <section className="section">
           <h2>Progetti correlati</h2>
