@@ -1,5 +1,10 @@
 # Stato corrente
 
+## LoboStudio 7.0
+
+M1. Audit eseguito dalla preview `d06f7c5` con 75 URL visitati. Individuati problemi di accesso al viewer, ancoraggio della Home, nome della CTA email, landmark, gerarchia dei titoli e immagini social. [Audit 7.0](quality/UX_UI_AUDIT_V7.md)
+
+
 ## Architectural Explorer 1.0 e carosello
 
 Aggiornamento del carosello. Durante la rotazione entrambi i video partono in muto e la sequenza prosegue dopo sei secondi anche se il browser rifiuta l’anteprima. La riproduzione manuale mantiene la scheda selezionata. Su Docker 3080, verificata in Chrome la sequenza foto → Bologna → Sostegnazzo → prima foto a 1080 e 375 px, con il tempo del video in avanzamento. Passano TypeScript, lint, 8 unit test e 21 E2E. [Video del collaudo](../assets/3d-building/processed/home/explorer-1/carosello-con-video.webm)
