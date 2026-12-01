@@ -1,4 +1,10 @@
-import { Canvas, addAfterEffect, useFrame, useLoader, useThree } from "@react-three/fiber";
+import {
+  Canvas,
+  addAfterEffect,
+  useFrame,
+  useLoader,
+  useThree,
+} from "@react-three/fiber";
 import { Suspense, useEffect, useLayoutEffect, useMemo, useRef } from "react";
 import {
   Fog,

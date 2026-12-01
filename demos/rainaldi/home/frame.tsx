@@ -13,7 +13,7 @@ import {
   prepareImmersiveAssembly,
   prepareEditorialAssembly,
 } from "./immersive-assembly";
-import type { Object3D, PerspectiveCamera } from "three";
+import { Vector3, type Object3D, type PerspectiveCamera } from "three";
 import {
   assemblyModel,
   cinematicModel,
@@ -33,6 +33,8 @@ const revision = orbit
     ? editorialRevision
     : frameRevision;
 const probe = query.get("probe");
+const observedTarget =
+  probe && mode === "editorial" ? new Vector3() : undefined;
 const immersive = mode === "immersive" || mode === "editorial";
 const construction = mode === "construction";
 const modelUrl =
@@ -60,6 +62,7 @@ const immersiveCamera = (
     camera,
     probe === "fixed" ? 0 : p,
     aspect,
+    observedTarget,
   );
 
 function inspect(
@@ -78,6 +81,7 @@ function inspect(
       (node) => node.type === "LineSegments" && node.visible,
     ).length,
     progress: p,
+    target: observedTarget?.toArray(),
     assemblyProgress: immersive
       ? immersiveAssemblyProgress(p)
       : construction

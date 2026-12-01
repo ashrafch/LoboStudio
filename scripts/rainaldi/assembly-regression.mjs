@@ -201,7 +201,7 @@ try {
       "opacity",
       "1",
     );
-    await expect(hero(delayed).locator("[data-scroll-preview]")).toHaveCSS(
+    await expect(hero(delayed).locator("[data-scroll-preview-rows]")).toHaveCSS(
       "opacity",
       "1",
     );

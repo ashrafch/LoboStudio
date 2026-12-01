@@ -13,6 +13,7 @@ export function pose(
   elevation = 0,
   keys = defaultKeys,
   aspectFloor = compact ? 1.13 : 1.08,
+  observedTarget?: Vector3,
 ) {
   const progress = MathUtils.clamp(p, 0, 1);
   let i = 0;
@@ -50,6 +51,7 @@ export function pose(
   camera.position.sub(aim).multiplyScalar(distanceScale).add(aim);
   camera.position.y += elevation;
   aim.y += targetOffsetY;
+  observedTarget?.copy(aim);
   camera.lookAt(aim);
   camera.rotateZ(value((k) => k.roll ?? 0));
   camera.fov = value((k) => k.fov);

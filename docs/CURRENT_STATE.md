@@ -2,6 +2,8 @@
 
 ## Rainaldi 7.1
 
+M2. La Home Docker usa una regia continua con camera, costruzione e cinque tavole agganciate al progresso nativo. Il percorso sticky a 1440 × 900 passa da 1.620 a 2.115 px. I testi pieni occupano dal 13,7% al 18,6% di scroll per capitolo e il titolo finale entra al completamento. Verificati il campionamento delle opacità avanti e indietro, il resize su cinque viewport e il passaggio al canvas con dieci gruppi a GLB ritardato. [Timeline e pose](3d-hero/SCROLL_SYNCHRONIZATION_AUDIT.md#regia-71)
+
 M1. Sulla 3080 la 7.0 perdeva sia il poster sia il canvas al primo scroll. Riprodotto anche con ricaricamento e ripristino a metà sezione. La preview intermedia segue lo scroll con 41 fotogrammi del modello per formato. Il primo disegno WebGL rilegge la posizione dopo il completamento dei comandi GPU. Tre test con GLB trattenuto verificano crescita, confronto dei pixel e riavvolgimento a 1440, 375 e 667 px. [Traccia della baseline](../assets/3d-building/processed/home/v71/before/trace.json)
 
 ## LoboStudio 7.0

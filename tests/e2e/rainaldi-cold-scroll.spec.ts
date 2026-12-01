@@ -1,11 +1,114 @@
 import { test, expect } from "@playwright/test";
 import sharp from "sharp";
+import { editorialPlates } from "../../components/rainaldi/hero-timeline";
 
 test.skip(
   process.env.LOBO_E2E_EXPLORER !== "1",
   "Richiede la preview Docker con il modello locale",
 );
 test.use({ reducedMotion: "no-preference" });
+test("La Hero conserva lo stesso canvas durante il ridimensionamento", async ({
+  page,
+}) => {
+  await page.goto("/?heroDebug=1");
+  const hero = page.locator("[data-mode=editorial]");
+  await expect(hero).toHaveAttribute("data-rainaldi", "ready", {
+    timeout: 45000,
+  });
+  const canvas = page.frameLocator("[data-rainaldi] iframe").locator("canvas");
+  const original = await canvas.elementHandle();
+  for (const [width, height] of [
+    [1440, 900],
+    [375, 812],
+    [667, 320],
+    [768, 1024],
+    [1920, 1080],
+  ]) {
+    await page.setViewportSize({ width, height });
+    await expect
+      .poll(async () => (await canvas.boundingBox())?.width)
+      .toBe(width);
+    await hero.evaluate((el) => {
+      const rect = el.getBoundingClientRect();
+      const top =
+        document.querySelector<HTMLElement>(".site-header")!.offsetHeight;
+      scrollTo({
+        top: rect.top + scrollY - top + 0.4 * (rect.height - innerHeight + top),
+        behavior: "instant",
+      });
+    });
+    await expect
+      .poll(() =>
+        canvas.evaluate((el) =>
+          Number(
+            JSON.parse((el as HTMLCanvasElement).dataset.rainaldiFrame ?? "{}")
+              .progress,
+          ),
+        ),
+      )
+      .toBeCloseTo(0.4, 2);
+    expect(await original.evaluate((el) => el.isConnected)).toBe(true);
+    expect(
+      await page.evaluate(() => document.documentElement.scrollWidth),
+    ).toBe(width);
+  }
+});
+test("Ogni capitolo conserva una finestra di lettura nel primo scroll e al ritorno", async ({
+  page,
+}) => {
+  // Sample the editorial sequence while the production GLB request is pending.
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/construction.glb", async (route) => {
+    await gate;
+    await route.continue();
+  });
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const hero = page.locator("[data-mode=editorial]");
+  const points = Array.from({ length: 51 }, (_, i) => i / 50);
+  const sample = (points: number[]) =>
+    hero.evaluate(async (el, points) => {
+      const plates = Array.from(el.querySelectorAll("[data-plate]"));
+      const top =
+        document.querySelector<HTMLElement>(".site-header")!.offsetHeight;
+      const rect = el.getBoundingClientRect(),
+        origin = rect.top + scrollY - top;
+      const results = [];
+      for (const p of points) {
+        scrollTo({
+          top: origin + p * (rect.height - innerHeight + top),
+          behavior: "instant",
+        });
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+        results.push(
+          plates.map((node) => Number(getComputedStyle(node).opacity)),
+        );
+      }
+      return results;
+    }, points);
+  const forward = await sample(points);
+  for (const [index, p] of points.entries()) {
+    const opacity = forward[index];
+    expect(opacity.filter((value) => value > 0.015).length).toBeLessThanOrEqual(
+      1,
+    );
+    editorialPlates.forEach(({ full, release }, chapter) => {
+      if (p >= full + 0.001 && p <= release - 0.001)
+        expect(opacity[chapter]).toBeGreaterThan(0.99);
+    });
+  }
+  for (let chapter = 0; chapter < editorialPlates.length; chapter++) {
+    expect(
+      forward.filter((values) => values[chapter] > 0.99).length,
+    ).toBeGreaterThanOrEqual(7);
+  }
+  const reverse = await sample([...points].reverse());
+  expect(reverse.reverse()).toEqual(forward);
+  release();
+});
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 375, height: 812 },
@@ -42,18 +145,19 @@ for (const viewport of [
       const strip = hero.locator("[data-scroll-preview]");
       // Sample the artwork itself, excluding the typography and sticky header.
       const pixels = async () => {
-        const image = await hero
-          .locator("figure")
-          .screenshot({
-            style:
-              "[data-mode=editorial] figure ~ *, .preview-note {visibility:hidden!important}",
-          });
+        const image = await hero.locator("figure").screenshot({
+          style:
+            "[data-mode=editorial] figure ~ *, .preview-note {visibility:hidden!important}",
+        });
         return sharp(image).resize(80, 48).removeAlpha().raw().toBuffer();
       };
       const difference = (a: Buffer, b: Buffer) =>
         a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
       await move(0.51);
-      await expect(strip).toHaveCSS("opacity", "1");
+      await expect(hero.locator("[data-scroll-preview-rows]")).toHaveCSS(
+        "opacity",
+        "1",
+      );
       // CSS background images are not covered by locator visibility.
       await strip.evaluate(async (el) => {
         const image = new Image();

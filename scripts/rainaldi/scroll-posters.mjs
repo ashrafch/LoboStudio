@@ -12,11 +12,11 @@ const browser = await chromium.launch({
 });
 try {
   for (const [width, height, name, tileWidth] of [
-    [1440, 900, "desktop", 384],
-    [375, 812, "portrait", 210],
-    [667, 320, "landscape", 384],
-    [768, 1024, "tablet", 300],
-    [1920, 1080, "wide", 384],
+    [1440, 900, "desktop", 320],
+    [375, 812, "portrait", 176],
+    [667, 320, "landscape", 320],
+    [768, 1024, "tablet", 240],
+    [1920, 1080, "wide", 320],
   ]) {
     const page = await browser.newPage({ viewport: { width, height } });
     await page.goto("http://127.0.0.1:3080/?heroDebug=1");
@@ -33,8 +33,8 @@ try {
       .locator("canvas");
     const tiles = [];
     let tileHeight;
-    for (let i = 0; i <= 40; i++) {
-      const p = i / 40;
+    for (let i = 0; i <= 120; i++) {
+      const p = i / 120;
       await hero.evaluate((el, p) => {
         const r = el.getBoundingClientRect(),
           top = document.querySelector(".site-header").offsetHeight;
@@ -65,19 +65,31 @@ try {
         .resize(tileWidth, tileHeight, { fit: "fill" })
         .png()
         .toBuffer();
-      tiles.push({ input: tile, left: i * tileWidth, top: 0 });
+      const row = Math.min(2, Math.floor(i / 40));
+      const column = i - row * 40;
+      tiles.push({
+        input: tile,
+        left: column * tileWidth,
+        top: row * tileHeight,
+      });
+      if (column === 0 && row > 0)
+        tiles.push({
+          input: tile,
+          left: 40 * tileWidth,
+          top: (row - 1) * tileHeight,
+        });
     }
     await sharp({
       create: {
         width: tileWidth * 41,
-        height: tileHeight,
+        height: tileHeight * 3,
         channels: 3,
         background: "#eee9dd",
       },
     })
       .composite(tiles)
-      .webp({ quality: 69 })
-      .toFile(join(out, name + ".webp"));
+      .webp({ quality: 64 })
+      .toFile(join(out, name + "-120.webp"));
     console.log(name, tileWidth, tileHeight);
     await page.close();
   }

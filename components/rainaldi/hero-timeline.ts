@@ -1,4 +1,50 @@
 export const revealEnd = 0.82;
+// Native scroll fractions. An adjacent chapter begins as the previous ink
+// reaches zero. The opening and closing plates persist at their outer edge.
+export const editorialPlates = [
+  {
+    title: "Lobo Studio",
+    description: "",
+    enter: 0,
+    full: 0,
+    release: 0.137,
+    end: 0.16,
+  },
+  {
+    title: "La struttura",
+    description:
+      "Dal piano terra, i solai scandiscono la crescita dell’edificio.",
+    enter: 0.16,
+    full: 0.188,
+    release: 0.342,
+    end: 0.365,
+  },
+  {
+    title: "Le logge",
+    description: "Rientranze e vetrate danno profondità alla facciata.",
+    enter: 0.365,
+    full: 0.393,
+    release: 0.555,
+    end: 0.58,
+  },
+  {
+    title: "Il prospetto",
+    description: "Gli ultimi livelli disegnano il profilo della copertura.",
+    enter: 0.58,
+    full: 0.608,
+    release: 0.794,
+    end: revealEnd,
+  },
+  {
+    title: "Rainaldi",
+    description: "Il volume completo, dal basamento al fotovoltaico.",
+    enter: revealEnd,
+    full: 0.848,
+    release: 1,
+    end: 1,
+  },
+] as const;
+export const editorialCuts = editorialPlates.map((plate) => plate.enter);
 export const phases = [
   {
     at: 0.12,

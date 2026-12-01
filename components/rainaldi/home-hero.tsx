@@ -12,10 +12,10 @@ import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
 import styles from "./home-hero.module.css";
 import immersiveStyles from "./immersive.module.css";
-import { EditorialComposition, editorialCuts } from "./editorial-composition";
+import { EditorialComposition } from "./editorial-composition";
 import editorialStyles from "./editorial.module.css";
 import { ImmersiveComposition } from "./immersive";
-import { phases } from "./hero-timeline";
+import { editorialCuts, phases } from "./hero-timeline";
 import { useSequenceProgress } from "./use-sequence-progress";
 import {
   editorialRevision,
@@ -45,7 +45,7 @@ const assemblyLabels = [
 const stripSources = Object.fromEntries(
   ["desktop", "portrait", "landscape", "tablet", "wide"].map((profile) => [
     "--strip-" + profile,
-    `url("/__rainaldi/v6/scroll-71/${profile}.webp")`,
+    `url("/__rainaldi/v6/scroll-71/${profile}-120.webp")`,
   ]),
 ) as CSSProperties;
 export function RainaldiCinematicHero({
@@ -191,10 +191,14 @@ export function RainaldiCinematicHero({
     : "/__rainaldi/v5";
   const stripX = useTransform(
     scrollYProgress,
-    (p) => `${(-100 * Math.floor(p * 40)) / 41}%`,
+    (p) => `${(-100 * (p === 1 ? 40 : Math.floor(p * 120) % 40)) / 41}%`,
+  );
+  const stripY = useTransform(
+    scrollYProgress,
+    (p) => `${(-100 * Math.min(2, Math.floor(p * 3))) / 3}%`,
   );
   const stripOpacity = useTransform(scrollYProgress, (p) =>
-    p >= 1 / 40 ? 1 : 0,
+    p >= 1 / 120 ? 1 : 0,
   );
   const extraProfiles = editorial
     ? [
@@ -286,10 +290,16 @@ export function RainaldiCinematicHero({
           style={stripSources}
         >
           <m.div
-            className={editorialStyles.strip}
-            data-scroll-preview=""
-            style={{ x: stripX, opacity: stripOpacity }}
-          />
+            className={editorialStyles.stripRows}
+            data-scroll-preview-rows=""
+            style={{ y: stripY, opacity: stripOpacity }}
+          >
+            <m.div
+              className={editorialStyles.strip}
+              data-scroll-preview=""
+              style={{ x: stripX }}
+            />
+          </m.div>
         </div>
       )}
       {motionActive && (

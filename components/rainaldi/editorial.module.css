@@ -1,7 +1,7 @@
 .sequence {
   --top: 80px;
   --margin: var(--gutter);
-  height: calc(280svh - var(--top));
+  height: calc(100svh + max(235svh, 800px) - var(--top));
   position: relative;
 }
 :global(body):has(.sequence) :global(.preview-note) {
@@ -58,6 +58,11 @@
   background-size: 100% 100%;
   background-repeat: no-repeat;
 }
+.stripRows {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 300%;
+}
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .strip {
     background-image: var(--strip-desktop);
@@ -87,11 +92,24 @@
    Motion supplies the same discrete frame on browsers without view timelines. */
 @supports (animation-timeline: view()) {
   .scene .strip {
+    animation: rainaldi-frames 1s steps(40, end) 3 both;
+    animation-timeline: --rainaldi-sequence;
+    animation-range: contain;
+  }
+  .stripRows {
     animation:
-      rainaldi-frames 1s steps(40, end) both,
+      rainaldi-rows 1s steps(3, jump-none) both,
       rainaldi-first-tile 1s steps(1, end) both;
     animation-timeline: --rainaldi-sequence;
     animation-range: contain;
+  }
+  @keyframes rainaldi-rows {
+    from {
+      transform: translateY(0);
+    }
+    to {
+      transform: translateY(-66.6666666667%);
+    }
   }
   @keyframes rainaldi-frames {
     from {
@@ -105,7 +123,7 @@
     0% {
       opacity: 0;
     }
-    2.5%,
+    0.8333333333%,
     100% {
       opacity: 1;
     }
@@ -205,10 +223,10 @@
 .notes {
   display: none;
 }
-.board[data-still] .chapter {
+.sequence[data-failed] .chapter {
   visibility: hidden;
 }
-.board[data-still] [data-plate="0"] {
+.sequence[data-failed] [data-plate="0"] {
   visibility: visible;
   opacity: 1 !important;
   transform: none !important;
@@ -221,7 +239,7 @@
   top: 0;
   height: calc(100svh - var(--top) - 3rem);
 }
-.board[data-still] + .notes {
+.sequence[data-failed] .notes {
   display: block;
   padding: 0.6rem var(--margin);
 }
@@ -300,6 +318,14 @@
   }
 }
 @media (scripting: none), (prefers-reduced-motion: reduce) {
+  .board .chapter {
+    visibility: hidden;
+  }
+  .board [data-plate="0"] {
+    visibility: visible;
+    opacity: 1 !important;
+    transform: none !important;
+  }
   .sequence {
     height: auto;
   }
@@ -311,6 +337,24 @@
   .notes {
     display: block;
     padding: 0.6rem var(--margin);
+  }
+}
+@supports (animation-timeline: view()) and
+  (animation-timing-function: linear(0, 1)) {
+  @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
+    .sequence:not([data-failed]) .chapter {
+      animation: rainaldi-ink 1s var(--ink) both;
+      animation-timeline: --rainaldi-sequence;
+      animation-range: contain var(--enter) contain var(--end);
+    }
+    @keyframes rainaldi-ink {
+      from {
+        opacity: 0;
+      }
+      to {
+        opacity: 1;
+      }
+    }
   }
 }
 .wordmark {
