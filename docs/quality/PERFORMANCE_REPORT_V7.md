@@ -1,5 +1,7 @@
 # Prestazioni LoboStudio 7.0
 
+Il collaudo Rainaldi 7.1 aggiunge misure dall’input al primo aggiornamento visivo, tempi del draw WebGL, intervalli massimi, cold reload e rete/CPU emulati. Le misure di questo documento rimangono il riferimento storico per la 7.0. [Confronto 7.0/7.1](../3d-hero/SCROLL_SYNCHRONIZATION_AUDIT.md#confronto-visivo-e-prestazioni)
+
 ## Metodo
 
 Preview Docker sulla 3080, Chromium con DPR 1, contesti freschi e tre passaggi per pagina e formato. Il server era già avviato. Il confronto riguarda d06f7c5 e 7.0. La riga Indice Explorer usa un secondo campione dopo aver impostato la priorità della foto principale. I tempi del dev server e del browser variano. I valori sono misure di laboratorio. [Prima](../../assets/3d-building/processed/home/v7/performance-before.json) · [Dopo](../../assets/3d-building/processed/home/v7/performance-after.json)

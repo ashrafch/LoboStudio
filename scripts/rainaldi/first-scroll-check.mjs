@@ -6,7 +6,7 @@ import sharp from "sharp";
 const before = process.argv.includes("--before");
 const label = before ? "before" : (process.env.RAINALDI_PASS ?? "after");
 const out = join("assets/3d-building/processed/home/v71", label);
-const base = "http://127.0.0.1:3080";
+const base = process.env.RAINALDI_QA_URL ?? "http://127.0.0.1:3080";
 const url = base + "/?heroDebug=1";
 const points = [0, 0.1, 0.2, 0.4, 0.6, 0.82, 1];
 const browser = await chromium.launch({
@@ -21,7 +21,6 @@ function observe() {
     messages = [],
     tasks = [],
     gpu = {};
-  let lastY = -1;
   const stamp = () => Math.round(performance.now());
   window.rainaldiTrace = { samples, messages, tasks, gpu };
   new PerformanceObserver((list) =>
@@ -85,18 +84,30 @@ function observe() {
       const canvas = frame?.contentDocument?.querySelector("canvas");
       const draw = canvas?.dataset.rainaldiFrame;
       const state = draw && JSON.parse(draw);
+      const active = h.querySelector(
+        "[data-plate]:not([data-plate='0'])[aria-hidden='false']",
+      );
+      const strip = h.querySelector("[data-scroll-preview]");
+      const row = h.querySelector("[data-scroll-preview-rows]");
       samples.push({
         t: stamp(),
         y: scrollY,
         raw,
         h: rect.height,
+        chapter: active?.dataset.plate ?? "0",
         poster: image ? +getComputedStyle(image).opacity : null,
         status: h.dataset.rainaldi,
         frame: frame && +getComputedStyle(frame).opacity,
         p: state?.progress,
+        preview:
+          strip && row && +getComputedStyle(row).opacity > 0
+            ? [
+                getComputedStyle(strip).transform,
+                getComputedStyle(row).transform,
+              ]
+            : null,
         groups: state?.groups.filter((g) => g.visible).length,
       });
-      if (scrollY !== lastY) lastY = scrollY;
     }
     requestAnimationFrame(tick);
   }
@@ -142,6 +153,12 @@ async function trace(page) {
     marks: performance
       .getEntriesByType("mark")
       .map((e) => [e.name, e.startTime]),
+    artwork: performance
+      .getEntriesByType("resource")
+      .filter(
+        (e) => e.name.includes("/__rainaldi/") && e.name.endsWith(".webp"),
+      )
+      .map((e) => [new URL(e.name).pathname, e.responseEnd, e.transferSize]),
   }));
   if (frame)
     log.renderer = await frame.evaluate(() => ({
@@ -164,14 +181,11 @@ async function trace(page) {
 }
 async function scenario(
   name,
-  { width = 1440, height = 900, throttle = false, video = false } = {},
+  { width = 1440, height = 900, throttle = false } = {},
 ) {
   const context = await browser.newContext({
     viewport: { width, height },
     hasTouch: width <= 800,
-    ...(video
-      ? { recordVideo: { dir: out, size: { width: 960, height: 600 } } }
-      : {}),
   });
   await context.addInitScript(observe);
   const page = await context.newPage(),
@@ -217,14 +231,14 @@ async function scenario(
     }
     if (name === "wait") await ready(page);
     if (name === "rewind") await page.mouse.wheel(0, -250);
-    else if (["fast","mobile","landscape"].includes(name)) {
-      const delta = await hero.evaluate(node => {
-        const r = node.getBoundingClientRect(), top = document.querySelector(".site-header").offsetHeight;
-        return Math.round(r.top - top + .51 * (r.height - innerHeight + top));
+    else if (["fast", "mobile", "landscape"].includes(name)) {
+      const delta = await hero.evaluate((node) => {
+        const r = node.getBoundingClientRect(),
+          top = document.querySelector(".site-header").offsetHeight;
+        return Math.round(r.top - top + 0.51 * (r.height - innerHeight + top));
       });
       await page.mouse.wheel(0, delta);
-    }
-    else if (name !== "restored")
+    } else if (name !== "restored")
       await page.mouse.wheel(0, Math.round(height * 0.17));
     await ready(page);
     const first = await state(page);
@@ -232,6 +246,49 @@ async function scenario(
       expect(first.progress, name).toBeCloseTo(0.51, 2);
     await page.waitForTimeout(100);
     const log = await trace(page);
+    if (name === "fresh" || name === "mobile" || name === "landscape") {
+      const scrollStart = await page.evaluate(() => performance.now());
+      await move(page, 0);
+      await page.evaluate(async () => {
+        const el = document.querySelector("[data-rainaldi]"),
+          r = el.getBoundingClientRect();
+        const top = document.querySelector(".site-header").offsetHeight;
+        const origin = r.top + scrollY - top,
+          distance = r.height - innerHeight + top;
+        let start;
+        await new Promise((resolve) => {
+          function step(time) {
+            start ??= time;
+            const p = Math.min(1, (time - start) / 5500);
+            scrollTo({ top: origin + p * distance, behavior: "instant" });
+            if (p < 1) requestAnimationFrame(step);
+            else resolve();
+          }
+          requestAnimationFrame(step);
+        });
+      });
+      const afterScroll = await trace(page);
+      const intervals = afterScroll.samples
+        .filter((s) => s.t >= scrollStart)
+        .map((s) => s.t)
+        .map((stamp, i, all) => stamp - all[i - 1])
+        .slice(1)
+        .sort((a, b) => a - b);
+      log.steady = {
+        p95: intervals[Math.floor(intervals.length * 0.95)],
+        max: intervals.at(-1),
+        tasks: afterScroll.tasks.filter(([start]) => start >= scrollStart),
+        lateGpu: Object.fromEntries(
+          Object.entries(afterScroll.renderer.gpu).map(([name, value]) => [
+            name,
+            {
+              count: value.count - (log.renderer.gpu[name]?.count ?? 0),
+              duration: value.ms - (log.renderer.gpu[name]?.ms ?? 0),
+            },
+          ]),
+        ),
+      };
+    }
     const blanks = log.samples.filter(
       (s) =>
         s.status === "loading" && s.raw > 0.035 && s.poster === 0 && !s.frame,
@@ -265,22 +322,37 @@ async function scenario(
   }
 }
 
-async function film(name, back = false) {
+async function film(name, cinematic = false) {
   const context = await browser.newContext({
     viewport: { width: 1280, height: 800 },
     recordVideo: { dir: out, size: { width: 1280, height: 800 } },
   });
-  await context.addInitScript(observe);
+  await context.addInitScript(() => {
+    if (window !== top) return;
+    const log = (window.rainaldiFilm = { positions: [] });
+    window.addEventListener("wheel", () => (log.input ??= performance.now()), {
+      passive: true,
+    });
+    window.addEventListener(
+      "scroll",
+      () => log.positions.push([performance.now(), scrollY]),
+      { passive: true },
+    );
+    window.addEventListener("message", (e) => {
+      if (e.data?.channel === "rainaldi" && e.data.type === "ready")
+        log.firstReady ??= performance.now();
+    });
+  });
   const page = await context.newPage();
   const cdp = await context.newCDPSession(page);
   await cdp.send("Network.enable");
   await cdp.send("Network.setCacheDisabled", { cacheDisabled: true });
-  await page.goto(url, { waitUntil: "commit" });
-  if (back) {
+  await page.goto(base, { waitUntil: "commit" });
+  if (cinematic) {
     await ready(page);
-    await at(page, 1);
+    await page.evaluate(() => document.fonts.ready);
   } else {
-    // Reload from the origin before any scroll. The film includes the actual reload.
+    // The first input in this context occurs immediately after the cold reload.
     await page.locator("[data-rainaldi]").waitFor({ state: "attached" });
     await page.reload({ waitUntil: "commit" });
     await page.locator("[data-rainaldi]").waitFor({ state: "attached" });
@@ -294,22 +366,35 @@ async function film(name, back = false) {
     );
   });
   const start = Date.now();
-  for (let n = 0; n < Math.ceil(distance / 18); n++) {
-    await page.mouse.wheel(0, back ? -18 : 18);
-    await page.waitForTimeout(54);
-  }
+  const sweep = async (direction) => {
+    for (let n = 0; n < Math.ceil(distance / 18); n++) {
+      await page.mouse.wheel(0, direction * 18);
+      await page.waitForTimeout(54);
+    }
+  };
+  await sweep(1);
+  const forwardMs = Date.now() - start;
   await ready(page);
   await page.waitForTimeout(300);
-  const log = await trace(page);
-  const firstReady = log.messages.find((m) => m[1] === "ready")?.[0];
-  if (!back) expect(log.input).toBeLessThan(firstReady);
+  if (cinematic) {
+    await sweep(-1);
+    await page.waitForTimeout(450);
+  }
+  const log = await page.evaluate(() => window.rainaldiFilm);
+  const firstReady = log.firstReady;
+  if (!cinematic) expect(log.input).toBeLessThan(firstReady);
+  expect(Math.max(...log.positions.map(([, y]) => y))).toBeGreaterThanOrEqual(
+    distance - 2,
+  );
+  if (cinematic) expect(log.positions.at(-1)[1]).toBeLessThanOrEqual(2);
   results.push({
     film: name,
     distance,
     ms: Date.now() - start,
+    forwardMs,
     input: log.input,
     firstReady,
-    samples: log.samples,
+    positions: log.positions,
   });
   const video = page.video();
   await context.close();
@@ -324,6 +409,42 @@ async function plates() {
     style:
       "[data-mode=editorial] figure ~ div,[data-mode=editorial] nav,.preview-note{visibility:hidden!important}",
   };
+  const artwork = async () =>
+    sharp(await page.screenshot(strip))
+      .extract({ left: 340, top: 255, width: 780, height: 410 })
+      .resize(160, 90)
+      .removeAlpha()
+      .raw()
+      .toBuffer();
+  const previews = new Map();
+  if (!before) {
+    const gate = Promise.withResolvers();
+    await page.route("**/construction.glb", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
+    await page.goto(url, { waitUntil: "commit" });
+    const stripElement = page.locator("[data-scroll-preview]");
+    await stripElement.evaluate(async (el) => {
+      const image = new Image();
+      image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+      await image.decode();
+    });
+    for (const p of points) {
+      await move(page, p);
+      await page.evaluate(async () => {
+        await new Promise(requestAnimationFrame);
+        await new Promise(requestAnimationFrame);
+      });
+      await page.screenshot({
+        path: join(out, "cold-" + Math.round(100 * p) + ".jpg"),
+      });
+      previews.set(p, await artwork());
+    }
+    gate.resolve();
+    await ready(page);
+    await page.unroute("**/construction.glb");
+  }
   for (const pass of ["first", "reverse", "second"]) {
     if (pass !== "reverse") {
       await page.goto(url, { waitUntil: "commit" });
@@ -339,16 +460,22 @@ async function plates() {
       expect(labels.filter((v) => v > 0.1).length).toBeLessThanOrEqual(1);
       const path = join(out, pass + "-" + Math.round(100 * p) + ".jpg");
       await page.screenshot({ path });
-      const pixels = await sharp(await page.screenshot(strip))
-        .extract({ left: 340, top: 255, width: 780, height: 410 })
-        .resize(160, 90)
-        .removeAlpha()
-        .raw()
-        .toBuffer();
+      const pixels = await artwork();
       const visible = current.groups.filter((g) => g.visible).length;
-      expect(visible).toBe([2,4,6,10,15,18,18][points.indexOf(p)]);
-      if (pass === "first") poses.set(p, { current, pixels });
-      else {
+      expect(visible).toBe([2, 4, 6, 10, 15, 18, 18][points.indexOf(p)]);
+      if (pass === "first") {
+        poses.set(p, { current, pixels });
+        if (previews.has(p)) {
+          const reference = previews.get(p);
+          const mae =
+            pixels.reduce(
+              (sum, value, i) => sum + Math.abs(value - reference[i]),
+              0,
+            ) / pixels.length;
+          results.push({ plate: p, groups: visible, previewRgbError: mae });
+          expect(mae, "anteprima privata al " + p).toBeLessThan(11);
+        }
+      } else {
         expect(current).toEqual(poses.get(p).current);
         const ref = poses.get(p).pixels;
         const mae =
@@ -360,25 +487,27 @@ async function plates() {
   await page.close();
 }
 try {
-  for (const name of [
-    "fresh",
-    "reload",
-    "wait",
-    "restored",
-    "fast",
-    "rewind",
-    "return",
-    "warm",
-    "fresh",
-    "reload",
-  ])
-    await scenario(name);
-  await scenario("fast", { throttle: true });
-  await scenario("mobile", { width: 375, height: 812 });
-  await scenario("landscape", { width: 667, height: 320 });
-  await plates();
+  if (!process.argv.includes("--videos")) {
+    for (const name of [
+      "fresh",
+      "reload",
+      "wait",
+      "restored",
+      "fast",
+      "rewind",
+      "return",
+      "warm",
+      "fresh",
+      "reload",
+    ])
+      await scenario(name);
+    await scenario("fast", { throttle: true });
+    await scenario("mobile", { width: 375, height: 812 });
+    await scenario("landscape", { width: 667, height: 320 });
+    await plates();
+  }
   await film("primo-scroll");
-  await film("inverso", true);
+  await film("cinematica", true);
 } finally {
   await writeFile(join(out, "trace.json"), JSON.stringify(results, null, 2));
   await browser.close();

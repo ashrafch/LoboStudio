@@ -132,6 +132,15 @@ for (const viewport of [
       });
       await page.goto("/?heroDebug=1", { waitUntil: "commit" });
       const hero = page.locator("[data-mode=editorial]");
+      // Input starts as soon as the styled sticky sequence exists. The GLB is
+      // still held. Before the stylesheet arrives, its scroll distance is zero.
+      await expect
+        .poll(() =>
+          hero.evaluate(
+            (el) => el.getBoundingClientRect().height > innerHeight,
+          ),
+        )
+        .toBe(true);
       const move = async (p: number) =>
         hero.evaluate((node, p) => {
           const top =

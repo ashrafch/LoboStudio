@@ -1,5 +1,9 @@
 # Prossimi passi
 
+## Rainaldi 7.1 · Revisione su dispositivi
+
+Aprire la Home su Safari/iOS, un telefono Android fisico e un portatile con trackpad. Ricaricare da cache fredda, iniziare a scorrere appena compare la testata, fermarsi al prospetto, ruotare lo schermo e tornare al lotto. Confrontare con il video Chrome e registrare il massimo intervallo percepito prima del primo frame. Ripetere su rete cellulare. [Home Docker](http://127.0.0.1:3080/) · [Prove 7.1](3d-hero/SCROLL_SYNCHRONIZATION_AUDIT.md)
+
 ## LoboStudio 7.0 · Revisione locale
 
 Collaudare la 7.0 da Safari/iOS, telefono fisico, rete mobile e trackpad. Registrare risultato e ambiente per ogni passo e far verificare allo studio contenuti, diritti, recapiti e documenti legali prima di ogni rilascio. Il dominio e l’origine canonica verranno impostati durante la fase di pubblicazione autorizzata. [Checklist e rollback](quality/RELEASE_CHECKLIST.md) · [SEO tecnico](quality/SEO_READINESS_V7.md)
