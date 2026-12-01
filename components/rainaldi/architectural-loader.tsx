@@ -1,6 +1,6 @@
 "use client";
 
-import { useId } from "react";
+import { useId, useLayoutEffect, useRef } from "react";
 import { AnimatePresence, usePresenceData } from "motion/react";
 import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
@@ -19,7 +19,51 @@ const loadingPhases = {
   ready: [1, "Esperienza pronta"],
 } as const satisfies Record<LoadingPhase, readonly [number, string]>;
 
-function Plate({ phase }: { phase: LoadingPhase }) {
+function isolatePage(overlay: HTMLElement) {
+  const previous = document.activeElement;
+  const isolated: HTMLElement[] = [];
+
+  // Keep the document scrollable while removing background hit and focus targets.
+  for (
+    let branch: HTMLElement | null = overlay;
+    branch && branch !== document.body;
+    branch = branch.parentElement
+  ) {
+    for (const sibling of branch.parentElement?.children ?? []) {
+      if (
+        sibling instanceof HTMLElement &&
+        sibling !== branch &&
+        !sibling.matches("script, style, link, template") &&
+        !sibling.inert
+      ) {
+        sibling.inert = true;
+        isolated.push(sibling);
+      }
+    }
+  }
+  overlay.focus({ preventScroll: true });
+
+  return () => {
+    for (const sibling of isolated) sibling.inert = false;
+    if (
+      previous instanceof HTMLElement &&
+      previous !== document.body &&
+      previous.isConnected &&
+      (document.activeElement === overlay ||
+        document.activeElement === document.body)
+    )
+      previous.focus({ preventScroll: true });
+  };
+}
+
+function Plate({
+  phase,
+  skipWithReducedMotion,
+}: {
+  phase: LoadingPhase;
+  skipWithReducedMotion: boolean;
+}) {
+  const root = useRef<HTMLDivElement>(null);
   const shape = useId();
   const complete = usePresenceData() === true;
   const reduced = useReducedPreference();
@@ -27,14 +71,48 @@ function Plate({ phase }: { phase: LoadingPhase }) {
   const [top, bottom] = loboMarkVerticalBounds;
   const cutoff = fill === 1 ? 0 : ((bottom - (bottom - top) * fill) * 100) / 96;
 
+  useLayoutEffect(() => {
+    const overlay = root.current;
+    if (!overlay) return;
+    const preference = matchMedia("(prefers-reduced-motion: reduce)");
+    if (!skipWithReducedMotion) return isolatePage(overlay);
+
+    let release: (() => void) | undefined;
+    function sync() {
+      if (preference.matches) {
+        release?.();
+        release = undefined;
+      } else if (overlay && !release) {
+        release = isolatePage(overlay);
+      }
+    }
+    sync();
+    preference.addEventListener("change", sync);
+    return () => {
+      preference.removeEventListener("change", sync);
+      release?.();
+    };
+  }, [skipWithReducedMotion]);
+
   return (
     <m.div
-      className={styles.loader}
+      ref={root}
+      className={
+        skipWithReducedMotion
+          ? `${styles.loader} ${styles.skipWithReducedMotion}`
+          : styles.loader
+      }
       data-architectural-loader=""
       data-phase={complete ? "ready" : phase}
+      role="region"
+      aria-label="Caricamento Rainaldi"
+      tabIndex={-1}
       initial={false}
       exit={{ opacity: 0 }}
-      transition={{ duration: reduced ? 0 : 0.22, ease: "easeOut" }}
+      transition={{
+        duration: reduced ? 0 : complete ? 0.62 : 0.18,
+        ease: [0.25, 0.5, 0.3, 1],
+      }}
     >
       <div className={styles.content}>
         <div className={styles.mark} aria-hidden="true">
@@ -55,7 +133,16 @@ function Plate({ phase }: { phase: LoadingPhase }) {
             <use href={"#" + shape} />
           </m.svg>
         </div>
-        <p role="status">{status}</p>
+        <div className={styles.caption}>
+          <div className={styles.measure} aria-hidden="true">
+            <m.span
+              initial={false}
+              animate={{ scaleX: fill }}
+              transition={{ duration: reduced ? 0 : 0.17, ease: "easeOut" }}
+            />
+          </div>
+          <p role="status">{status}</p>
+        </div>
       </div>
     </m.div>
   );
@@ -64,13 +151,21 @@ function Plate({ phase }: { phase: LoadingPhase }) {
 export function ArchitecturalLoader({
   phase,
   visible,
+  skipWithReducedMotion = false,
 }: {
   phase: LoadingPhase;
   visible: boolean;
+  skipWithReducedMotion?: boolean;
 }) {
   return (
     <AnimatePresence initial={false} custom={phase === "ready"}>
-      {visible && <Plate phase={phase} key="loading" />}
+      {visible && (
+        <Plate
+          phase={phase}
+          skipWithReducedMotion={skipWithReducedMotion}
+          key="loading"
+        />
+      )}
     </AnimatePresence>
   );
 }

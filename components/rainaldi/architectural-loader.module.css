@@ -1,34 +1,70 @@
 .loader {
-  position: absolute;
+  position: fixed;
   inset: 0;
+  z-index: 20;
   display: grid;
   place-items: center;
-  container-type: size;
+  padding-block: max(
+    env(safe-area-inset-top, 0px),
+    env(safe-area-inset-bottom, 0px)
+  );
+  padding-inline: max(
+    env(safe-area-inset-left, 0px),
+    env(safe-area-inset-right, 0px)
+  );
   background: linear-gradient(
-    155deg,
-    var(--paper, #f6f3ea) 18%,
-    var(--stone, #e6e1d6)
+    154deg,
+    rgb(249 247 239 / 0.96) 6%,
+    rgb(246 243 234 / 0.94) 47%,
+    rgb(230 225 214 / 0.92) 100%
   );
   color: #535650;
-  pointer-events: none;
+  touch-action: pan-y pinch-zoom;
+}
+.loader:focus {
+  outline: none;
 }
 .content {
+  position: relative;
+}
+.caption {
+  position: absolute;
+  inset-block-start: calc(100% + clamp(0.8rem, 3svh, 2rem));
+  left: 50%;
+  transform: translateX(-50%);
+  inline-size: min(22rem, calc(100vw - 2rem));
   display: grid;
   justify-items: center;
-  gap: clamp(0.55rem, 2.4cqh, 1.25rem);
-  inline-size: min(22rem, calc(100% - 2rem));
+  gap: clamp(0.4rem, 1.4svh, 0.8rem);
   text-align: center;
 }
-.content p {
+.caption p {
   margin: 0;
   inline-size: 100%;
-  font-size: clamp(0.78rem, 1.1vw, 0.95rem);
-  font-weight: 580;
+  font-size: clamp(0.78rem, 0.9vw, 0.98rem);
+  font-weight: 570;
+  letter-spacing: 0.025em;
+}
+.measure {
+  inline-size: clamp(3rem, 6vw, 5rem);
+  block-size: 1px;
+  background-color: #b7ad9e;
+}
+.measure span {
+  display: block;
+  block-size: 100%;
+  transform-origin: left center;
+  background-color: var(--ink, #252622);
 }
 .mark {
-  height: clamp(3.35rem, 21cqh, 8.25rem);
+  height: clamp(4.5rem, 28svh, 15rem);
   aspect-ratio: 62 / 96;
   position: relative;
+}
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .skipWithReducedMotion {
+    display: none;
+  }
 }
 .loader .mark svg {
   display: block;

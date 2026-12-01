@@ -1,8 +1,14 @@
 # Rainaldi · Handoff
 
+## Rainaldi 7.3
+
+La 3080 serve il velo fullscreen avorio e pietra. Il marchio originale e la riga di avanzamento seguono il protocollo di readiness della 7.2. La dissolvenza parte dal primo frame verificato e lo scroll continua a guidare il modello. Oltre la Hero il velo libera il resto della Home anche durante l’attesa del modello. In Explorer il caricamento parte su richiesta e restituisce il focus al comando. [Home](http://127.0.0.1:3080/) · [Explorer](http://127.0.0.1:3080/esplora/rainaldi) · [Misure e rollback](ARCHITECTURAL_LOADER_V73.md)
+
+[Schermata fullscreen](../../assets/3d-building/processed/home/v73/loader-1440-model-downloaded.png) · [Primo avvio](../../assets/3d-building/processed/home/v73/primo-caricamento.webm) · [GLB ritardato e transizione al 40%](../../assets/3d-building/processed/home/v73/transizione.webm)
+
 ## Rainaldi 7.2
 
-Il caricatore a tappe su avorio usa il vettoriale derivato dal marchio della navbar. La 3080 serve la Home con revisione `scroll-72` e l’Explorer con revisione `orbit-2`. Al disegno verificato la tavola si dissolve sul canvas e il poster viene smontato. [Home](http://127.0.0.1:3080/) · [Explorer](http://127.0.0.1:3080/esplora/rainaldi) · [Audit e rollback](ARCHITECTURAL_LOADER_V72.md)
+Il caricatore in tavola usa il vettoriale derivato dal marchio della navbar. Le revisioni del frame sono `scroll-72` in Home e `orbit-2` nell’Explorer. Al disegno verificato la tavola si dissolve sul canvas e il poster viene smontato. [Audit e rollback](ARCHITECTURAL_LOADER_V72.md)
 
 [Caricamento a cache fredda](../../assets/3d-building/processed/home/v72/after/primo-caricamento.webm) · [Transizione con rete e CPU emulati](../../assets/3d-building/processed/home/v72/after/transizione.webm) · [Fasi del marchio](../../assets/3d-building/processed/home/v72/after/avanzamento-logo.jpg)
 

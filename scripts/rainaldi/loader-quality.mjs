@@ -4,7 +4,9 @@ import { join } from "node:path";
 import sharp from "sharp";
 const baseline = process.argv.includes("--before");
 const label = process.env.RAINALDI_QA_LABEL ?? (baseline ? "before" : "after");
-const out = join("assets/3d-building/processed/home/v72", label);
+const out = join("assets/3d-building/processed/home/v73", label);
+const blur = process.argv.includes("--blur");
+const selection = process.env.RAINALDI_QA_CASES?.split(",");
 await mkdir(out, { recursive: true });
 const browser = await chromium.launch({
   channel: "chrome",
@@ -69,6 +71,10 @@ async function inspect(page) {
       scroll: scrollY,
       loader:
         el.querySelector("[data-architectural-loader]")?.textContent ?? null,
+      backdrop:
+        el.querySelector("[data-architectural-loader]") &&
+        getComputedStyle(el.querySelector("[data-architectural-loader]"))
+          .backdropFilter,
       poster: el.querySelector("picture img")?.currentSrc,
       strip: strip
         ? [
@@ -101,6 +107,7 @@ const cases = [
   ["cold-immediate", 1440, 900],
   ["cold-wait", 1440, 900],
   ["warm-reload", 1440, 900],
+  ["mid-reload", 1440, 900],
   ["slow-glb", 1440, 900],
   ["mobile", 375, 812],
   ["landscape", 667, 320],
@@ -108,12 +115,27 @@ const cases = [
 ];
 try {
   for (const [name, width, height] of cases) {
+    if (selection && !selection.includes(name)) continue;
     const context = await browser.newContext({
       viewport: { width, height },
       deviceScaleFactor: width === 375 ? 2 : 1,
       hasTouch: width < 800,
     });
     await context.addInitScript(instrumentation);
+    if (blur)
+      await context.addInitScript(() => {
+        if (window !== top) return;
+        addEventListener(
+          "DOMContentLoaded",
+          () => {
+            const style = document.createElement("style");
+            style.textContent =
+              "[data-architectural-loader] { backdrop-filter: blur(6px) }";
+            document.head.append(style);
+          },
+          { once: true },
+        );
+      });
     const page = await context.newPage(),
       cdp = await context.newCDPSession(page);
     await cdp.send("Network.enable");
@@ -147,8 +169,10 @@ try {
       });
     const url = base + "/?heroDebug=1";
     await page.goto(url, { waitUntil: "commit" });
-    if (name === "warm-reload") {
+    if (name === "warm-reload" || name === "mid-reload") {
       await ready();
+      await expect(hero.locator("[data-architectural-loader]")).toHaveCount(0);
+      if (name === "mid-reload") await move(page, 0.4);
       await page.reload({ waitUntil: "commit" });
     }
     await expect
@@ -156,7 +180,8 @@ try {
       .toBe(true);
     if (name === "cold-wait") await ready();
     if (name === "slow-glb") await move(page, 0.4);
-    else await page.mouse.wheel(0, Math.round(height * 0.52));
+    else if (name !== "mid-reload")
+      await page.mouse.wheel(0, Math.round(height * 0.52));
     await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(0);
     if (name === "cold-wait")
       await expect
@@ -178,6 +203,12 @@ try {
     gate.resolve();
     await ready();
     const first = await inspect(page);
+    if (name === "slow-glb" || name === "mid-reload") {
+      expect(first.draw.progress).toBeCloseTo(0.4, 2);
+      expect(first.draw.groups.filter((group) => group.visible)).toHaveLength(
+        10,
+      );
+    }
     await expect(hero.locator("[data-architectural-loader]")).toHaveCount(0);
     await screenshot(page, name + "-first");
     const settled = await inspect(page);

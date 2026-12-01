@@ -45,16 +45,6 @@
   view-timeline: --rainaldi-sequence block;
   view-timeline-inset: var(--top) 0px;
 }
-.loadingPlate {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-}
-@media (scripting: none), (prefers-reduced-motion: reduce) {
-  .loadingPlate {
-    display: none;
-  }
-}
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
   .sequence:not([data-failed]) .scene > picture {
     visibility: hidden;

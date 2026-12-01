@@ -57,6 +57,9 @@ async function open(page, mode = featureMode) {
   await expect(hero(page)).toHaveAttribute("data-rainaldi", "ready", {
     timeout: 40000,
   });
+  await expect(hero(page).locator("[data-architectural-loader]")).toHaveCount(
+    0,
+  );
   await page.evaluate(() => document.fonts.ready);
 }
 async function scroll(page, p) {
@@ -342,6 +345,9 @@ try {
         });
       if (reason !== "no-js")
         await expect(hero(page)).toHaveAttribute("data-rainaldi", "static");
+      await expect(
+        hero(page).locator("[data-architectural-loader]"),
+      ).toBeHidden();
       await expect(hero(page).locator("iframe")).toHaveCount(0);
       await expect
         .poll(() =>

@@ -4,7 +4,7 @@ import { join } from "node:path";
 import { AxeBuilder } from "@axe-core/playwright";
 import sharp from "sharp";
 const base = "http://127.0.0.1:3080";
-const out = "assets/3d-building/processed/home/v72/after";
+const out = "assets/3d-building/processed/home/v73";
 const browser = await chromium.launch({
   channel: "chrome",
   args: ["--enable-unsafe-swiftshader"],
@@ -32,6 +32,13 @@ async function reviewPlates() {
     await page.goto(base);
     const loader = page.locator("[data-architectural-loader]");
     await expect(loader).toBeVisible();
+    expect(await loader.boundingBox()).toEqual({ x: 0, y: 0, width, height });
+    const mark = await loader.locator("svg").first().boundingBox();
+    expect(mark.x + mark.width / 2).toBeCloseTo(width / 2, 0);
+    expect(mark.y + mark.height / 2).toBeCloseTo(height / 2, 0);
+    expect(mark.width / mark.height).toBeCloseTo(62 / 96, 2);
+    const status = await loader.getByRole("status").boundingBox();
+    expect(status.y + status.height).toBeLessThan(height);
     const frame = await page
       .locator("[data-mode=editorial] iframe")
       .elementHandle();
@@ -83,8 +90,8 @@ async function reviewPlates() {
       if (width === 1440)
         tiles.push(
           await sharp(screen)
-            .extract({ left: 570, top: 330, width: 300, height: 310 })
-            .resize(240, 248)
+            .extract({ left: 570, top: 300, width: 300, height: 365 })
+            .resize(240, 292)
             .png()
             .toBuffer(),
         );
@@ -96,11 +103,37 @@ async function reviewPlates() {
     await context.close();
   }
   await sharp({
-    create: { width: 1200, height: 248, channels: 3, background: "#f6f3ea" },
+    create: { width: 1200, height: 292, channels: 3, background: "#f6f3ea" },
   })
     .composite(tiles.map((input, i) => ({ input, left: 240 * i, top: 0 })))
     .jpeg({ quality: 90 })
     .toFile(join(out, "avanzamento-logo.jpg"));
+  const explorer = await browser.newPage({
+    viewport: { width: 1440, height: 900 },
+  });
+  const glb = Promise.withResolvers();
+  await explorer.route("**/construction.glb", async (route) => {
+    await glb.promise;
+    await route.continue();
+  });
+  await explorer.goto(base + "/esplora/rainaldi");
+  await explorer.getByRole("button", { name: "Avvia il modello 3D" }).click();
+  const viewer = explorer.locator("[data-viewer]");
+  const veil = viewer.locator("[data-architectural-loader]");
+  await expect(veil).toHaveAttribute("data-phase", "listening");
+  expect(await veil.boundingBox()).toEqual({
+    x: 0,
+    y: 0,
+    width: 1440,
+    height: 900,
+  });
+  await explorer.screenshot({ path: join(out, "explorer-fullscreen.png") });
+  glb.resolve();
+  await expect(viewer).toHaveAttribute("data-viewer", "ready", {
+    timeout: 35000,
+  });
+  await expect(veil).toHaveCount(0);
+  await explorer.close();
 }
 async function record(name, throttled) {
   const viewport = { width: 1280, height: 800 };
@@ -135,6 +168,12 @@ async function record(name, throttled) {
     });
   }
   const hero = page.locator("[data-mode=editorial]");
+  const gate = Promise.withResolvers();
+  if (throttled)
+    await page.route("**/construction.glb", async (route) => {
+      await gate.promise;
+      await route.continue();
+    });
   await page.goto(base + "/?heroDebug=1", { waitUntil: "commit" });
   await expect
     .poll(() => hero.evaluate((el) => el.offsetHeight > innerHeight))
@@ -155,6 +194,11 @@ async function record(name, throttled) {
       preventFling: true,
     });
   await gesture(-Math.round(distance * 0.4));
+  if (throttled) {
+    await expect(hero.locator("[data-architectural-loader]")).toBeVisible();
+    await page.screenshot({ path: join(out, "glb-ritardato-40.png") });
+  }
+  gate.resolve();
   await expect(hero).toHaveAttribute("data-rainaldi", "ready", {
     timeout: 55000,
   });
@@ -164,6 +208,8 @@ async function record(name, throttled) {
     JSON.parse(c.dataset.rainaldiFrame),
   );
   expect(sample.groups.filter((g) => g.visible)).toHaveLength(10);
+  if (!throttled)
+    await page.screenshot({ path: join(out, "frame-nitido.png") });
   if (throttled) await cdp.send("Emulation.setCPUThrottlingRate", { rate: 1 });
   await gesture(-Math.round(distance * 0.6));
   await gesture(distance);

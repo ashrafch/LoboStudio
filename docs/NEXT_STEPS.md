@@ -1,5 +1,9 @@
 # Prossimi passi
 
+## Rainaldi 7.3 · Revisione su dispositivi
+
+Verificare il velo a cache fredda su Safari/iOS, Android fisico, trackpad e rete cellulare. In verticale e landscape, scorrere durante il caricamento e confrontare il primo frame con i video Chrome. Provare l’apertura e il rientro di focus nell’Explorer. Annotare se il picco di avvio è percepibile sul dispositivo reale. [Home Docker](http://127.0.0.1:3080/) · [Evidenze 7.3](3d-hero/ARCHITECTURAL_LOADER_V73.md)
+
 ## Rainaldi 7.2 · Revisione su dispositivi
 
 Ripetere su Safari/iOS, Android fisico, trackpad e rete cellulare il primo scroll a cache fredda fino alle logge. Confrontare progressione del marchio, leggibilità della prima posa, inversione e intervalli anomali vicino al primo disegno. Nell’Explorer avviare il modello dopo il poster e verificare il ritorno alla Home. [Home Docker](http://127.0.0.1:3080/) · [Misure ed evidenze](3d-hero/ARCHITECTURAL_LOADER_V72.md)

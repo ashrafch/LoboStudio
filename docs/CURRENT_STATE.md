@@ -1,5 +1,11 @@
 # Stato corrente
 
+## Rainaldi 7.3
+
+La preview Docker 3080 presenta il velo fullscreen in Home e all’avvio del modello nell’Explorer. Se si supera la Hero durante l’attesa, il velo libera il carosello e il resto della pagina. Con il GLB trattenuto al 40%, il primo frame verificato presenta dieci gruppi. Nei tre avvii desktop freddi il frame valido passa da 2,62 a 2,75 s di mediana. Il P95 a scena attiva è circa 17 ms e resta un picco isolato all’avvio. [Audit, video e rollback](3d-hero/ARCHITECTURAL_LOADER_V73.md)
+
+Passano 35 E2E, 8 test unitari, lint, TypeScript, la build del renderer e le build Docker. Sono verificate la navigazione da tastiera, la rotazione dei due video, il retry e la vista statica. Resta il collaudo su Safari/iOS, Android fisico, trackpad e rete cellulare. [Prossimo collaudo](NEXT_STEPS.md#rainaldi-73--revisione-su-dispositivi)
+
 ## Rainaldi 7.2
 
 M4. Il loader è disponibile sulla 3080 in Home e nell’Explorer. Passano 30 E2E, 7 prove mirate ripetute con la versione finale del marchio, 8 unit test, lint, TypeScript e build Docker. Registrati primo scroll a cache fredda e passaggio al canvas al 40%. Gli intervalli a scena attiva e i picchi residui di avvio sono misurati nell’audit. [Video, prestazioni e rollback](3d-hero/ARCHITECTURAL_LOADER_V72.md#m4--misure-ed-evidenze)

@@ -79,6 +79,7 @@ export function RainaldiCinematicHero({
     listening = useRef(false);
   const reduced = useReducedPreference();
   const [seen, setSeen] = useState(false),
+    [veilDismissed, setVeilDismissed] = useState(false),
     [chapter, setChapter] = useState(0);
   const visible = useRef(false),
     last = useRef(0),
@@ -136,7 +137,7 @@ export function RainaldiCinematicHero({
       if (e.isIntersecting) {
         setSeen(true);
         sync();
-      }
+      } else if (editorial) setVeilDismissed(true);
     });
     if (host.current) {
       const rect = host.current.getBoundingClientRect();
@@ -152,7 +153,7 @@ export function RainaldiCinematicHero({
       q.removeEventListener("change", sync);
       document.removeEventListener("visibilitychange", sync);
     };
-  }, [read, send]);
+  }, [editorial, read, send]);
   const motionActive = seen && !reduced && !failed;
   const attach = useCallback(
     (el: EditorialFrameElement | null) => {
@@ -247,11 +248,6 @@ export function RainaldiCinematicHero({
           style={{ opacity: ready ? 1 : 0 }}
         />
       )}
-      {editorial && (
-        <div className={editorialStyles.loadingPlate}>
-          <ArchitecturalLoader phase={phase} visible={!ready && !failed} />
-        </div>
-      )}
     </>
   );
   return (
@@ -290,6 +286,7 @@ export function RainaldiCinematicHero({
                     host.current
                       ?.querySelector<HTMLAnchorElement>("nav a")
                       ?.focus({ preventScroll: true });
+                    setVeilDismissed(false);
                     retry();
                   }}
                 >
@@ -347,6 +344,13 @@ export function RainaldiCinematicHero({
             </div>
           </div>
         </div>
+      )}
+      {editorial && (
+        <ArchitecturalLoader
+          phase={phase}
+          visible={!veilDismissed && !ready && !failed}
+          skipWithReducedMotion
+        />
       )}
     </section>
   );
