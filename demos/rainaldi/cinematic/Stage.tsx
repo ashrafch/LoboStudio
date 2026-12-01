@@ -19,6 +19,7 @@ import type { MotionValue } from "motion/react";
 import { pose } from "./path";
 
 type Props = {
+  verifyFrame?: boolean;
   readProgress?: () => number;
   mark?: (phase: string) => void;
   environment?: React.ReactNode;
@@ -55,6 +56,7 @@ export function preloadBuilding(url: string) {
 }
 function Model({
   progress,
+  verifyFrame,
   readProgress,
   mark,
   onReady,
@@ -81,7 +83,7 @@ function Model({
     modelDrew = useRef(false),
     slow = useRef(0);
   useLayoutEffect(() => {
-    if (!readProgress || ready.current) return;
+    if (!verifyFrame || ready.current) return;
     mark?.("scene-initialized");
     const activeContext = gl.getContext();
     if (!(activeContext instanceof WebGL2RenderingContext)) return onFailure();
@@ -125,7 +127,7 @@ function Model({
       if (fence) context.deleteSync(fence);
       unsubscribe();
     };
-  }, [gl, invalidate, readProgress, mark, onReady, onFailure]);
+  }, [gl, invalidate, verifyFrame, mark, onReady, onFailure]);
   useLayoutEffect(() => {
     scene.traverse((o) => {
       if (o instanceof Mesh) {
@@ -159,8 +161,19 @@ function Model({
       world.fog.far = world.fog.near + 64;
     }
     inspect?.(gl.domElement, scene, camera as PerspectiveCamera, p);
-    if (readProgress && !ready.current) modelDrew.current = true;
-    if (!readProgress && !ready.current) {
+    if (verifyFrame && !ready.current) {
+      const { domElement: canvas } = gl;
+      const context = gl.getContext();
+      const ratio = gl.getPixelRatio();
+      modelDrew.current =
+        size.width > 0 &&
+        size.height > 0 &&
+        Math.abs(canvas.clientWidth - size.width) <= 1 &&
+        Math.abs(canvas.clientHeight - size.height) <= 1 &&
+        Math.abs(context.drawingBufferWidth - size.width * ratio) <= 1 &&
+        Math.abs(context.drawingBufferHeight - size.height * ratio) <= 1;
+    }
+    if (!verifyFrame && !ready.current) {
       ready.current = true;
       onReady();
     }

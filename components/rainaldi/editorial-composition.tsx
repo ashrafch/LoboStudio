@@ -61,6 +61,7 @@ export function EditorialComposition({
   intro,
   cta,
   scene,
+  recovery,
 }: {
   chapter: number;
   progress: MotionValue<number>;
@@ -69,6 +70,7 @@ export function EditorialComposition({
   intro: string;
   cta: string;
   scene: ReactNode;
+  recovery?: ReactNode;
 }) {
   const active = still ? 0 : chapter;
   const dusk = useTransform(progress, [0, 0.6, 0.82, 1], [0, 0.18, 0.36, 1]);
@@ -124,6 +126,7 @@ export function EditorialComposition({
           )}
         </nav>
       </div>
+      {recovery}
       <details className={styles.notes}>
         <summary>Le fasi del progetto</summary>
         <ol>

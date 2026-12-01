@@ -1,5 +1,9 @@
 # Stato corrente
 
+## Rainaldi 7.2
+
+M1–M3. Chrome identifica il foglio WebP ingrandito come origine dello sgranato. La Home 3080 e il viewer condividono il loader a tappe e il controllo del primo buffer WebGL. I test mirati verificano GLB ritardato al 40%, riavvolgimento, resize, riuso con movimento ridotto e nuovo tentativo dopo un errore. [Diagnosi e segnali](3d-hero/ARCHITECTURAL_LOADER_V72.md)
+
 ## Rainaldi 7.1
 
 M3. Preview Docker 3080 in salute. Superati lint, TypeScript, build renderer, build Docker preview e standalone, otto unit test e 28 E2E. Chrome conferma che il primo scroll a cache fredda resta visibile durante il caricamento e rientra al progresso corrente. Verificati fallback, resize, riavvolgimento, carosello e ciclo Home → Explorer → Home. Il P95 a scena attiva è 18 ms. Restano picchi isolati vicino al primo disegno e la prova su Safari/iOS, altro hardware e rete cellulare reale. [Misure, video e rollback](3d-hero/SCROLL_SYNCHRONIZATION_AUDIT.md)

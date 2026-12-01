@@ -27,6 +27,7 @@ import {
 const query = new URLSearchParams(location.search);
 const mode = query.get("mode");
 const orbit = mode === "orbit";
+const verified = orbit || mode === "editorial";
 const revision = orbit
   ? orbitRevision
   : mode === "editorial"
@@ -44,7 +45,6 @@ function latestProgress() {
   const element = window.frameElement as EditorialFrameElement | null;
   return element?.readRainaldiProgress?.() ?? progress.get();
 }
-const markPhase = (phase: string) => performance.mark("rainaldi:" + phase);
 const notify = (type: string) =>
   parent.postMessage(
     { channel: "rainaldi", revision, mode, type },
@@ -53,6 +53,10 @@ const notify = (type: string) =>
 const ready = () => notify("ready");
 const readyNextFrame = () => requestAnimationFrame(ready);
 const failed = () => notify("failed");
+function reportPhase(phase: string) {
+  if (probe) performance.mark("rainaldi:" + phase);
+  if (phase !== "first-valid-frame") notify(phase);
+}
 const immersiveCamera = (
   camera: PerspectiveCamera,
   p: number,
@@ -161,8 +165,34 @@ function Frame() {
       }
     }
     window.addEventListener("message", receive);
+    const modelResource = new URL(modelUrl, location.origin).href;
+    const observeDownload =
+      verified &&
+      typeof PerformanceObserver !== "undefined" &&
+      PerformanceObserver.supportedEntryTypes?.includes("resource");
+    const downloads = observeDownload
+      ? new PerformanceObserver((list) => {
+          if (
+            list.getEntries().some((entry) => {
+              const resource = entry as PerformanceResourceTiming;
+              return (
+                resource.name === modelResource &&
+                resource.decodedBodySize > 0 &&
+                !(resource.responseStatus >= 400)
+              );
+            })
+          ) {
+            reportPhase("model-downloaded");
+            downloads?.disconnect();
+          }
+        })
+      : undefined;
+    downloads?.observe({ type: "resource", buffered: true });
     notify("listening");
-    return () => window.removeEventListener("message", receive);
+    return () => {
+      window.removeEventListener("message", receive);
+      downloads?.disconnect();
+    };
   }, []);
   return compact !== null ? (
     <Boundary>
@@ -178,8 +208,9 @@ function Frame() {
         architecturalLight={immersive || orbit}
         surfaceLighting={immersive || orbit ? reflectSkyInGlass : undefined}
         readProgress={mode === "editorial" ? latestProgress : undefined}
-        mark={probe && mode === "editorial" ? markPhase : undefined}
-        onReady={mode === "editorial" ? ready : readyNextFrame}
+        verifyFrame={verified}
+        mark={verified ? reportPhase : undefined}
+        onReady={verified ? ready : readyNextFrame}
         onFailure={failed}
         modelUrl={modelUrl}
         prepare={

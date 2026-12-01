@@ -1,9 +1,11 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Minus, Plus, RotateCcw } from "lucide-react";
 import { orbitRevision, type OrbitCommand } from "../rainaldi/frame-protocol";
+import { ArchitecturalLoader } from "../rainaldi/architectural-loader";
+import { useRendererLoading } from "../rainaldi/use-renderer-loading";
 import type { ExplorerExterior } from "./manifest";
 import styles from "./explorer.module.css";
 
@@ -22,58 +24,48 @@ export function BuildingViewer({
   exterior: ExplorerExterior;
 }) {
   const iframe = useRef<HTMLIFrameElement>(null);
-  const [state, setState] = useState<"poster" | "loading" | "ready" | "failed">(
-    "poster",
-  );
-  const mounted = state === "loading" || state === "ready";
-
-  useEffect(() => {
-    if (!mounted) return;
-    const narrow = matchMedia("(max-width:800px), (max-height:440px)");
-    const sync = () =>
+  const [started, setStarted] = useState(false);
+  const sync = useCallback(
+    () =>
       iframe.current?.contentWindow?.postMessage(
         {
           channel: "rainaldi",
           mode: "orbit",
           revision: orbitRevision,
           progress: 1,
-          compact: narrow.matches,
+          compact: matchMedia("(max-width:800px), (max-height:440px)").matches,
         },
         location.origin,
-      );
-    const timeout = window.setTimeout(() => setState("failed"), 25000);
-    function receive(event: MessageEvent) {
-      if (
-        event.origin !== location.origin ||
-        event.source !== iframe.current?.contentWindow ||
-        event.data?.channel !== "rainaldi" ||
-        event.data.mode !== "orbit" ||
-        event.data.revision !== orbitRevision
-      )
-        return;
-      switch (event.data.type) {
-        case "listening":
-          sync();
-          break;
-        case "ready":
-          window.clearTimeout(timeout);
-          setState("ready");
-          break;
-        case "failed":
-          window.clearTimeout(timeout);
-          setState("failed");
-          break;
-      }
-    }
-    window.addEventListener("message", receive);
+      ),
+    [],
+  );
+  const { connect, phase, ready, failed, retry } = useRendererLoading(
+    "orbit",
+    orbitRevision,
+    sync,
+  );
+  const attach = useCallback(
+    (element: HTMLIFrameElement | null) => {
+      iframe.current = element;
+      connect(element);
+    },
+    [connect],
+  );
+  const mounted = started && !failed;
+  const state = failed
+    ? "failed"
+    : ready
+      ? "ready"
+      : started
+        ? "loading"
+        : "poster";
+
+  useEffect(() => {
+    if (!mounted) return;
+    const narrow = matchMedia("(max-width:800px), (max-height:440px)");
     narrow.addEventListener("change", sync);
-    sync();
-    return () => {
-      window.clearTimeout(timeout);
-      window.removeEventListener("message", receive);
-      narrow.removeEventListener("change", sync);
-    };
-  }, [mounted]);
+    return () => narrow.removeEventListener("change", sync);
+  }, [mounted, sync]);
 
   const send = (command: OrbitCommand) =>
     iframe.current?.contentWindow?.postMessage(
@@ -90,14 +82,12 @@ export function BuildingViewer({
     <section aria-label={"Visualizzatore 3D · " + title} data-viewer={state}>
       <div className={styles.toolbar}>
         <div>
-          <p role="status">
-            {state === "loading"
-              ? "Caricamento del modello 3D…"
-              : state === "failed"
-                ? "Vista statica. Il modello 3D non è disponibile in questo momento."
-                : state === "ready"
-                  ? "Trascina per ruotare. Usa la rotella o due dita per lo zoom."
-                  : "Vista d’insieme dell’esterno"}
+          <p role={state === "loading" ? undefined : "status"}>
+            {state === "failed"
+              ? "Vista statica. Il modello 3D non è disponibile in questo momento."
+              : state === "ready"
+                ? "Trascina per ruotare. Usa la rotella o due dita per lo zoom."
+                : "Vista d’insieme dell’esterno"}
           </p>
           <noscript>
             <p>Attiva JavaScript per navigare il modello 3D.</p>
@@ -118,7 +108,10 @@ export function BuildingViewer({
             title={state === "ready" ? "Ripristina inquadratura" : undefined}
             onClick={() => {
               if (state === "ready") send("reset");
-              else if (state !== "loading") setState("loading");
+              else if (state !== "loading") {
+                retry();
+                setStarted(true);
+              }
             }}
           >
             {state === "ready" ? (
@@ -157,7 +150,7 @@ export function BuildingViewer({
         )}
         {mounted && (
           <iframe
-            ref={iframe}
+            ref={attach}
             src={exterior.frame}
             title={"Modello tridimensionale navigabile · " + title}
             aria-hidden={state !== "ready"}
@@ -165,6 +158,7 @@ export function BuildingViewer({
             tabIndex={-1}
           />
         )}
+        <ArchitecturalLoader phase={phase} visible={state === "loading"} />
       </div>
     </section>
   );

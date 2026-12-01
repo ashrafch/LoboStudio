@@ -7,6 +7,73 @@ test.skip(
   "Richiede la preview Docker con il modello locale",
 );
 test.use({ reducedMotion: "no-preference" });
+test("La Home offre il poster e permette un nuovo tentativo dopo un errore", async ({
+  page,
+}) => {
+  await page.route("**/construction.glb", (route) => route.abort(), {
+    times: 1,
+  });
+  await page.goto("/");
+  const hero = page.locator("[data-mode=editorial]");
+  await expect(hero).toHaveAttribute("data-rainaldi", "static", {
+    timeout: 30000,
+  });
+  const retry = hero.getByRole("button", { name: "Riprova il modello 3D" });
+  await expect(retry).toBeVisible();
+  await expect(hero.locator("picture")).toHaveCSS("visibility", "visible");
+  await expect(hero.locator("iframe")).toHaveCount(0);
+  await retry.press("Enter");
+  await expect(hero).toHaveAttribute("data-rainaldi", "ready", {
+    timeout: 30000,
+  });
+  await expect(hero.locator("[data-architectural-loader]")).toHaveCount(0);
+  await expect(hero.locator("picture")).toHaveCount(0);
+  await expect(hero.locator("nav a").first()).toBeFocused();
+});
+
+test("Explorer riusa il loader senza animazione con movimento ridotto", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+  const hero = page.locator("[data-mode=editorial]");
+  await expect(hero.locator("[data-architectural-loader]")).toBeHidden();
+  await expect(hero.locator("canvas, iframe")).toHaveCount(0);
+  await page
+    .getByRole("link", { name: /Esplora in 3D/ })
+    .last()
+    .click();
+  await page.getByRole("link", { name: /Esplora Rainaldi/ }).click();
+  let release!: () => void;
+  const hold = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route("**/construction.glb", async (route) => {
+    await hold;
+    await route.continue();
+  });
+  await page.getByRole("button", { name: "Avvia il modello 3D" }).click();
+  const viewer = page.locator("[data-viewer]"),
+    loader = viewer.locator("[data-architectural-loader]");
+  await expect(loader).toHaveAttribute("data-phase", "listening");
+  await expect(loader.locator("svg").last()).toHaveCSS(
+    "clip-path",
+    /^inset\(88%/,
+  );
+  release();
+  await expect(viewer).toHaveAttribute("data-viewer", "ready", {
+    timeout: 30000,
+  });
+  await expect(loader).toHaveCount(0);
+  await expect(viewer.locator("img")).toHaveCount(0);
+  await page
+    .getByRole("navigation", { name: "Percorso" })
+    .getByRole("link", { name: "Home" })
+    .click();
+  await expect(hero).toBeVisible();
+  await expect(hero.locator("iframe")).toHaveCount(0);
+});
+
 test("La Hero conserva lo stesso canvas durante il ridimensionamento", async ({
   page,
 }) => {
@@ -151,7 +218,7 @@ for (const viewport of [
             behavior: "instant",
           });
         }, p);
-      const strip = hero.locator("[data-scroll-preview]");
+      const loader = hero.locator("[data-architectural-loader]");
       // Sample the artwork itself, excluding the typography and sticky header.
       const pixels = async () => {
         const image = await hero.locator("figure").screenshot({
@@ -163,22 +230,15 @@ for (const viewport of [
       const difference = (a: Buffer, b: Buffer) =>
         a.reduce((s, v, i) => s + Math.abs(v - b[i]), 0) / a.length;
       await move(0.51);
-      await expect(hero.locator("[data-scroll-preview-rows]")).toHaveCSS(
-        "opacity",
-        "1",
+      await expect(loader).toHaveAttribute("data-phase", "listening");
+      await expect(loader.getByRole("status")).toHaveText(
+        "Caricamento del modello",
       );
-      // CSS background images are not covered by locator visibility.
-      await strip.evaluate(async (el) => {
-        const image = new Image();
-        image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
-        await image.decode();
-      });
-      const half = await pixels();
+      await expect(hero.locator("picture")).toHaveCSS("visibility", "hidden");
+      await expect(hero.locator("[data-scroll-preview]")).toHaveCount(0);
       await move(0.2);
-      const early = await pixels();
-      expect(difference(half, early)).toBeGreaterThan(5);
+      await expect(loader).toBeVisible();
       await move(0.4);
-      const loading = await pixels();
       await expect(hero.locator("iframe")).toHaveCSS("opacity", "0");
       // Capture the very first state exposed by the parent, before any more input.
       const presentation = hero.evaluate(
@@ -203,10 +263,9 @@ for (const viewport of [
       expect(
         first.groups.filter((g: { visible: boolean }) => g.visible),
       ).toHaveLength(10);
-      await expect(strip).toHaveCount(0);
+      await expect(loader).toHaveCount(0);
       await expect(hero.locator("picture")).toHaveCount(0);
       const live = await pixels();
-      expect(difference(loading, live)).toBeLessThan(10);
       const read = () =>
         page
           .frameLocator("[data-rainaldi] iframe")
@@ -225,6 +284,14 @@ for (const viewport of [
       await move(0.4);
       await expect.poll(read).toEqual(first);
       expect(difference(live, await pixels())).toBeLessThan(2);
+      const size = await page
+        .frameLocator("[data-rainaldi] iframe")
+        .locator("canvas")
+        .evaluate((el) => {
+          const c = el as HTMLCanvasElement;
+          return [c.width, c.height, c.clientWidth, c.clientHeight];
+        });
+      expect(size.slice(0, 2)).toEqual(size.slice(2));
     },
   );
 }

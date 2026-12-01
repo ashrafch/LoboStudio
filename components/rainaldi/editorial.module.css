@@ -45,89 +45,38 @@
   view-timeline: --rainaldi-sequence block;
   view-timeline-inset: var(--top) 0px;
 }
-.previewClip {
+.loadingPlate {
   position: absolute;
   inset: 0;
-  overflow: hidden;
   pointer-events: none;
 }
-.scene .strip {
-  position: absolute;
-  width: 4100%;
-  inset: 0 auto 0 0;
-  background-size: 100% 100%;
-  background-repeat: no-repeat;
-}
-.stripRows {
-  position: absolute;
-  inset: 0 0 auto;
-  height: 300%;
+@media (scripting: none), (prefers-reduced-motion: reduce) {
+  .loadingPlate {
+    display: none;
+  }
 }
 @media (scripting: enabled) and (prefers-reduced-motion: no-preference) {
-  .strip {
-    background-image: var(--strip-desktop);
-  }
-  @media (max-width: 800px) {
-    .strip {
-      background-image: var(--strip-portrait);
-    }
-  }
-  @media (min-width: 601px) and (max-width: 1000px) and (orientation: portrait) {
-    .strip {
-      background-image: var(--strip-tablet);
-    }
-  }
-  @media (min-width: 1700px) {
-    .strip {
-      background-image: var(--strip-wide);
-    }
-  }
-  @media (max-height: 440px) {
-    .strip {
-      background-image: var(--strip-landscape);
-    }
+  .sequence:not([data-failed]) .scene > picture {
+    visibility: hidden;
   }
 }
-/* Native scroll sampling also works during hydration and GL initialization.
-   Motion supplies the same discrete frame on browsers without view timelines. */
-@supports (animation-timeline: view()) {
-  .scene .strip {
-    animation: rainaldi-frames 1s steps(40, end) 3 both;
-    animation-timeline: --rainaldi-sequence;
-    animation-range: contain;
-  }
-  .stripRows {
-    animation:
-      rainaldi-rows 1s steps(3, jump-none) both,
-      rainaldi-first-tile 1s steps(1, end) both;
-    animation-timeline: --rainaldi-sequence;
-    animation-range: contain;
-  }
-  @keyframes rainaldi-rows {
-    from {
-      transform: translateY(0);
-    }
-    to {
-      transform: translateY(-66.6666666667%);
-    }
-  }
-  @keyframes rainaldi-frames {
-    from {
-      transform: translateX(0);
-    }
-    to {
-      transform: translateX(-97.5609756098%);
-    }
-  }
-  @keyframes rainaldi-first-tile {
-    0% {
-      opacity: 0;
-    }
-    0.8333333333%,
-    100% {
-      opacity: 1;
-    }
-  }
+.recovery {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  padding: 0.5rem var(--margin) 0;
+  font-size: 0.93rem;
+}
+.recovery button {
+  min-height: 44px;
+  padding-inline: 0.8rem;
+  border: 1px solid currentColor;
+  cursor: pointer;
+}
+.recovery button:hover {
+  background: var(--stone, #e6e1d6);
 }
 .folio,
 .links {
