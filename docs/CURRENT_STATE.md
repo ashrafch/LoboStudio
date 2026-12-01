@@ -2,6 +2,8 @@
 
 ## Rainaldi 7.2
 
+M4. Il loader è disponibile sulla 3080 in Home e nell’Explorer. Passano 30 E2E, 7 prove mirate ripetute con la versione finale del marchio, 8 unit test, lint, TypeScript e build Docker. Registrati primo scroll a cache fredda e passaggio al canvas al 40%. Gli intervalli a scena attiva e i picchi residui di avvio sono misurati nell’audit. [Video, prestazioni e rollback](3d-hero/ARCHITECTURAL_LOADER_V72.md#m4--misure-ed-evidenze)
+
 M1–M3. Chrome identifica il foglio WebP ingrandito come origine dello sgranato. La Home 3080 e il viewer condividono il loader a tappe e il controllo del primo buffer WebGL. I test mirati verificano GLB ritardato al 40%, riavvolgimento, resize, riuso con movimento ridotto e nuovo tentativo dopo un errore. [Diagnosi e segnali](3d-hero/ARCHITECTURAL_LOADER_V72.md)
 
 ## Rainaldi 7.1

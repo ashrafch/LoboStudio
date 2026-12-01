@@ -15,8 +15,11 @@ test("La Home offre il poster e permette un nuovo tentativo dopo un errore", asy
   });
   await page.goto("/");
   const hero = page.locator("[data-mode=editorial]");
+  await expect(hero).toHaveAttribute("data-failed", "scene", {
+    timeout: 35000,
+  });
   await expect(hero).toHaveAttribute("data-rainaldi", "static", {
-    timeout: 30000,
+    timeout: 5000,
   });
   const retry = hero.getByRole("button", { name: "Riprova il modello 3D" });
   await expect(retry).toBeVisible();
@@ -56,9 +59,10 @@ test("Explorer riusa il loader senza animazione con movimento ridotto", async ({
   const viewer = page.locator("[data-viewer]"),
     loader = viewer.locator("[data-architectural-loader]");
   await expect(loader).toHaveAttribute("data-phase", "listening");
+  await expect(loader.locator("svg").first()).toHaveCSS("animation-name", "none");
   await expect(loader.locator("svg").last()).toHaveCSS(
     "clip-path",
-    /^inset\(88%/,
+    /^inset\(84\.2/,
   );
   release();
   await expect(viewer).toHaveAttribute("data-viewer", "ready", {

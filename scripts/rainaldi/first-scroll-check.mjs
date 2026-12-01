@@ -81,6 +81,7 @@ function observe() {
       );
       const image = h.querySelector("picture img"),
         frame = h.querySelector("iframe");
+      const loader = h.querySelector("[data-architectural-loader]");
       const canvas = frame?.contentDocument?.querySelector("canvas");
       const draw = canvas?.dataset.rainaldiFrame;
       const state = draw && JSON.parse(draw);
@@ -95,7 +96,11 @@ function observe() {
         raw,
         h: rect.height,
         chapter: active?.dataset.plate ?? "0",
-        poster: image ? +getComputedStyle(image).opacity : null,
+        poster:
+          image && getComputedStyle(image).visibility === "visible"
+            ? +getComputedStyle(image).opacity
+            : null,
+        loader: loader && +getComputedStyle(loader).opacity,
         status: h.dataset.rainaldi,
         frame: frame && +getComputedStyle(frame).opacity,
         p: state?.progress,
@@ -291,7 +296,11 @@ async function scenario(
     }
     const blanks = log.samples.filter(
       (s) =>
-        s.status === "loading" && s.raw > 0.035 && s.poster === 0 && !s.frame,
+        s.status === "loading" &&
+        s.raw > 0.035 &&
+        !s.poster &&
+        !s.loader &&
+        !s.frame,
     );
     if (!before) expect(blanks).toHaveLength(0);
     const metrics = (await cdp.send("Performance.getMetrics")).metrics.filter(
@@ -424,12 +433,16 @@ async function plates() {
       await route.continue();
     });
     await page.goto(url, { waitUntil: "commit" });
+    await page.locator("[data-mode=editorial]").waitFor({ state: "attached" });
+    const loader = page.locator("[data-architectural-loader]");
+    const hasLoader = (await loader.count()) > 0;
     const stripElement = page.locator("[data-scroll-preview]");
-    await stripElement.evaluate(async (el) => {
-      const image = new Image();
-      image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
-      await image.decode();
-    });
+    if (!hasLoader)
+      await stripElement.evaluate(async (el) => {
+        const image = new Image();
+        image.src = getComputedStyle(el).backgroundImage.slice(5, -2);
+        await image.decode();
+      });
     for (const p of points) {
       await move(page, p);
       await page.evaluate(async () => {
@@ -439,10 +452,12 @@ async function plates() {
       await page.screenshot({
         path: join(out, "cold-" + Math.round(100 * p) + ".jpg"),
       });
-      previews.set(p, await artwork());
+      if (hasLoader) await expect(loader).toBeVisible();
+      else previews.set(p, await artwork());
     }
     gate.resolve();
     await ready(page);
+    await expect(loader).toHaveCount(0);
     await page.unroute("**/construction.glb");
   }
   for (const pass of ["first", "reverse", "second"]) {

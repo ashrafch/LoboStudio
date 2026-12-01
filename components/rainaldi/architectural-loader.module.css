@@ -16,11 +16,12 @@
   display: grid;
   justify-items: center;
   gap: clamp(0.55rem, 2.4cqh, 1.25rem);
-  margin-inline: 1rem;
+  inline-size: min(22rem, calc(100% - 2rem));
   text-align: center;
 }
 .content p {
   margin: 0;
+  inline-size: 100%;
   font-size: clamp(0.78rem, 1.1vw, 0.95rem);
   font-weight: 580;
 }
@@ -41,4 +42,17 @@
   position: absolute;
   inset: 0;
   fill: var(--ink, #252622);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .loader:not([data-phase="ready"]) .outline {
+    animation: waiting 1.8s ease-in-out infinite alternate;
+  }
+}
+@keyframes waiting {
+  from {
+    opacity: 0.88;
+  }
+  to {
+    opacity: 1;
+  }
 }

@@ -1,8 +1,14 @@
 # Rainaldi · Handoff
 
+## Rainaldi 7.2
+
+Il caricatore a tappe su avorio usa il vettoriale derivato dal marchio della navbar. La 3080 serve la Home con revisione `scroll-72` e l’Explorer con revisione `orbit-2`. Al disegno verificato la tavola si dissolve sul canvas e il poster viene smontato. [Home](http://127.0.0.1:3080/) · [Explorer](http://127.0.0.1:3080/esplora/rainaldi) · [Audit e rollback](ARCHITECTURAL_LOADER_V72.md)
+
+[Caricamento a cache fredda](../../assets/3d-building/processed/home/v72/after/primo-caricamento.webm) · [Transizione con rete e CPU emulati](../../assets/3d-building/processed/home/v72/after/transizione.webm) · [Fasi del marchio](../../assets/3d-building/processed/home/v72/after/avanzamento-logo.jpg)
+
 ## Rainaldi 7.1
 
-La 3080 serve la 7.1. La costruzione durante il caricamento usa cinque derivati WebP della regia, ciascuno con 121 posizioni. Il canvas entra dopo il primo draw verificato e lo smontaggio congiunto dei poster. I 18 gruppi e il contesto lavorano in radici separate. I checkpoint sono `165403a` per l’avvio e `30f85a6` per la regia. I derivati della sequenza sono locali e si rigenerano sulla stessa build del renderer. [Audit, istruzioni e rollback](SCROLL_SYNCHRONIZATION_AUDIT.md) · [Home Docker](http://127.0.0.1:3080/)
+Nella 7.1 la costruzione durante il caricamento usa cinque derivati WebP della regia, ciascuno con 121 posizioni. Il canvas entra dopo il primo draw verificato e lo smontaggio congiunto dei poster. I 18 gruppi e il contesto lavorano in radici separate. I checkpoint sono `165403a` per l’avvio e `30f85a6` per la regia. I derivati della sequenza sono locali e si rigenerano sulla stessa build del renderer. [Audit, istruzioni e rollback](SCROLL_SYNCHRONIZATION_AUDIT.md)
 
 [Primo scroll a cache fredda](../../assets/3d-building/processed/home/v71/after/primo-scroll.webm) · [Cinematica e riavvolgimento](../../assets/3d-building/processed/home/v71/after/cinematica.webm) · [Confronto fotografico](../../assets/3d-building/processed/home/v71/confronto-70-71.jpg)
 

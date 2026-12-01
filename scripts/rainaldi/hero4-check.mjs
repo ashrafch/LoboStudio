@@ -268,6 +268,23 @@ try {
       });
       await page.goto(url(featureMode), { waitUntil: "domcontentloaded" });
       await seen.promise;
+      if (editorial) {
+        const loader = hero(page).locator("[data-architectural-loader]");
+        await expect(loader).toBeVisible();
+        await expect(scene(page).locator("picture")).toHaveCSS(
+          "visibility",
+          "hidden",
+        );
+        const before = await scene(page).boundingBox();
+        release.resolve();
+        await expect(hero(page)).toHaveAttribute("data-rainaldi", "ready");
+        await expect(loader).toHaveCount(0);
+        await expect(scene(page).locator("picture")).toHaveCount(0);
+        expect(await scene(page).boundingBox()).toEqual(before);
+        console.log("loader -> first verified frame", w);
+        await page.close();
+        continue;
+      }
       await expect
         .poll(() =>
           hero(page)
@@ -292,8 +309,6 @@ try {
         .toBuffer();
       expect(await scene(page).boundingBox()).toEqual(b1);
       const shift = distance(starting, result);
-      if (editorial)
-        await expect(scene(page).locator("picture")).toHaveCount(0);
       expect(shift, "poster RGB distance").toBeLessThan(4);
       console.log("poster -> first frame", w, shift.toFixed(2));
       await page.close();
@@ -321,6 +336,10 @@ try {
       if (reason === "network")
         await page.route("**/construction.glb", (r) => r.abort());
       await page.goto(url(featureMode));
+      if (reason === "webgl" || reason === "network")
+        await expect(hero(page)).toHaveAttribute("data-failed", "scene", {
+          timeout: 30000,
+        });
       if (reason !== "no-js")
         await expect(hero(page)).toHaveAttribute("data-rainaldi", "static");
       await expect(hero(page).locator("iframe")).toHaveCount(0);

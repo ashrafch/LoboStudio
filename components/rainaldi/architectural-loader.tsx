@@ -4,7 +4,7 @@ import { useId } from "react";
 import { AnimatePresence, usePresenceData } from "motion/react";
 import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
-import { loboMarkPath } from "./lobo-mark";
+import { loboMarkPath, loboMarkVerticalBounds } from "./lobo-mark";
 import type { LoadingPhase } from "./frame-protocol";
 import styles from "./architectural-loader.module.css";
 
@@ -24,6 +24,8 @@ function Plate({ phase }: { phase: LoadingPhase }) {
   const complete = usePresenceData() === true;
   const reduced = useReducedPreference();
   const [fill, status] = loadingPhases[complete ? "ready" : phase];
+  const [top, bottom] = loboMarkVerticalBounds;
+  const cutoff = fill === 1 ? 0 : ((bottom - (bottom - top) * fill) * 100) / 96;
 
   return (
     <m.div
@@ -47,7 +49,7 @@ function Plate({ phase }: { phase: LoadingPhase }) {
             className={styles.fill}
             focusable="false"
             initial={false}
-            animate={{ clipPath: `inset(${(1 - fill) * 100}% 0 0)` }}
+            animate={{ clipPath: `inset(${cutoff}% 0 0)` }}
             transition={{ duration: reduced ? 0 : 0.17, ease: "easeOut" }}
           >
             <use href={"#" + shape} />

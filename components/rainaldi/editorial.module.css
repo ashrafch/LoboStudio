@@ -186,7 +186,7 @@
 .sequence[data-failed] .board {
   position: relative;
   top: 0;
-  height: calc(100svh - var(--top) - 3rem);
+  height: calc(100svh - var(--top) - clamp(3rem, 9svh, 4.5rem));
 }
 .sequence[data-failed] .notes {
   display: block;

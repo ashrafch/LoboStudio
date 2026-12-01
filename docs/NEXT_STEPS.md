@@ -1,5 +1,9 @@
 # Prossimi passi
 
+## Rainaldi 7.2 · Revisione su dispositivi
+
+Ripetere su Safari/iOS, Android fisico, trackpad e rete cellulare il primo scroll a cache fredda fino alle logge. Confrontare progressione del marchio, leggibilità della prima posa, inversione e intervalli anomali vicino al primo disegno. Nell’Explorer avviare il modello dopo il poster e verificare il ritorno alla Home. [Home Docker](http://127.0.0.1:3080/) · [Misure ed evidenze](3d-hero/ARCHITECTURAL_LOADER_V72.md)
+
 ## Rainaldi 7.1 · Revisione su dispositivi
 
 Aprire la Home su Safari/iOS, un telefono Android fisico e un portatile con trackpad. Ricaricare da cache fredda, iniziare a scorrere appena compare la testata, fermarsi al prospetto, ruotare lo schermo e tornare al lotto. Confrontare con il video Chrome e registrare il massimo intervallo percepito prima del primo frame. Ripetere su rete cellulare. [Home Docker](http://127.0.0.1:3080/) · [Prove 7.1](3d-hero/SCROLL_SYNCHRONIZATION_AUDIT.md)
