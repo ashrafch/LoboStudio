@@ -1,5 +1,11 @@
 # Stato corrente
 
+## Rainaldi · Film del cantiere e letture di progetto
+
+Sulla preview Docker 3080, `/?hero=film` apre un film di 47,8 s guidato dallo scroll. Mostra scavo, ferri e getti, struttura, involucro, smontaggio del cantiere e palazzo completato. Il finale scende in strada, con persone che corrono, passeggiano con un passeggino, portano il cane o vanno in bicicletta. È una ricostruzione illustrativa: le chiavi K0–K5 sono render Blender del modello dello studio, poi passaggio fotografico e sei clip Veo su VidoGrid. La didascalia fissa lo dichiara. Il web pesa 10,0 MB su desktop (1280 px) e 5,3 MB su mobile (960 px), a 15 fps con GOP di 1 s. Due versioni del passaggio K3→K4 sono state scartate perché Veo sostituiva il palazzo. Le ha sostituite la chiave intermedia K3b. Spesa VidoGrid: 88 crediti (da 336 a 248). [Pipeline, fasi e revisione delle clip](3d-hero/CONSTRUCTION_FILM.md)
+
+Nell’Explorer il viewer alterna **Realistico**, **Progetto** (modello bianco con spigoli, contesto nascosto) e **Piani esplosi**, con la camera che inquadra anche la copertura. `/progetti` mostra la fascia «Progetti in 3D» con le due letture e il film. Passano TypeScript, lint, 8 unit test, la build Docker e tutti i 38 E2E sulla 3080 (`LOBO_E2E_PREVIEW=1 LOBO_E2E_EXPLORER=1`), compresi i 3 nuovi del film e dell’Explorer. Verificati scrub avanti e indietro, didascalie, movimento ridotto, sorgente mobile a 375 px senza overflow e piani esplosi. Restano l’approvazione dello studio sulle fasi e sul quartiere illustrativo e la prova su dispositivi reali.
+
 ## Rainaldi 7.3
 
 La preview Docker 3080 presenta il velo fullscreen in Home e all’avvio del modello nell’Explorer. Se si supera la Hero durante l’attesa, il velo libera il carosello e il resto della pagina. Con il GLB trattenuto al 40%, il primo frame verificato presenta dieci gruppi. Nei tre avvii desktop freddi il frame valido passa da 2,62 a 2,75 s di mediana. Il P95 a scena attiva è circa 17 ms e resta un picco isolato all’avvio. [Audit, video e rollback](3d-hero/ARCHITECTURAL_LOADER_V73.md)
