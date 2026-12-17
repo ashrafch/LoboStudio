@@ -5,7 +5,11 @@ import {
   availableExperiences,
   experienceUrl,
 } from "@/components/explorer/catalog";
-import { exteriorBuildings } from "@/components/explorer/manifest";
+import {
+  exteriorBuildings,
+  readingLabels,
+} from "@/components/explorer/manifest";
+import { ProjectLinks } from "@/components/explorer/three-d-band";
 import styles from "@/components/explorer/explorer.module.css";
 import { pageMetadata } from "@/content/metadata";
 
@@ -34,7 +38,10 @@ export default function ExplorePage() {
           </Link>
         </nav>
         <h1>Esplora in 3D</h1>
-        <p>Modelli architettonici da osservare da più punti di vista.</p>
+        <p>
+          Modelli architettonici dello studio da osservare in vista realistica e
+          come modello di progetto, con i piani separati.
+        </p>
       </header>
       {projects.map((project, index) => {
         const { poster } = exteriorBuildings(project)[0].exterior;
@@ -52,9 +59,10 @@ export default function ExplorePage() {
             <div>
               <h2>{project.metadata.title}</h2>
               <p>{project.metadata.exteriorDescription}</p>
-              <Link className="underlined" href={experienceUrl(project)}>
-                Esplora {project.metadata.title} ↗
-              </Link>
+              <p className={styles.readings}>
+                {project.readings.map((r) => readingLabels[r]).join(" · ")}
+              </p>
+              <ProjectLinks project={project} url={experienceUrl(project)} />
             </div>
           </article>
         );

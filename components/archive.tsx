@@ -8,6 +8,7 @@ import { Breadcrumb, Intro, ProjectGrid } from "./editorial";
 
 import { TopoBackground } from "./kokonutui/topo-background";
 import { availableExperiences } from "./explorer/catalog";
+import { ThreeDBand } from "./explorer/three-d-band";
 
 export async function Archive({
   category,
@@ -110,11 +111,14 @@ export async function Archive({
               : projects.length + " progetti"}
           </p>
           {!category && availableExperiences().length > 0 && (
-            <Link href="/esplora" className="underlined">
-              Esplora in 3D ↗
+            <Link href="#progetti-3d" className="underlined">
+              Progetti in 3D ↓
             </Link>
           )}
         </div>
+        {!category && !query && (
+          <ThreeDBand projects={availableExperiences()} />
+        )}
         {illustrated.length > 0 && <ProjectGrid projects={illustrated} />}
         {documented.length > 0 && (
           <section

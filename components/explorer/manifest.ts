@@ -35,9 +35,16 @@ export type ExplorerFloor = {
   planToBuilding: Transform;
   units: readonly ExplorerUnit[];
 };
+/** How a model can be read in the Explorer. Every project offers the realistic
+ * view; the design view (white maquette with edges) and the exploded levels
+ * need assembly groups named by level in the GLB. */
+export type ExplorerReading = "realistic" | "design" | "exploded";
 export type ExplorerProject = {
   projectId: string;
   portfolioSlug?: string;
+  readings: readonly ExplorerReading[];
+  /** Optional scroll film of the construction, shown on the Home. */
+  film?: { href: string; label: string };
   metadata: {
     title: string;
     exteriorDescription: string;
@@ -53,6 +60,11 @@ export type ExplorerProject = {
 
 export const rainaldiExplorer: ExplorerProject = {
   projectId: "rainaldi",
+  readings: ["realistic", "design", "exploded"],
+  film: {
+    href: "/?hero=film",
+    label: "Film del cantiere · ricostruzione illustrativa",
+  },
   metadata: {
     title: "Rainaldi",
     exteriorDescription:
@@ -80,7 +92,16 @@ export const rainaldiExplorer: ExplorerProject = {
   ],
 };
 
+/** Add the studio's next models here, one entry per project, once the GLB
+ * derivative, poster and portfolio slug are verified. See
+ * docs/3d-hero/CONSTRUCTION_FILM.md#aggiungere-un-progetto-3d. */
 export const explorerProjects: readonly ExplorerProject[] = [rainaldiExplorer];
+
+export const readingLabels: Record<ExplorerReading, string> = {
+  realistic: "Realistico",
+  design: "Progetto",
+  exploded: "Piani esplosi",
+};
 
 export function exteriorBuildings(project: ExplorerProject) {
   return project.buildings.filter(

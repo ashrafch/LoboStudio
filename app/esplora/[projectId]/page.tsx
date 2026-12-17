@@ -6,7 +6,10 @@ import { exteriorBuildings } from "@/components/explorer/manifest";
 import styles from "@/components/explorer/explorer.module.css";
 import { pageMetadata } from "@/content/metadata";
 
-type Props = { params: Promise<{ projectId: string }> };
+type Props = {
+  params: Promise<{ projectId: string }>;
+  searchParams?: Promise<{ vista?: string }>;
+};
 
 export async function generateMetadata({ params }: Props) {
   const { projectId } = await params;
@@ -24,8 +27,9 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 
-export default async function ExperiencePage({ params }: Props) {
+export default async function ExperiencePage({ params, searchParams }: Props) {
   const { projectId } = await params;
+  const vista = (await searchParams)?.vista;
   const project = availableExperiences().find(
     (item) => item.projectId === projectId,
   );
@@ -58,6 +62,8 @@ export default async function ExperiencePage({ params }: Props) {
                 : project.metadata.title
             }
             exterior={building.exterior}
+            readings={project.readings}
+            initialView={vista === "progetto" ? "drawing" : "realistic"}
           />
         ))}
       </div>
