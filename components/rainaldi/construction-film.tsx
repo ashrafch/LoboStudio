@@ -1,0 +1,226 @@
+"use client";
+
+import Link from "next/link";
+import { useEffect, useRef, useState } from "react";
+import { useReducedPreference } from "../motion/settings";
+import { useSequenceProgress } from "./use-sequence-progress";
+import styles from "./construction-film.module.css";
+
+/** Scroll-scrubbed construction film for the Home hero.
+ * One reversible coordinate: the same scroll position always shows the same
+ * video frame and the same caption. The media are an illustrative
+ * reconstruction (Blender keyframes from the studio model + generated passes),
+ * not documentation of the real building site. */
+export const filmBase = "/__rainaldi/film/";
+
+export const filmChapters = [
+  {
+    at: 0.09,
+    title: "Scavo, ferro e getti",
+    text: "Il lotto si apre: scavo, magrone, la maglia di ferro e il primo getto di calcestruzzo.",
+  },
+  {
+    at: 0.245,
+    title: "La struttura",
+    text: "Pilastri e solai salgono piano dopo piano, tra ponteggi e gru.",
+  },
+  {
+    at: 0.4,
+    title: "Involucro e logge",
+    text: "Le facciate chiudono il volume e disegnano le logge.",
+  },
+  {
+    at: 0.555,
+    title: "Il cantiere si ritira",
+    text: "Cadono i ponteggi, la gru lascia il lotto, arrivano prato e siepi.",
+  },
+  {
+    at: 0.71,
+    title: "Il palazzo nel quartiere",
+    text: "Rainaldi completato, tra strade, alberi e case vicine.",
+  },
+  {
+    at: 0.865,
+    title: "La vita in strada",
+    text: "Chi corre, chi passeggia con i bambini, chi torna a casa in bicicletta.",
+  },
+] as const;
+
+const span = 0.13;
+
+function chapterOpacity(p: number, at: number) {
+  const d = Math.abs(p - (at + span / 2));
+  return Math.max(0, Math.min(1, (span / 2 + 0.03 - d) / 0.05));
+}
+
+export function ConstructionFilm({
+  title,
+  subtitle,
+  intro,
+  cta,
+}: {
+  title: string;
+  subtitle: string;
+  intro: string;
+  cta: string;
+}) {
+  const host = useRef<HTMLElement>(null);
+  const video = useRef<HTMLVideoElement>(null);
+  const reduced = useReducedPreference();
+  const [failed, setFailed] = useState(false);
+  const [ready, setReady] = useState(false);
+  const { progress } = useSequenceProgress(host, true, false);
+  const captions = useRef<(HTMLDivElement | null)[]>([]);
+  const opening = useRef<HTMLDivElement>(null);
+  const rail = useRef<HTMLSpanElement>(null);
+
+  useEffect(() => {
+    if (reduced) return;
+    const media = video.current;
+    let frame = 0;
+    let shown = -1;
+    const draw = () => {
+      const p = progress.get();
+      if (opening.current) {
+        const o = Math.max(0, Math.min(1, (0.085 - p) / 0.05));
+        opening.current.style.opacity = String(o);
+        opening.current.style.visibility = o > 0 ? "visible" : "hidden";
+      }
+      captions.current.forEach((node, i) => {
+        if (!node) return;
+        const o = chapterOpacity(p, filmChapters[i].at);
+        node.style.opacity = String(o);
+        node.style.visibility = o > 0 ? "visible" : "hidden";
+      });
+      if (rail.current) rail.current.style.transform = `scaleX(${p})`;
+      if (media && media.duration && !media.seeking) {
+        const target = p * (media.duration - 0.05);
+        const current = shown < 0 ? target : shown;
+        // Light inertia keeps the scrub cinematic; small gaps snap directly.
+        const next =
+          Math.abs(target - current) < 0.25
+            ? target
+            : current + (target - current) * 0.5;
+        if (Math.abs(next - media.currentTime) > 1 / 60) {
+          media.currentTime = next;
+        }
+        shown = next;
+      }
+      frame = requestAnimationFrame(draw);
+    };
+    frame = requestAnimationFrame(draw);
+    return () => cancelAnimationFrame(frame);
+  }, [progress, reduced]);
+
+  const still = reduced || failed;
+
+  return (
+    <section
+      ref={host}
+      className={styles.film}
+      data-still={still || undefined}
+      aria-labelledby="film-title"
+    >
+      <div className={styles.stage}>
+        <div className={styles.media}>
+          {!still && (
+            <video
+              ref={video}
+              muted
+              playsInline
+              preload="auto"
+              poster={filmBase + "poster-start.webp"}
+              aria-hidden="true"
+              tabIndex={-1}
+              data-ready={ready || undefined}
+              onLoadedData={() => setReady(true)}
+              onError={(event) => {
+                // A <source> skipped by its media query also reports "error";
+                // fail only when the element has no usable source left.
+                const media = event.currentTarget;
+                setTimeout(() => {
+                  if (
+                    media.error ||
+                    media.networkState === HTMLMediaElement.NETWORK_NO_SOURCE
+                  )
+                    setFailed(true);
+                });
+              }}
+            >
+              <source
+                src={filmBase + "costruzione-mobile.mp4"}
+                type="video/mp4"
+                media="(max-width: 800px)"
+              />
+              <source src={filmBase + "costruzione.mp4"} type="video/mp4" />
+            </video>
+          )}
+          {still && (
+            // eslint-disable-next-line @next/next/no-img-element
+            <img
+              src={filmBase + "poster-end.webp"}
+              alt="Il palazzo Rainaldi completato nel quartiere residenziale, in una ricostruzione illustrativa"
+            />
+          )}
+          <div className={styles.shade} />
+        </div>
+
+        <div ref={opening} className={styles.opening}>
+          <p className={styles.brand}>
+            LOBO <em>studio</em>
+          </p>
+          <h1 id="film-title">{title}</h1>
+          <p className={styles.subtitle}>{subtitle}</p>
+          <p className={styles.intro}>{intro}</p>
+          <div className={styles.links}>
+            <Link className="underlined" href="/progetti">
+              {cta} →
+            </Link>
+            <Link className="underlined" href="#home-in-evidenza">
+              Progetti in evidenza ↓
+            </Link>
+          </div>
+        </div>
+
+        {!still &&
+          filmChapters.map((chapter, i) => (
+            <div
+              key={chapter.title}
+              ref={(node) => {
+                captions.current[i] = node;
+              }}
+              className={styles.caption}
+              data-side={i % 2 ? "right" : "left"}
+              aria-hidden="true"
+            >
+              <span>
+                {String(i + 1).padStart(2, "0")} / {filmChapters.length}
+              </span>
+              <h2>{chapter.title}</h2>
+              <p>{chapter.text}</p>
+            </div>
+          ))}
+
+        <div className={styles.footer}>
+          <p>
+            Rainaldi · ricostruzione illustrativa del cantiere e del contesto
+          </p>
+          {!still && (
+            <span className={styles.rail} aria-hidden="true">
+              <span ref={rail} />
+            </span>
+          )}
+        </div>
+      </div>
+
+      {/* The chapter text stays available to assistive tech and without motion. */}
+      <ol className={still ? styles.list : styles.hidden}>
+        {filmChapters.map((chapter) => (
+          <li key={chapter.title}>
+            <strong>{chapter.title}.</strong> {chapter.text}
+          </li>
+        ))}
+      </ol>
+    </section>
+  );
+}

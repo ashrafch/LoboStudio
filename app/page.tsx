@@ -2,6 +2,7 @@ import { ExplorerPreview } from "@/components/explorer/explorer-preview";
 import { availableExperiences } from "@/components/explorer/catalog";
 import { exteriorBuildings } from "@/components/explorer/manifest";
 import { RainaldiCinematicHero } from "@/components/rainaldi/home-hero";
+import { ConstructionFilm } from "@/components/rainaldi/construction-film";
 import {
   pageDefaults,
   homeSubtitle,
@@ -48,6 +49,7 @@ export default async function Home({
     localPreview &&
     !clientPreview &&
     (configured === "editorial" ||
+      configured === "film" ||
       configured === "construction" ||
       configured === "cinematic" ||
       configured === "immersive");
@@ -55,6 +57,7 @@ export default async function Home({
   const requested = query.hero === "premium" ? "immersive" : query.hero;
   const mode =
     requested === "editorial" ||
+    requested === "film" ||
     requested === "immersive" ||
     requested === "construction" ||
     requested === "cinematic" ||
@@ -118,7 +121,15 @@ export default async function Home({
       },
     ];
   });
-  const hero = (
+  const film = mode === "film";
+  const hero = film ? (
+    <ConstructionFilm
+      title={home?.title || pageDefaults.home.title}
+      subtitle={home?.subtitle || homeSubtitle}
+      intro={home?.intro || pageDefaults.home.intro}
+      cta={home?.cta || homeCta}
+    />
+  ) : (
     <RainaldiCinematicHero
       mode={
         mode === "editorial" || mode === "immersive" || mode === "construction"
@@ -146,9 +157,15 @@ export default async function Home({
           title={previewVideos["bologna-work-in-progress"].title}
         />
       )}
-      {cinematic && (mode === "immersive" || mode === "editorial") && hero}
+      {cinematic &&
+        (mode === "immersive" || mode === "editorial" || film) &&
+        hero}
       <div className="frame home" id="inizio-home">
-        {cinematic && mode !== "immersive" && mode !== "editorial" && hero}
+        {cinematic &&
+          mode !== "immersive" &&
+          mode !== "editorial" &&
+          !film &&
+          hero}
         {cinematic && featuredSlides.length > 0 && (
           <header
             className="home-archive-title"
