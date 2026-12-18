@@ -270,3 +270,35 @@ test("drag and native touch swipe preserve manual navigation", async ({
     await context.close();
   }
 });
+
+test("on a laptop the rail fits the window and page scrolling over it never stops the rotation", async ({
+  page,
+}) => {
+  test.skip(!preview, "Richiede il catalogo della preview.");
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto("/");
+  const carousel = page.getByRole("region", { name: "Progetti in evidenza" });
+  const dots = carousel
+    .getByRole("group", { name: "Seleziona una foto o un video" })
+    .getByRole("button");
+  // A trackpad scroll with the cursor resting where the rail arrives.
+  await page.mouse.move(683, 400);
+  const target = await carousel.evaluate(
+    (node) => node.getBoundingClientRect().top + scrollY - 84,
+  );
+  for (let y = 0; y < target; y += 100) {
+    await page.mouse.wheel(Math.random() * 4 - 2, Math.min(100, target - y));
+    await page.waitForTimeout(16);
+  }
+  await page.waitForTimeout(800);
+  await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
+  await expect(
+    carousel.getByRole("button", { name: "Pausa del carosello" }),
+  ).toBeVisible();
+  const box = await carousel.boundingBox();
+  expect(box!.height).toBeLessThanOrEqual(768 - 80);
+  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true", {
+    timeout: 9000,
+  });
+});

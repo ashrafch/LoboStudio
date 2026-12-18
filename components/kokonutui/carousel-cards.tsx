@@ -289,6 +289,7 @@ function useMomentumRail(
     if (typeof ResizeObserver === "undefined") return;
     const resize = new ResizeObserver(align);
     resize.observe(scroller);
+    resize.observe(track);
     return () => resize.disconnect();
   }, [count, padding, scrollerRef, setFree, trackRef]);
 
@@ -300,20 +301,37 @@ function useMomentumRail(
     }
     const s = state.current;
     let scrollRaf = 0;
-    // Only a gesture may change the slide from the scroll position. Layout,
-    // image loading and the loop alignment also move scrollLeft, and must
-    // not be read as a choice (it used to open the rail on a paused video).
-    let gestureAt = -Infinity;
-    const gesture = () => {
-      gestureAt = performance.now();
+    // Only a deliberate horizontal gesture may change the slide from the
+    // scroll position. Vertical page scrolling over the rail, layout, image
+    // loading and the loop alignment also move scrollLeft: those are put
+    // back on the current slide instead of being read as a choice (they used
+    // to open the rail on a paused video).
+    let intentAt = -Infinity;
+    const intent = () => {
+      intentAt = performance.now();
+    };
+    const intended = () => performance.now() - intentAt < 900;
+
+    const realign = () => {
+      const target = snapPoints(scroller, track)[
+        padding + observedIndex.current
+      ];
+      if (target === undefined || Math.abs(scroller.scrollLeft - target) < 1)
+        return;
+      setFree(true);
+      scroller.scrollLeft = target;
+      setFree(false);
     };
 
     const onScroll = () => {
       cancelAnimationFrame(scrollRaf);
       scrollRaf = requestAnimationFrame(() => {
         if (s.mode !== "idle") return;
-        if (performance.now() - gestureAt > 2500) return;
-        gesture(); // momentum after the gesture still counts
+        if (!intended()) {
+          realign();
+          return;
+        }
+        intent(); // the momentum of a swipe still counts
         const index = logicalIndex(
           nearestIndex(snapPoints(scroller, track), scroller.scrollLeft),
         );
@@ -341,7 +359,6 @@ function useMomentumRail(
     };
 
     const onPointerDown = (e: PointerEvent) => {
-      gesture();
       if (e.pointerType !== "mouse" || e.button !== 0) {
         return;
       }
@@ -432,9 +449,29 @@ function useMomentumRail(
       }
     };
 
+    // A horizontal wheel or swipe is a choice; a vertical one scrolls the page.
+    const onWheel = (e: WheelEvent) => {
+      const horizontal =
+        e.shiftKey || Math.abs(e.deltaX) > Math.max(2, Math.abs(e.deltaY));
+      if (!horizontal) return;
+      intent();
+      onNativeInput();
+    };
+    let touch: { x: number; y: number } | undefined;
+    const onTouchStart = (e: TouchEvent) => {
+      const t = e.touches[0];
+      touch = t && { x: t.clientX, y: t.clientY };
+      onNativeInput();
+    };
+    const onTouchMove = (e: TouchEvent) => {
+      const t = e.touches[0];
+      if (!(t && touch)) return;
+      if (Math.abs(t.clientX - touch.x) > Math.abs(t.clientY - touch.y))
+        intent();
+    };
+
     // Wheel or touch takes over from a running spring.
     const onNativeInput = () => {
-      gesture();
       if (s.mode !== "spring") {
         return;
       }
@@ -449,7 +486,6 @@ function useMomentumRail(
       if (e.target !== scroller) {
         return;
       }
-      gesture();
       const last = count - 1;
       const index = logicalIndex(
         nearestIndex(
@@ -489,8 +525,9 @@ function useMomentumRail(
     window.addEventListener("pointercancel", onRelease);
     scroller.addEventListener("lostpointercapture", onRelease);
     scroller.addEventListener("click", onClickCapture, true);
-    scroller.addEventListener("wheel", onNativeInput, { passive: true });
-    scroller.addEventListener("touchstart", onNativeInput, { passive: true });
+    scroller.addEventListener("wheel", onWheel, { passive: true });
+    scroller.addEventListener("touchstart", onTouchStart, { passive: true });
+    scroller.addEventListener("touchmove", onTouchMove, { passive: true });
     return () => {
       cancelAnimationFrame(scrollRaf);
       cancelAnimationFrame(s.raf);
@@ -504,14 +541,16 @@ function useMomentumRail(
       window.removeEventListener("pointercancel", onRelease);
       scroller.removeEventListener("lostpointercapture", onRelease);
       scroller.removeEventListener("click", onClickCapture, true);
-      scroller.removeEventListener("wheel", onNativeInput);
-      scroller.removeEventListener("touchstart", onNativeInput);
+      scroller.removeEventListener("wheel", onWheel);
+      scroller.removeEventListener("touchstart", onTouchStart);
+      scroller.removeEventListener("touchmove", onTouchMove);
     };
   }, [
     apply,
     count,
     goTo,
     logicalIndex,
+    padding,
     scrollerRef,
     select,
     setFree,

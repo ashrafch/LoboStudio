@@ -30,7 +30,13 @@
 
 .card {
   flex: none;
-  width: calc(100cqw - 2 * var(--rail-gutter));
+  /* The whole carousel (controls, photo, title and index) fits the window:
+     on a laptop the photo no longer fills the screen. */
+  width: clamp(
+    min(100cqw - 2 * var(--rail-gutter), 30rem),
+    (100svh - 18rem) * 1.72,
+    100cqw - 2 * var(--rail-gutter)
+  );
   scroll-snap-align: center;
   opacity: 0.55;
   transition: opacity 220ms ease-out;

@@ -105,9 +105,12 @@ export function Featured({
       aria-roledescription="carosello"
       aria-label="Progetti in evidenza"
       className="featured"
-      onPointerEnter={(event) =>
-        event.pointerType === "mouse" && setHovered(true)
-      }
+      onPointerMove={(event) => {
+        // Only a mouse that moves over the rail holds it. When the page
+        // scrolls under a resting cursor (a laptop trackpad) the browser
+        // sends pointerenter but no pointermove, and the rotation goes on.
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
       onPointerLeave={() => setHovered(false)}
       onFocusCapture={(event) => {
         if (
