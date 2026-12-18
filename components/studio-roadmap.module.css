@@ -1,56 +1,203 @@
-.roadmap {
-  margin-top: clamp(2rem, 5vw, 5rem);
-  border-bottom: 1px solid var(--ink);
+/* The scene is taller than the window: the stage stays pinned while the
+   drawing builds itself and the phases light up one after another. */
+.scene {
+  --header: 80px;
+  position: relative;
+  height: max(240svh, 1500px);
+  margin-top: clamp(1.5rem, 4vw, 3.5rem);
 }
-.step {
+
+.stage {
+  position: sticky;
+  top: var(--header);
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  min-height: calc(100svh - var(--header));
+  padding-block: clamp(1rem, 3vw, 2.5rem);
+}
+
+/* Drawing */
+.drawing {
+  position: relative;
+  margin: 0;
+  padding: clamp(1rem, 2.5vw, 2rem);
+  border: 1px solid var(--line);
+  background:
+    linear-gradient(var(--line) 1px, transparent 1px) 0 0 / 2rem 2rem,
+    linear-gradient(90deg, var(--line) 1px, transparent 1px) 0 0 / 2rem 2rem,
+    var(--paper);
+  background-blend-mode: normal;
+}
+
+.drawing::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--paper);
+  opacity: 0.72;
+  pointer-events: none;
+}
+
+.drawing svg {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: calc(100svh - var(--header) - 9rem);
+  overflow: visible;
+}
+
+.drawing path {
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.survey path {
+  stroke: var(--muted);
+  stroke-width: 1.2;
+  stroke-dasharray: 5 4;
+}
+
+.survey path:first-child {
+  stroke: var(--ink);
+  stroke-width: 1.6;
+  stroke-dasharray: none;
+}
+
+.frame path {
+  stroke: var(--accent);
+  stroke-width: 2.4;
+}
+
+.facade path {
+  stroke: var(--ink);
+  stroke-width: 1.5;
+}
+
+.fill path {
+  fill: var(--stone);
+}
+
+.phaseLabel {
+  position: relative;
+  margin-top: 0.75rem;
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Phases */
+.path {
   position: relative;
   display: grid;
-  grid-template-columns: minmax(3rem, 1fr) 4fr;
+  grid-template-columns: 1px minmax(0, 1fr);
+  gap: clamp(1rem, 2.5vw, 2rem);
+}
+
+.rail {
+  position: relative;
+  background: var(--line);
+}
+
+.rail span {
+  position: absolute;
+  inset: 0;
+  background: var(--accent);
+  transform-origin: top;
+  transform: scaleY(0);
+}
+
+.rail span[data-full] {
+  transform: none;
+}
+
+.roadmap {
+  display: grid;
+  gap: clamp(1.5rem, 4.5vh, 3rem);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
   align-items: baseline;
-  gap: var(--gutter);
-  padding-block: clamp(1.5rem, 3.2vw, 4rem);
-  border-top: 1px solid var(--line);
+  gap: 0 clamp(0.75rem, 1.5vw, 1.25rem);
+  opacity: 0.32;
+  transform: translateY(0.75rem);
+  transition:
+    opacity 420ms ease-out,
+    transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
 }
+
+.step[data-reached="true"] {
+  opacity: 0.6;
+  transform: none;
+}
+
+.step[data-current="true"],
+.roadmap[data-reduced="true"] .step {
+  opacity: 1;
+  transform: none;
+}
+
 .marker {
-  font: italic clamp(2.7rem, 6vw, 7rem)/1 var(--serif);
-  letter-spacing: -0.07em;
+  font: italic 400 clamp(2rem, 3.6vw, 3.6rem) / 1 var(--serif);
+  letter-spacing: -0.06em;
   color: var(--muted);
+  transition: color 420ms ease-out;
 }
+
 .step[data-reached="true"] .marker {
   color: var(--accent);
 }
-.copy {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 1.5rem;
-}
+
 .copy h3 {
-  font-size: clamp(1.8rem, 3.6vw, 4.4rem);
+  font-size: clamp(1.6rem, 2.8vw, 3rem);
+  line-height: 1.05;
+  margin-bottom: 0.4rem;
 }
+
 .copy p {
-  max-width: 40ch;
+  max-width: 36ch;
   color: var(--muted);
 }
-.track {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 1px;
+
+/* Reduced motion: no pinning, the drawing is complete. */
+.scene[data-reduced="true"] {
+  height: auto;
 }
-.line {
-  display: block;
-  height: 100%;
-  background: var(--accent);
-  transform: scaleX(var(--track-progress, 0));
-  transform-origin: left;
+
+.scene[data-reduced="true"] .stage {
+  position: static;
+  min-height: 0;
 }
-.roadmap[data-reduced="true"] .line {
-  transform: none;
-}
-@media (max-width: 760px) {
-  .copy {
+
+@media (max-width: 860px) {
+  .stage {
     grid-template-columns: 1fr;
-    gap: 0.5rem;
+    align-content: center;
+    gap: 1.25rem;
+  }
+
+  .drawing svg {
+    max-height: 34svh;
+  }
+
+  .roadmap {
+    gap: 1rem;
+  }
+
+  .copy p {
+    font-size: 0.95rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step,
+  .marker {
+    transition: none;
   }
 }

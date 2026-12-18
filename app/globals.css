@@ -428,7 +428,6 @@ button {
   padding-block: 1.4rem;
 }
 .footer-credit {
-  border-top: 1px solid var(--line);
   padding-block: 0.75rem 1.25rem;
   color: var(--muted);
   font-size: 0.875rem;
@@ -1410,14 +1409,67 @@ body:has(.opening-film) .preview-note .frame {
   background: #f4edec;
   color: var(--accent);
 }
+/* Founder: the portrait takes the full height of the band, name and text
+   sit beside it instead of two unrelated columns. */
+.founder {
+  display: grid;
+  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+  align-items: stretch;
+  gap: clamp(1.5rem, 5vw, 5rem);
+  padding-block: clamp(1.5rem, 4vw, 3.5rem);
+}
 .founder-photo {
   position: relative;
-  max-width: 320px;
-  aspect-ratio: 1.19;
+  min-height: clamp(22rem, 62vh, 40rem);
+  overflow: hidden;
   background: #3d3539;
 }
 .founder-photo img {
   object-fit: cover;
+  object-position: 58% 35%;
+}
+.founder-copy {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-block: clamp(0.5rem, 2vw, 1.5rem);
+}
+.founder-copy h2 {
+  font: 400 clamp(2.6rem, 5vw, 5rem) / 0.98 var(--serif);
+  letter-spacing: -0.045em;
+  margin-bottom: 1.1rem;
+}
+.founder-lead {
+  max-width: 24ch;
+  margin-bottom: 1.6rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid rgb(246 243 234 / 0.22);
+  font: italic 400 clamp(1.35rem, 2.1vw, 1.9rem) / 1.25 var(--serif);
+}
+.founder-copy .reading p {
+  font-size: clamp(0.98rem, 1.1vw, 1.08rem);
+  line-height: 1.65;
+  max-width: 52ch;
+  margin-bottom: 1rem;
+}
+.founder-copy .reading p:last-of-type {
+  margin-bottom: 1.4rem;
+}
+@media (max-width: 860px) {
+  .founder {
+    grid-template-columns: 1fr;
+  }
+  .founder-photo {
+    min-height: 0;
+    aspect-ratio: 4 / 3;
+  }
+}
+.studio-method {
+  border-bottom: 0;
+  padding-bottom: clamp(1rem, 3vw, 2.5rem);
+}
+.studio-method h2 {
+  max-width: 16ch;
 }
 .reference-grid {
   display: grid;

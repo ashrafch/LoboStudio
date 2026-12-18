@@ -105,9 +105,13 @@ test("the studio roadmap reaches all steps and preserves its static version", as
   await page.goto("/studio");
   const roadmap = page.getByRole("list", { name: "Fasi del metodo" });
   await expect(roadmap).toHaveAttribute("data-reduced", "false");
+  // The phases follow the pinned scene: halfway through, two are reached.
   await roadmap.evaluate((path) => {
-    const { top, height } = path.getBoundingClientRect();
-    window.scrollTo(0, top + scrollY + height * 0.64 - innerHeight * 0.88);
+    const scene = path.closest("[data-roadmap-scene]") as HTMLElement;
+    const top = scene.getBoundingClientRect().top + scrollY;
+    const from = top - innerHeight * 0.2;
+    const to = top + scene.offsetHeight - innerHeight;
+    window.scrollTo(0, from + (to - from) * 0.5);
   });
   await expect(roadmap.locator('[data-reached="true"]')).toHaveCount(2);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

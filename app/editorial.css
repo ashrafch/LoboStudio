@@ -131,6 +131,11 @@
   line-height: 0.9;
   letter-spacing: -0.085em;
 }
+/* The wordmark is a logo, not a text link: no underline on hover. */
+.footer-inner .brand,
+.footer-inner .brand:hover {
+  text-decoration: none;
+}
 .footer-inner .brand-sub {
   font: italic 0.78em/1 var(--serif);
   letter-spacing: -0.07em;
@@ -215,14 +220,7 @@
 .founder {
   background: var(--slate);
   padding: var(--gutter);
-  align-items: end;
-}
-.founder h2 {
-  font: 400 clamp(2.6rem, 5vw, 6rem)/1 var(--serif);
-}
-.founder .founder-photo {
-  max-width: 27rem;
-  margin-top: 2rem;
+  align-items: stretch;
 }
 .people-grid {
   column-gap: var(--gutter);
