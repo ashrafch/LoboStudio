@@ -64,6 +64,10 @@ Regole che hanno reso fluido il percorso:
 
 Il registro delle generazioni VidoGrid è in `construction-film/vidogrid/generations.json`.
 
+### Chiusura sulla facciata
+
+Il film occupa l'88% dello scroll della sezione. Negli ultimi 3,5 punti sfuma nella foto HD della stessa inquadratura e la tiene ferma fino alla fine della sezione, circa tre quarti di schermo, prima del resto della pagina. La foto è l'ultimo fotogramma di S5, rimasterizzato su VidoGrid (Nano Banana 2.1) con lo stesso punto di vista e le stesse persone. Il passaggio non sposta l'inquadratura. File: `photo/facade-hd.png` (2752 × 1536), poi `web/facade.webp` a 2560 px (283 KB) e `web/facade-mobile.webp` a 1280 px (96 KB), generati da `assemble-film.mjs`. Con movimento ridotto la hero mostra direttamente questa foto.
+
 ### Codifica web
 
 15 fps, un fotogramma chiave ogni 8 (circa 0,5 s), nessun B-frame. CRF 36 per il desktop a 1280 px (8,3 MB) e CRF 37 per il mobile a 960 px (4,3 MB). Durata 38,0 s. Lo scroll segue il video con un inseguimento esponenziale di 0,14 s, misurato in tempo reale e non in fotogrammi. Con la rotella in Chromium il ritardo massimo resta sotto il 4% del film, in entrambe le direzioni.
