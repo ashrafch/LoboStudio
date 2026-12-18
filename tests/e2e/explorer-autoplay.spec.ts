@@ -33,7 +33,7 @@ test("the featured rail advances, wraps forward, and stays anchored to the page"
     carousel.getByRole("button", { name: "Pausa del carosello" }),
   ).toBeVisible();
   for (let n = 1; n <= 3; n++) {
-    await page.clock.runFor(6600);
+    await page.clock.runFor(3800);
     await expect(dots.nth(n)).toHaveAttribute("aria-pressed", "true");
   }
   expect(await position()).toBeGreaterThan(first);
@@ -51,7 +51,7 @@ test("the featured rail advances, wraps forward, and stays anchored to the page"
   const last = await position();
   await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
   await page.mouse.move(0, 0);
-  await page.clock.runFor(6250);
+  await page.clock.runFor(3750);
   await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
   expect(await position()).toBeGreaterThan(last);
   await page.clock.runFor(1000);
@@ -73,7 +73,7 @@ test("both featured videos play muted and the carousel wraps to the first photo"
 
   const video = rail.locator("video[controls]");
   for (const position of [total - 2, total - 1]) {
-    await page.clock.runFor(6600);
+    await page.clock.runFor(3800);
     await expect(dots.nth(position)).toHaveAttribute("aria-pressed", "true");
     await expect(video).toHaveJSProperty("muted", true);
     await expect
@@ -85,7 +85,7 @@ test("both featured videos play muted and the carousel wraps to the first photo"
       carousel.getByRole("button", { name: "Pausa del carosello" }),
     ).toBeVisible();
   }
-  await page.clock.runFor(6600);
+  await page.clock.runFor(3800);
   await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
   await expect(video).toHaveCount(0);
 
@@ -96,7 +96,7 @@ test("both featured videos play muted and the carousel wraps to the first photo"
     return element.play();
   });
   await page.mouse.move(0, 0);
-  await page.clock.runFor(6600);
+  await page.clock.runFor(3800);
   await expect(dots.last()).toHaveAttribute("aria-pressed", "true");
   await expect(video).toHaveJSProperty("paused", false);
 });
@@ -122,16 +122,16 @@ test("the featured rail advances if the browser blocks a video preview", async (
   await dots.last().click();
   await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
   await page.mouse.move(0, 0);
-  await page.clock.runFor(3500);
+  await page.clock.runFor(2000);
   await expect(rail.locator("video[controls]")).toHaveJSProperty(
     "paused",
     true,
   );
-  await page.clock.runFor(3000);
+  await page.clock.runFor(2000);
   await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
 });
 
-test("hover and visibility suspend the rail while focus and manual input stop it", async ({
+test("hover keeps the rail rotating, visibility suspends it, focus and manual input stop it", async ({
   page,
 }) => {
   test.skip(!preview, "Richiede il catalogo della preview.");
@@ -145,17 +145,18 @@ test("hover and visibility suspend the rail while focus and manual input stop it
     name: "Riprendi il carosello",
   });
   await expect(pause).toBeVisible();
+  // Looking at a photo with the mouse over it does not stop the carousel.
   await rail.hover();
-  await page.clock.runFor(6500);
-  await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(3800);
+  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
   await rail.focus();
   await expect(resume).toBeVisible();
   await carousel.getByRole("button", { name: "Progetto successivo" }).click();
-  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await expect(dots.nth(2)).toHaveAttribute("aria-pressed", "true");
   await page.mouse.move(0, 0);
-  await page.clock.runFor(6500);
-  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(3800);
+  await expect(dots.nth(2)).toHaveAttribute("aria-pressed", "true");
 
   await resume.click();
   await page.mouse.move(0, 0);
@@ -166,8 +167,8 @@ test("hover and visibility suspend the rail while focus and manual input stop it
     });
     document.dispatchEvent(new Event("visibilitychange"));
   });
-  await page.clock.runFor(6500);
-  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(3800);
+  await expect(dots.nth(2)).toHaveAttribute("aria-pressed", "true");
   await page.evaluate(() => {
     Reflect.deleteProperty(document, "hidden");
     document.dispatchEvent(new Event("visibilitychange"));
@@ -176,15 +177,15 @@ test("hover and visibility suspend the rail while focus and manual input stop it
   await expect
     .poll(() => carousel.evaluate((el) => el.getBoundingClientRect().top))
     .toBeGreaterThan(900);
-  await page.clock.runFor(6500);
-  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true");
-  await carousel.scrollIntoViewIfNeeded();
-  await page.clock.runFor(6700);
+  await page.clock.runFor(3800);
   await expect(dots.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await carousel.scrollIntoViewIfNeeded();
+  await page.clock.runFor(3900);
+  await expect(dots.nth(3)).toHaveAttribute("aria-pressed", "true");
   await pause.click();
   await page.mouse.move(0, 0);
-  await page.clock.runFor(6500);
-  await expect(dots.nth(2)).toHaveAttribute("aria-pressed", "true");
+  await page.clock.runFor(3800);
+  await expect(dots.nth(3)).toHaveAttribute("aria-pressed", "true");
 });
 
 test("the Explorer teaser connects to an exterior viewer with recoverable fallback", async ({
@@ -292,13 +293,22 @@ test("on a laptop the rail fits the window and page scrolling over it never stop
     await page.waitForTimeout(16);
   }
   await page.waitForTimeout(800);
-  await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
+  // The rotation may already have moved on while the page scrolled, but it
+  // never jumps to the end of the loop and never pauses by itself.
+  const pressed = async () => {
+    for (let i = 0; i < (await dots.count()); i++)
+      if ((await dots.nth(i).getAttribute("aria-pressed")) === "true") return i;
+    return -1;
+  };
+  const start = await pressed();
+  expect(start).toBeGreaterThanOrEqual(0);
+  expect(start).toBeLessThanOrEqual(1);
   await expect(
     carousel.getByRole("button", { name: "Pausa del carosello" }),
   ).toBeVisible();
   const box = await carousel.boundingBox();
   expect(box!.height).toBeLessThanOrEqual(768 - 80);
-  await expect(dots.nth(1)).toHaveAttribute("aria-pressed", "true", {
-    timeout: 9000,
+  await expect(dots.nth(start + 1)).toHaveAttribute("aria-pressed", "true", {
+    timeout: 5000,
   });
 });

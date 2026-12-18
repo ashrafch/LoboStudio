@@ -1,12 +1,21 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import {
+  type CSSProperties,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+} from "react";
 import { ArrowLeft, ArrowRight, Pause, Play } from "lucide-react";
 import { useInView } from "motion/react";
 import * as m from "motion/react-m";
 import { CarouselCards, type RailSlide } from "./kokonutui/carousel-cards";
 import { useReducedPreference } from "./motion/settings";
 import { gestureTransition } from "./motion/transitions";
+
+/** Time each photo stays before the carousel moves on. */
+export const ROTATION_MS = 3500;
 
 export function Featured({
   slides,
@@ -17,7 +26,6 @@ export function Featured({
 }) {
   const [index, setIndex] = useState(0);
   const [playing, setPlaying] = useState(true);
-  const [hovered, setHovered] = useState(false);
   const featuredRef = useRef<HTMLElement>(null);
   const rotation = useRef<HTMLButtonElement>(null);
   const previewVideo = useRef<HTMLVideoElement | null>(null);
@@ -25,7 +33,7 @@ export function Featured({
   const reducedMotion = useReducedPreference();
   const slide = slides[index];
   const automatic = playing && !reducedMotion;
-  const rotating = automatic && inView && !hovered && slides.length > 1;
+  const rotating = automatic && inView && slides.length > 1;
 
   useEffect(() => {
     if (!rotating) return;
@@ -79,7 +87,7 @@ export function Featured({
           return;
         }
         setIndex((current) => (current + 1) % slides.length);
-      }, 6000);
+      }, ROTATION_MS);
     }
     schedule();
     document.addEventListener("visibilitychange", schedule);
@@ -105,13 +113,6 @@ export function Featured({
       aria-roledescription="carosello"
       aria-label="Progetti in evidenza"
       className="featured"
-      onPointerMove={(event) => {
-        // Only a mouse that moves over the rail holds it. When the page
-        // scrolls under a resting cursor (a laptop trackpad) the browser
-        // sends pointerenter but no pointermove, and the rotation goes on.
-        if (event.pointerType === "mouse") setHovered(true);
-      }}
-      onPointerLeave={() => setHovered(false)}
       onFocusCapture={(event) => {
         if (
           event.target !== rotation.current ||
@@ -194,6 +195,8 @@ export function Featured({
       {slides.length > 1 && (
         <div
           className="slide-index"
+          data-rotating={rotating || undefined}
+          style={{ "--rotation": ROTATION_MS + "ms" } as CSSProperties}
           role="group"
           aria-label="Seleziona una foto o un video"
         >

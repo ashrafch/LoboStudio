@@ -1154,6 +1154,31 @@ button {
 .slide-index [aria-pressed="true"] span {
   background: var(--cover-accent);
 }
+/* While the carousel rotates, the active mark fills up over the time the
+   photo stays, so the next change is visible before it happens. */
+.slide-index span {
+  position: relative;
+  overflow: hidden;
+}
+.slide-index[data-rotating] [aria-pressed="true"] span {
+  background: #a39a9b;
+}
+.slide-index[data-rotating] [aria-pressed="true"] span::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--cover-accent);
+  transform-origin: left;
+  animation: slide-timer var(--rotation, 3.5s) linear both;
+}
+@keyframes slide-timer {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
 .opening-film {
   background: #151315;
   color: white;
