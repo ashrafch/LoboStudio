@@ -2,6 +2,9 @@ import { test, expect } from "@playwright/test";
 import sharp from "sharp";
 import { editorialPlates } from "../../components/rainaldi/hero-timeline";
 
+// The film is the default Home on 3080: these specs cover the WebGL hero.
+const editorialHome = "/?hero=editorial";
+
 test.skip(
   process.env.LOBO_E2E_EXPLORER !== "1",
   "Richiede la preview Docker con il modello locale",
@@ -13,7 +16,7 @@ test("La Home offre il poster e permette un nuovo tentativo dopo un errore", asy
   await page.route("**/construction.glb", (route) => route.abort(), {
     times: 1,
   });
-  await page.goto("/");
+  await page.goto(editorialHome);
   const hero = page.locator("[data-mode=editorial]");
   await expect(hero).toHaveAttribute("data-failed", "scene", {
     timeout: 35000,
@@ -38,7 +41,7 @@ test("Explorer riusa il loader senza animazione con movimento ridotto", async ({
   page,
 }) => {
   await page.emulateMedia({ reducedMotion: "reduce" });
-  await page.goto("/");
+  await page.goto(editorialHome);
   const hero = page.locator("[data-mode=editorial]");
   await expect(hero.locator("[data-architectural-loader]")).toBeHidden();
   await expect(hero.locator("canvas, iframe")).toHaveCount(0);
@@ -59,7 +62,10 @@ test("Explorer riusa il loader senza animazione con movimento ridotto", async ({
   const viewer = page.locator("[data-viewer]"),
     loader = viewer.locator("[data-architectural-loader]");
   await expect(loader).toHaveAttribute("data-phase", "listening");
-  await expect(loader.locator("svg").first()).toHaveCSS("animation-name", "none");
+  await expect(loader.locator("svg").first()).toHaveCSS(
+    "animation-name",
+    "none",
+  );
   await expect(loader.locator("svg").last()).toHaveCSS(
     "clip-path",
     /^inset\(84\.2/,
@@ -74,14 +80,17 @@ test("Explorer riusa il loader senza animazione con movimento ridotto", async ({
     .getByRole("navigation", { name: "Percorso" })
     .getByRole("link", { name: "Home" })
     .click();
-  await expect(hero).toBeVisible();
-  await expect(hero.locator("iframe")).toHaveCount(0);
+  // The breadcrumb opens the default Home, which is the construction film;
+  // with reduced motion it stays a still image and starts no renderer.
+  const film = page.locator("section[aria-labelledby=film-title]");
+  await expect(film).toBeVisible();
+  await expect(film.locator("video, iframe")).toHaveCount(0);
 });
 
 test("La Hero conserva lo stesso canvas durante il ridimensionamento", async ({
   page,
 }) => {
-  await page.goto("/?heroDebug=1");
+  await page.goto(editorialHome + "&heroDebug=1");
   const hero = page.locator("[data-mode=editorial]");
   await expect(hero).toHaveAttribute("data-rainaldi", "ready", {
     timeout: 45000,
@@ -136,7 +145,7 @@ test("Ogni capitolo conserva una finestra di lettura nel primo scroll e al ritor
     await gate;
     await route.continue();
   });
-  await page.goto("/", { waitUntil: "domcontentloaded" });
+  await page.goto(editorialHome, { waitUntil: "domcontentloaded" });
   const hero = page.locator("[data-mode=editorial]");
   const points = Array.from({ length: 51 }, (_, i) => i / 50);
   const sample = (points: number[]) =>
@@ -201,7 +210,7 @@ for (const viewport of [
         await held;
         await route.continue();
       });
-      await page.goto("/?heroDebug=1", { waitUntil: "commit" });
+      await page.goto(editorialHome + "&heroDebug=1", { waitUntil: "commit" });
       const hero = page.locator("[data-mode=editorial]");
       // Input starts as soon as the styled sticky sequence exists. The GLB is
       // still held. Before the stylesheet arrives, its scroll distance is zero.

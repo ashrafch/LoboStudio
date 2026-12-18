@@ -1,5 +1,8 @@
 import { expect, test, type Page } from "@playwright/test";
 
+// The film is the default Home on 3080: these specs cover the WebGL hero.
+const editorialHome = "/?hero=editorial";
+
 test.skip(
   process.env.LOBO_E2E_EXPLORER !== "1",
   "Richiede la preview Rainaldi.",
@@ -23,7 +26,7 @@ test("Il velo della Home copre i comandi e conserva rotellina, tastiera e posizi
 }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   const release = await holdModel(page);
-  await page.goto("/?heroDebug=1");
+  await page.goto(editorialHome + "&heroDebug=1");
   const hero = page.locator("[data-mode=editorial]");
   const veil = hero.getByRole("region", { name: "Caricamento Rainaldi" });
   await expect(veil).toHaveAttribute("data-phase", "listening");
@@ -45,7 +48,7 @@ test("Il velo della Home copre i comandi e conserva rotellina, tastiera e posizi
     target!.x + target!.width / 2,
     target!.y + target!.height / 2,
   );
-  await expect(page).toHaveURL(/\/?\?heroDebug=1$/);
+  await expect(page).toHaveURL(/\?hero=editorial&heroDebug=1$/);
   await page.mouse.move(900, 480);
   const nativeScroll = async (input: () => Promise<void>) => {
     const end = page.evaluate(
@@ -120,7 +123,7 @@ test("Superare la Hero libera il resto della Home mentre il modello è in attesa
   page,
 }) => {
   const release = await holdModel(page);
-  await page.goto("/");
+  await page.goto(editorialHome);
   const hero = page.locator("[data-mode=editorial]");
   const veil = hero.locator("[data-architectural-loader]");
   await expect(veil).toHaveAttribute("data-phase", "listening");
@@ -147,7 +150,9 @@ test("Uscire dalla Home durante il caricamento libera i controlli della pagina p
 }) => {
   const release = await holdModel(page);
   await page.goto("/studio");
-  await page.getByRole("link", { name: "LOBO, home" }).click();
+  // The header link opens the default Home (the film); the WebGL Home with
+  // its loader is reached by address, then the browser goes back.
+  await page.goto(editorialHome, { waitUntil: "commit" });
   await expect(page.locator("[data-architectural-loader]")).toHaveAttribute(
     "data-phase",
     "listening",
@@ -171,7 +176,7 @@ test.describe("Telefono orizzontale", () => {
     context,
   }) => {
     const release = await holdModel(page);
-    await page.goto("/");
+    await page.goto(editorialHome);
     const hero = page.locator("[data-mode=editorial]");
     const veil = hero.locator("[data-architectural-loader]");
     await expect(veil).toHaveAttribute("data-phase", "listening");
