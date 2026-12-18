@@ -44,7 +44,9 @@ test("the featured rail advances, wraps forward, and stays anchored to the page"
   await expect(dots.last()).toHaveAttribute("aria-pressed", "true");
   await expect(rail.locator("video[controls]")).toBeVisible();
   expect(
-    await rail.locator("video").evaluate((v) => (v as HTMLVideoElement).paused),
+    await rail
+      .locator("video[controls]")
+      .evaluate((v) => (v as HTMLVideoElement).paused),
   ).toBe(true);
   const last = await position();
   await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
@@ -69,7 +71,7 @@ test("both featured videos play muted and the carousel wraps to the first photo"
   await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
   await page.mouse.move(0, 0);
 
-  const video = rail.locator("video");
+  const video = rail.locator("video[controls]");
   for (const position of [total - 2, total - 1]) {
     await page.clock.runFor(6600);
     await expect(dots.nth(position)).toHaveAttribute("aria-pressed", "true");
@@ -121,7 +123,10 @@ test("the featured rail advances if the browser blocks a video preview", async (
   await carousel.getByRole("button", { name: "Riprendi il carosello" }).click();
   await page.mouse.move(0, 0);
   await page.clock.runFor(3500);
-  await expect(rail.locator("video")).toHaveJSProperty("paused", true);
+  await expect(rail.locator("video[controls]")).toHaveJSProperty(
+    "paused",
+    true,
+  );
   await page.clock.runFor(3000);
   await expect(dots.first()).toHaveAttribute("aria-pressed", "true");
 });

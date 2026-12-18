@@ -300,11 +300,20 @@ function useMomentumRail(
     }
     const s = state.current;
     let scrollRaf = 0;
+    // Only a gesture may change the slide from the scroll position. Layout,
+    // image loading and the loop alignment also move scrollLeft, and must
+    // not be read as a choice (it used to open the rail on a paused video).
+    let gestureAt = -Infinity;
+    const gesture = () => {
+      gestureAt = performance.now();
+    };
 
     const onScroll = () => {
       cancelAnimationFrame(scrollRaf);
       scrollRaf = requestAnimationFrame(() => {
         if (s.mode !== "idle") return;
+        if (performance.now() - gestureAt > 2500) return;
+        gesture(); // momentum after the gesture still counts
         const index = logicalIndex(
           nearestIndex(snapPoints(scroller, track), scroller.scrollLeft),
         );
@@ -332,6 +341,7 @@ function useMomentumRail(
     };
 
     const onPointerDown = (e: PointerEvent) => {
+      gesture();
       if (e.pointerType !== "mouse" || e.button !== 0) {
         return;
       }
@@ -424,6 +434,7 @@ function useMomentumRail(
 
     // Wheel or touch takes over from a running spring.
     const onNativeInput = () => {
+      gesture();
       if (s.mode !== "spring") {
         return;
       }
@@ -438,6 +449,7 @@ function useMomentumRail(
       if (e.target !== scroller) {
         return;
       }
+      gesture();
       const last = count - 1;
       const index = logicalIndex(
         nearestIndex(
@@ -628,6 +640,15 @@ export function CarouselCards({
                         className={styles.videoPlaceholder}
                         aria-hidden="true"
                       >
+                        {/* The first frame stands in for the clip, so a
+                            neighbouring video never reads as a stalled player. */}
+                        <video
+                          src={item.src + "#t=0.1"}
+                          muted
+                          playsInline
+                          preload="metadata"
+                          tabIndex={-1}
+                        />
                         <Play size={28} />
                       </div>
                     )}

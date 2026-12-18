@@ -31,7 +31,9 @@ export function Featured({
     if (!rotating) return;
     const section = featuredRef.current;
     if (!section) return;
-    const video = section.querySelector("video");
+    const video = section.querySelector<HTMLVideoElement>(
+      "li[data-active=true]:not([data-copy]) video",
+    );
     let timer: number;
 
     function pausePreview() {
