@@ -181,8 +181,54 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 19rem), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 19rem), 1fr));
   gap: 1.5rem;
+}
+/* A single model fills the row: image and details side by side, no empty
+   columns. More models fall back to the grid above. */
+.band li:only-child {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(12rem, 1fr);
+  grid-template-rows: 1fr auto auto auto;
+  column-gap: clamp(1rem, 3vw, 2.5rem);
+}
+.band li:only-child img {
+  grid-column: 1;
+  grid-row: 1 / -1;
+  height: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.band li:only-child > :not(img) {
+  grid-column: 2;
+}
+.band li:only-child .readings {
+  grid-row: 3;
+}
+.band li:only-child .links {
+  grid-row: 4;
+}
+.band li:only-child h3 {
+  grid-row: 2;
+  margin-top: 0;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+}
+.band li:only-child .links {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0;
+}
+@media (max-width: 1100px) {
+  .band li:only-child {
+    display: block;
+  }
+  .band li:only-child img {
+    height: auto;
+  }
+  .band li:only-child .links {
+    flex-direction: row;
+    gap: 0.25rem 1.2rem;
+  }
 }
 .band img {
   width: 100%;
