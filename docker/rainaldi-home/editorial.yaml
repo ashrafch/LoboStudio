@@ -56,3 +56,8 @@ services:
         target: /app/public/__rainaldi/film
         read_only: true
         bind: { create_host_path: false }
+      - type: bind
+        source: ./assets/3d-building/processed/method-film/web
+        target: /app/public/__studio/metodo
+        read_only: true
+        bind: { create_host_path: false }

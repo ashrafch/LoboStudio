@@ -111,7 +111,9 @@ test("the studio roadmap reaches all steps and preserves its static version", as
     const top = scene.getBoundingClientRect().top + scrollY;
     const from = top - innerHeight * 0.2;
     const to = top + scene.offsetHeight - innerHeight;
-    window.scrollTo(0, from + (to - from) * 0.5);
+    // The film lights Progetto earlier than the drawing does.
+    const middle = scene.hasAttribute("data-film") ? 0.25 : 0.42;
+    window.scrollTo(0, from + (to - from) * middle);
   });
   await expect(roadmap.locator('[data-reached="true"]')).toHaveCount(2);
   await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));

@@ -18,6 +18,43 @@
   padding-block: clamp(1rem, 3vw, 2.5rem);
 }
 
+/* The film is compact: a shorter scene than the drawing, never a hero. */
+.scene[data-film] {
+  height: max(200svh, 1300px);
+}
+
+.film {
+  margin: 0;
+}
+
+.screen {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--stone);
+  box-shadow: 0 1.5rem 3rem -2rem rgb(31 32 29 / 0.45);
+}
+
+.screen video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.film .phaseLabel {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+}
+
+.film .phaseLabel span + span {
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: none;
+}
+
 /* Drawing */
 .drawing {
   position: relative;
