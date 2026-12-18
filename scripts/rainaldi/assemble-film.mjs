@@ -1,8 +1,10 @@
 // Assemble the approved VidoGrid clips into the scroll-scrubbed Home film.
 // Run from the repository root:  node scripts/rainaldi/assemble-film.mjs
 // Inputs:  assets/3d-building/processed/construction-film/clips/S1.mp4 … SN.mp4
-//          (consecutive first+last frame clips: each one starts where the
-//           previous ends, so the duplicate opening frame is dropped)
+//          (consecutive clips: each one starts where the previous ends).
+//          Veo lands near, not exactly on, the requested last frame, so each
+//          join is blended over a short overlap: the camera keeps moving and
+//          the small offset between the two frames never shows as a jump.
 // Outputs: assets/3d-building/processed/construction-film/web/
 //          costruzione.mp4  short-GOP H.264 so seeking on scroll stays responsive
 //          poster-start.webp / poster-end.webp
@@ -45,12 +47,10 @@ const probe = (f) =>
 
 const width = 1600; // intermediate master; variants are scaled below
 const fps = 24;
+const blend = Number(process.env.FILM_BLEND ?? 0.5); // seconds per join
 const parts = [];
 files.forEach((file, i) => {
   const out = join(tmp, `n${i}.mp4`);
-  // Normalise size and rate; drop the first frame after the first clip,
-  // because it repeats the previous clip's last frame.
-  const trim = i === 0 ? "" : `trim=start_frame=1,setpts=PTS-STARTPTS,`;
   execFileSync("ffmpeg", [
     "-loglevel",
     "error",
@@ -59,7 +59,7 @@ files.forEach((file, i) => {
     join(clips, file),
     "-an",
     "-vf",
-    `${trim}fps=${fps},scale=${width}:-2:flags=lanczos,format=yuv420p`,
+    `fps=${fps},scale=${width}:-2:flags=lanczos,format=yuv420p,settb=AVTB`,
     "-c:v",
     "libx264",
     "-crf",
@@ -70,28 +70,54 @@ files.forEach((file, i) => {
   ]);
   parts.push({ file, duration: probe(out) });
 });
-const list = join(tmp, "list.txt");
-writeFileSync(list, parts.map((_, i) => `file 'n${i}.mp4'`).join("\n"));
+// One continuous master: every join is a short cross-blend of two frames
+// that already show almost the same view.
+const master = join(tmp, "master.mp4");
+const inputs = parts.flatMap((_, i) => ["-i", join(tmp, `n${i}.mp4`)]);
+let graph = "";
+let last = "[0:v]";
+let offset = 0;
+for (let i = 1; i < parts.length; i++) {
+  offset += parts[i - 1].duration - blend;
+  const label = `[x${i}]`;
+  graph += `${last}[${i}:v]xfade=transition=fade:duration=${blend}:offset=${offset.toFixed(3)}${label};`;
+  last = label;
+}
+execFileSync("ffmpeg", [
+  "-loglevel",
+  "error",
+  "-y",
+  ...inputs,
+  ...(parts.length > 1
+    ? ["-filter_complex", graph.slice(0, -1), "-map", last]
+    : ["-map", "0:v"]),
+  "-c:v",
+  "libx264",
+  "-crf",
+  "16",
+  "-preset",
+  "slow",
+  "-pix_fmt",
+  "yuv420p",
+  master,
+]);
 // Two variants share the timeline: desktop and a lighter one for phones.
 // Scroll scrubbing needs far fewer frames than playback: 15 fps still gives
 // a new frame every few pixels of scroll and halves the weight of a busy
-// time-lapse. A one-second GOP keeps seeking responsive.
+// time-lapse. A keyframe every half second keeps seeking cheap in
+// both directions, so reversing the scroll never waits on a long decode.
 const webFps = Number(process.env.FILM_FPS ?? 15);
 const variants = [
-  ["costruzione.mp4", 1280, process.env.FILM_CRF ?? "34"],
-  ["costruzione-mobile.mp4", 960, process.env.FILM_MOBILE_CRF ?? "35"],
+  ["costruzione.mp4", 1280, process.env.FILM_CRF ?? "36"],
+  ["costruzione-mobile.mp4", 960, process.env.FILM_MOBILE_CRF ?? "37"],
 ];
 for (const [name, size, crf] of variants)
   execFileSync("ffmpeg", [
     "-loglevel",
     "error",
     "-y",
-    "-f",
-    "concat",
-    "-safe",
-    "0",
     "-i",
-    list,
+    master,
     "-vf",
     `fps=${webFps},scale=${size}:-2:flags=lanczos`,
     "-c:v",
@@ -101,7 +127,7 @@ for (const [name, size, crf] of variants)
     "-crf",
     crf,
     "-g",
-    String(webFps),
+    String(Number(process.env.FILM_GOP ?? 8)),
     "-bf",
     "0",
     "-pix_fmt",
@@ -131,7 +157,7 @@ execFileSync("ffmpeg", [
   "error",
   "-y",
   "-sseof",
-  "-0.05",
+  "-0.3",
   "-i",
   film,
   "-frames:v",
@@ -150,6 +176,7 @@ const record = {
   width,
   fps,
   duration: total,
+  blend,
   segments: parts,
   files: Object.fromEntries(
     [

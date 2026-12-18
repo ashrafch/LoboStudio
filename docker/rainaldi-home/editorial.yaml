@@ -3,7 +3,7 @@
 services:
   preview:
     environment:
-      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-editorial}
+      LOBO_RAINALDI_HERO: ${LOBO_RAINALDI_HERO:-film}
       LOBO_RAINALDI_LOCAL_FILES: "1"
     volumes:
       - type: bind

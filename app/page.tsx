@@ -230,7 +230,7 @@ export default async function Home({
             )}
             <ServiceCarousel photos={servicePage?.servicePhotos} />
             {cinematic &&
-              mode === "editorial" &&
+              (mode === "editorial" || film) &&
               rainaldi &&
               explorerExterior && (
                 <ExplorerPreview

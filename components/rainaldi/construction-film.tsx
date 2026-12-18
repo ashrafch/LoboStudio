@@ -20,7 +20,7 @@ export const filmChapters = [
     text: "Il lotto si apre: scavo, magrone, la maglia di ferro e il primo getto di calcestruzzo.",
   },
   {
-    at: 0.245,
+    at: 0.235,
     title: "La struttura",
     text: "Pilastri e solai salgono piano dopo piano, tra ponteggi e gru.",
   },
@@ -30,23 +30,23 @@ export const filmChapters = [
     text: "Le facciate chiudono il volume e disegnano le logge.",
   },
   {
-    at: 0.555,
+    at: 0.6,
     title: "Il cantiere si ritira",
     text: "Cadono i ponteggi, la gru lascia il lotto, arrivano prato e siepi.",
   },
   {
-    at: 0.71,
+    at: 0.765,
     title: "Il palazzo nel quartiere",
     text: "Rainaldi completato, tra strade, alberi e case vicine.",
   },
   {
-    at: 0.865,
+    at: 0.88,
     title: "La vita in strada",
     text: "Chi corre, chi passeggia con i bambini, chi torna a casa in bicicletta.",
   },
 ] as const;
 
-const span = 0.13;
+const span = 0.12;
 
 function chapterOpacity(p: number, at: number) {
   const d = Math.abs(p - (at + span / 2));
@@ -79,7 +79,10 @@ export function ConstructionFilm({
     const media = video.current;
     let frame = 0;
     let shown = -1;
-    const draw = () => {
+    let before = performance.now();
+    const draw = (now: number) => {
+      const dt = Math.min(0.1, (now - before) / 1000);
+      before = now;
       const p = progress.get();
       if (opening.current) {
         const o = Math.max(0, Math.min(1, (0.085 - p) / 0.05));
@@ -93,18 +96,21 @@ export function ConstructionFilm({
         node.style.visibility = o > 0 ? "visible" : "hidden";
       });
       if (rail.current) rail.current.style.transform = `scaleX(${p})`;
-      if (media && media.duration && !media.seeking) {
+      if (media && media.duration) {
         const target = p * (media.duration - 0.05);
+        // Exponential follow in seconds, independent of frame rate: the film
+        // glides after the scroll and settles on the exact frame, in both
+        // directions. A new seek waits until the previous one has painted.
         const current = shown < 0 ? target : shown;
-        // Light inertia keeps the scrub cinematic; small gaps snap directly.
+        const gap = target - current;
         const next =
-          Math.abs(target - current) < 0.25
+          Math.abs(gap) < 1 / 30
             ? target
-            : current + (target - current) * 0.5;
-        if (Math.abs(next - media.currentTime) > 1 / 60) {
+            : current + gap * (1 - Math.exp(-dt / 0.14));
+        shown = next;
+        if (!media.seeking && Math.abs(next - media.currentTime) > 1 / 60) {
           media.currentTime = next;
         }
-        shown = next;
       }
       frame = requestAnimationFrame(draw);
     };
