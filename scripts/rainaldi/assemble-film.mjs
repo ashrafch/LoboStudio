@@ -169,6 +169,29 @@ execFileSync("ffmpeg", [
   join(web, "poster-end.webp"),
 ]);
 
+// Final HD still: the same view as the last video frame, remastered on
+// VidoGrid. The hero crossfades into it and holds it before the page goes on.
+const facade = join(root, "photo", "facade-hd.png");
+if (existsSync(facade))
+  for (const [name, w, h, q] of [
+    ["facade.webp", 2560, 1440, "82"],
+    ["facade-mobile.webp", 1280, 720, "80"],
+  ])
+    execFileSync("ffmpeg", [
+      "-loglevel",
+      "error",
+      "-y",
+      "-i",
+      facade,
+      "-vf",
+      `scale=${w}:${h}:force_original_aspect_ratio=increase:flags=lanczos,crop=${w}:${h}`,
+      "-c:v",
+      "libwebp",
+      "-quality",
+      q,
+      join(web, name),
+    ]);
+
 const digest = (f) =>
   createHash("sha256").update(readFileSync(f)).digest("hex");
 const record = {
@@ -184,6 +207,8 @@ const record = {
       "costruzione-mobile.mp4",
       "poster-start.webp",
       "poster-end.webp",
+      "facade.webp",
+      "facade-mobile.webp",
     ]
       .filter((f) => existsSync(join(web, f)))
       .map((f) => [f, digest(join(web, f))]),

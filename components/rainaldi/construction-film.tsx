@@ -47,6 +47,14 @@ export const filmChapters = [
 ] as const;
 
 const span = 0.12;
+/** Share of the scroll that plays the film; the rest holds the HD facade. */
+const filmEnd = 0.88;
+const facadeIn = 0.035;
+
+const smooth = (x: number) => {
+  const t = Math.max(0, Math.min(1, x));
+  return t * t * (3 - 2 * t);
+};
 
 function chapterOpacity(p: number, at: number) {
   const d = Math.abs(p - (at + span / 2));
@@ -73,6 +81,7 @@ export function ConstructionFilm({
   const captions = useRef<(HTMLDivElement | null)[]>([]);
   const opening = useRef<HTMLDivElement>(null);
   const rail = useRef<HTMLSpanElement>(null);
+  const facade = useRef<HTMLImageElement>(null);
 
   useEffect(() => {
     if (reduced) return;
@@ -83,7 +92,12 @@ export function ConstructionFilm({
     const draw = (now: number) => {
       const dt = Math.min(0.1, (now - before) / 1000);
       before = now;
-      const p = progress.get();
+      const scroll = progress.get();
+      // The film plays over the first part of the scroll, then crossfades
+      // into the HD still of the same view and holds it until the page goes on.
+      const p = Math.min(1, scroll / filmEnd);
+      const hold = smooth((scroll - filmEnd + facadeIn) / facadeIn);
+      if (facade.current) facade.current.style.opacity = String(hold);
       if (opening.current) {
         const o = Math.max(0, Math.min(1, (0.085 - p) / 0.05));
         opening.current.style.opacity = String(o);
@@ -91,11 +105,11 @@ export function ConstructionFilm({
       }
       captions.current.forEach((node, i) => {
         if (!node) return;
-        const o = chapterOpacity(p, filmChapters[i].at);
+        const o = chapterOpacity(p, filmChapters[i].at) * (1 - hold);
         node.style.opacity = String(o);
         node.style.visibility = o > 0 ? "visible" : "hidden";
       });
-      if (rail.current) rail.current.style.transform = `scaleX(${p})`;
+      if (rail.current) rail.current.style.transform = `scaleX(${scroll})`;
       if (media && media.duration) {
         const target = p * (media.duration - 0.05);
         // Exponential follow in seconds, independent of frame rate: the film
@@ -161,13 +175,25 @@ export function ConstructionFilm({
               <source src={filmBase + "costruzione.mp4"} type="video/mp4" />
             </video>
           )}
-          {still && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={filmBase + "poster-end.webp"}
-              alt="Il palazzo Rainaldi completato nel quartiere residenziale, in una ricostruzione illustrativa"
+          <picture>
+            <source
+              srcSet={filmBase + "facade-mobile.webp"}
+              media="(max-width: 800px)"
             />
-          )}
+            <img
+              ref={facade}
+              className={styles.facade}
+              data-still={still || undefined}
+              src={filmBase + "facade.webp"}
+              alt={
+                still
+                  ? "Il palazzo Rainaldi completato nel quartiere residenziale, con persone in strada, in una ricostruzione illustrativa"
+                  : ""
+              }
+              aria-hidden={still ? undefined : true}
+              decoding="async"
+            />
+          </picture>
           <div className={styles.shade} />
         </div>
 

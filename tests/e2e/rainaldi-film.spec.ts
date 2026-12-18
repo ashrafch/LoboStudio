@@ -19,12 +19,22 @@ test.describe("Film di costruzione", () => {
     const duration = await video.evaluate((v: HTMLVideoElement) => v.duration);
     expect(duration).toBeGreaterThan(10);
 
+    // The film plays over the first 88% of the section, then the HD facade
+    // holds the final view. `fraction` is a position in the film.
+    const filmEnd = 0.88;
+    const facade = film.locator("img");
+    const scrollTo_ = (scroll: number) =>
+      film.evaluate((node, f) => {
+        const top = node.getBoundingClientRect().top + scrollY - 80;
+        const distance = (node as HTMLElement).offsetHeight - innerHeight + 80;
+        scrollTo(0, top + distance * f);
+      }, scroll);
     const seekTo = async (fraction: number) => {
       await film.evaluate((node, f) => {
         const top = node.getBoundingClientRect().top + scrollY - 80;
         const distance = (node as HTMLElement).offsetHeight - innerHeight + 80;
         scrollTo(0, top + distance * f);
-      }, fraction);
+      }, fraction * filmEnd);
       await expect
         .poll(() => video.evaluate((v: HTMLVideoElement) => v.currentTime), {
           timeout: 8000,
@@ -35,6 +45,10 @@ test.describe("Film di costruzione", () => {
 
     const middle = await seekTo(0.5);
     expect(middle).toBeLessThan(duration * 0.5 + 0.6);
+    // During the film the HD still stays hidden.
+    expect(
+      await facade.evaluate((node) => Number(getComputedStyle(node).opacity)),
+    ).toBe(0);
     // Captions are decorative (aria-hidden); the visible one is checked by opacity.
     await expect
       .poll(() =>
@@ -47,6 +61,15 @@ test.describe("Film di costruzione", () => {
       .toBeGreaterThan(0.5);
     const end = await seekTo(0.97);
     expect(end).toBeGreaterThan(middle);
+    // Past the film the HD facade fades in and holds until the section ends.
+    for (const scroll of [0.93, 0.99]) {
+      await scrollTo_(scroll);
+      await expect
+        .poll(() =>
+          facade.evaluate((node) => Number(getComputedStyle(node).opacity)),
+        )
+        .toBeGreaterThan(0.99);
+    }
     // Reverse: the frame follows the scroll back.
     await film.evaluate((node) =>
       scrollTo(0, node.getBoundingClientRect().top + scrollY - 80),

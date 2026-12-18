@@ -1,7 +1,7 @@
 .film {
   --top: 80px;
   position: relative;
-  height: calc(100svh + max(540svh, 2000px) - var(--top));
+  height: calc(100svh + max(620svh, 2300px) - var(--top));
   background: #1f201d;
   color: #f6f3ea;
 }
@@ -164,4 +164,14 @@
   .footer p {
     max-width: 14rem;
   }
+}
+
+/* HD still of the final view: hidden during the film, faded in by the
+   scroll at the end and held before the page continues. */
+.facade {
+  opacity: 0;
+  will-change: opacity;
+}
+.facade[data-still] {
+  opacity: 1;
 }
