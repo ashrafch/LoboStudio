@@ -1,5 +1,16 @@
 # Prossimi passi
 
+## Revisione dello studio · Pagine e film del metodo
+
+In attesa del riscontro dello studio. Sulla 3080 far rivedere:
+
+1. Home: carosello «Progetti in evidenza» con rotazione ogni 3,5 s e «Progetti in fotografia» guidato dallo scroll.
+2. Progetti › Tutti: fascia 3D con un solo modello a tutta riga.
+3. Studio: banda del fondatore e film del metodo «Dal rilievo alla realizzazione». Va approvato come immagine illustrativa: schizzo, modello 3D, cantiere, palazzo finito con giardino e passanti. [Film del metodo](3d-hero/METHOD_FILM.md)
+4. Servizi: foto fissa accanto all'elenco numerato.
+
+Raccogliere le osservazioni, poi correggere sul branch `feat/rainaldi-construction-film` o su un branch nuovo da questo. Prima della pubblicazione serve un hosting per i video del film e del metodo, oggi montati solo nella preview.
+
 ## Rainaldi · Film del cantiere
 
 1. Far rivedere allo studio il film `/?hero=film` sulla 3080: sequenza delle fasi, tecnologia costruttiva rappresentata, quartiere e persone illustrative, finale in strada. Il film è già la hero predefinita della 3080; `?hero=editorial` riapre la regia precedente.
@@ -21,7 +32,6 @@ Aprire la Home su Safari/iOS, un telefono Android fisico e un portatile con trac
 ## LoboStudio 7.0 · Revisione locale
 
 Collaudare la 7.0 da Safari/iOS, telefono fisico, rete mobile e trackpad. Registrare risultato e ambiente per ogni passo e far verificare allo studio contenuti, diritti, recapiti e documenti legali prima di ogni rilascio. Il dominio e l’origine canonica verranno impostati durante la fase di pubblicazione autorizzata. [Checklist e rollback](quality/RELEASE_CHECKLIST.md) · [SEO tecnico](quality/SEO_READINESS_V7.md)
-
 
 ## Explorer · prima visita a un piano
 
