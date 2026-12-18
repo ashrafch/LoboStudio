@@ -20,6 +20,47 @@
 .frame {
   position: absolute;
   inset: 0;
+  overflow: hidden;
+  background: var(--stone);
+  will-change: clip-path;
+}
+
+.photo {
+  position: absolute;
+  inset: 0;
+  transform-origin: 50% 60%;
+  will-change: transform, filter;
+}
+
+.counter {
+  position: absolute;
+  z-index: 50;
+  right: 1rem;
+  bottom: 1rem;
+  display: flex;
+  align-items: flex-end;
+  gap: 0.6rem;
+  padding: 0.35rem 0.55rem;
+  border-radius: 2px;
+  background: rgb(22 22 20 / 0.55);
+  color: #f6f3ea;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+
+.counterTrack {
+  position: relative;
+  width: 2px;
+  height: 2.2rem;
+  background: rgb(246 243 234 / 0.3);
+}
+
+.counterTrack span {
+  position: absolute;
+  inset: 0;
+  background: #f6f3ea;
+  transform-origin: top;
 }
 
 .chapter {

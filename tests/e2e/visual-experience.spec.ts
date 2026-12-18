@@ -72,7 +72,8 @@ test("the showcase follows scroll and gives reduced-motion users the photographs
     });
     await expect(chapter).toHaveAttribute("data-active", "true");
     const stage = showcase.locator('div[aria-hidden="true"]').first();
-    const photograph = stage.locator("img").last();
+    // Every project has a frame in the stage; the active one is at rest.
+    const photograph = stage.locator("[data-active=true] img");
     await expect(photograph).toHaveCSS("object-fit", "contain");
     await expect
       .poll(async () => {
