@@ -1558,3 +1558,163 @@ body:has(.opening-film) .preview-note .frame {
     grid-template-columns: 1fr;
   }
 }
+
+/* Servizi: one compact sequence. The list scrolls, the photo of the service
+   in reading position stays pinned beside it. */
+.service-index-number {
+  margin-right: 0.6rem;
+  color: var(--accent);
+  font: italic 400 1rem / 1 var(--serif);
+}
+.service-index a {
+  justify-content: flex-start;
+}
+.service-index a svg {
+  margin-left: auto;
+}
+.service-atlas {
+  margin-top: clamp(1.25rem, 3vw, 2.5rem);
+}
+.service-atlas-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ink);
+}
+.service-atlas-item {
+  display: grid;
+  grid-template-columns: 3.2rem minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  padding-block: clamp(1.25rem, 3vw, 2rem);
+  border-bottom: 1px solid var(--line);
+}
+.service-atlas-number {
+  padding-top: 0.35rem;
+  color: var(--accent);
+  font: italic 400 clamp(1.4rem, 2vw, 1.9rem) / 1 var(--serif);
+}
+.service-atlas-copy h3 {
+  scroll-margin-top: 7rem;
+  font-size: clamp(1.7rem, 2.6vw, 2.8rem);
+  line-height: 1.05;
+}
+.service-atlas-copy p {
+  margin-top: 0.55rem;
+  max-width: 40ch;
+  color: var(--muted);
+}
+.service-atlas-inline {
+  grid-column: 1 / -1;
+  margin-top: 1rem;
+}
+.service-atlas-inline .service-photo-frame img,
+.service-atlas-frame img {
+  object-fit: cover;
+}
+.service-atlas-stage {
+  display: none;
+}
+@media (min-width: 900px) {
+  .service-atlas[data-reduced="false"] {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: clamp(2rem, 5vw, 5rem);
+    align-items: start;
+  }
+  .service-atlas[data-reduced="false"] .service-atlas-inline {
+    display: none;
+  }
+  .service-atlas[data-reduced="false"] .service-atlas-item {
+    min-height: clamp(11rem, 34vh, 17rem);
+    align-content: center;
+    border-bottom-color: transparent;
+    border-left: 2px solid var(--line);
+    padding-left: clamp(1rem, 2vw, 1.5rem);
+    opacity: 0.38;
+    transition:
+      opacity 0.45s ease,
+      border-color 0.45s ease;
+  }
+  .service-atlas[data-reduced="false"] .service-atlas-list {
+    border-top: 0;
+  }
+  .service-atlas[data-reduced="false"] .service-atlas-item[data-active="true"],
+  .service-atlas[data-reduced="false"] .service-atlas-item:focus-within {
+    opacity: 1;
+    border-left-color: var(--accent);
+  }
+  .service-atlas[data-reduced="false"] .service-atlas-stage {
+    display: block;
+    position: sticky;
+    top: clamp(6rem, 14vh, 9rem);
+  }
+  .service-atlas[data-reduced="true"] .service-atlas-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: clamp(1.5rem, 4vw, 3rem);
+  }
+}
+.service-atlas-frames {
+  position: relative;
+  aspect-ratio: 4 / 3;
+  max-height: 64vh;
+  width: 100%;
+  overflow: hidden;
+  background: var(--stone);
+}
+.service-atlas-frame {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  clip-path: inset(100% 0 0 0);
+  transform: scale(1.08);
+  transition:
+    clip-path 0.8s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.3s ease;
+}
+.service-atlas-frame[data-past="true"] {
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: scale(1.02) translateY(-3%);
+  filter: brightness(0.72);
+  transition:
+    transform 1.2s cubic-bezier(0.22, 1, 0.36, 1),
+    filter 0.8s ease;
+}
+.service-atlas-frame[data-active="true"] {
+  z-index: 1;
+  opacity: 1;
+  clip-path: inset(0 0 0 0);
+  transform: none;
+}
+.service-atlas-counter {
+  position: absolute;
+  z-index: 2;
+  right: 1rem;
+  bottom: 1rem;
+  padding: 0.3rem 0.55rem;
+  background: rgb(22 22 20 / 0.55);
+  color: #f6f3ea;
+  font-size: 0.8rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+}
+.service-atlas-caption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-top: 0.65rem;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+.service-atlas-caption strong {
+  color: var(--ink);
+  font-weight: 650;
+}
+@media (prefers-reduced-motion: reduce) {
+  .service-atlas-frame {
+    transition: none;
+  }
+}

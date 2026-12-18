@@ -3,7 +3,7 @@ import { ArrowDown, ArrowUpRight } from "lucide-react";
 import Link from "next/link";
 import { ContactCallout } from "@/components/editorial";
 import { EditorialPage } from "@/components/editorial-page";
-import { ServicePhoto } from "@/components/service-photo";
+import { ServiceAtlas } from "@/components/service-atlas";
 import { pageContent } from "@/content/cms/public";
 import { services, servicePhoto } from "@/content/services";
 
@@ -21,9 +21,12 @@ export default async function Page() {
         introAside={
           <nav className="service-index" aria-label="Indice delle competenze">
             <ul>
-              {services.map(({ id, title }) => (
+              {services.map(({ id, title }, index) => (
                 <li key={id}>
                   <a href={"#" + id}>
+                    <span className="service-index-number">
+                      {String(index + 1).padStart(2, "0")}
+                    </span>
                     {title}
                     <ArrowDown size={16} aria-hidden="true" />
                   </a>
@@ -35,22 +38,14 @@ export default async function Page() {
       >
         <section className="section" aria-labelledby="competenze">
           <h2 id="competenze">Competenze</h2>
-          <div className="service-grid">
-            {services.map((service) => {
-              const photo = servicePhoto(service, page?.servicePhotos);
-              return (
-                <article className="service-card" key={service.id}>
-                  <div className="service-card-copy">
-                    <h3 id={service.id} tabIndex={-1}>
-                      {service.title}
-                    </h3>
-                    <p>{service.description}</p>
-                  </div>
-                  {photo && <ServicePhoto photo={photo} />}
-                </article>
-              );
-            })}
-          </div>
+          <ServiceAtlas
+            services={services.map((service) => ({
+              id: service.id,
+              title: service.title,
+              description: service.description,
+              photo: servicePhoto(service, page?.servicePhotos),
+            }))}
+          />
         </section>
         <nav className="service-related" aria-label="Approfondimenti">
           <Link href="/progetti">
