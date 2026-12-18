@@ -45,15 +45,32 @@ Il primo comando richiede circa 15 minuti per sei chiavi su questo PC. `--only K
 
 ### Clip e revisione
 
-Sei clip Veo da 8 s, montate in ordine: S1 K0→K1 (scavo, ferri, getto), S2 K1→K2 (struttura), S3 K2→K3 (involucro, reti, fotovoltaico), S4 K3→K3b (smontaggio del cantiere a camera quasi ferma), S5 K3b→K4 (orbita sul palazzo finito), S6 K4→K5 (discesa in strada con persone).
+Cinque clip Veo da 8 s, una sola ripresa continua senza cambi di inquadratura:
 
-Il passaggio diretto K3→K4 è stato scartato due volte. Il cambio di punto di vista è troppo ampio: Veo sostituisce il palazzo con un edificio bianco diverso e poi dissolve. Le due prove sono conservate in `construction-film/tmp/S4-rejected-*.mp4`. La chiave intermedia K3b separa i due movimenti: prima cambia il cantiere, poi la camera. Ogni clip va controllata con un foglio di provini (`ffmpeg … fps=1,tile=4x2`) prima del montaggio. Va scartata se l'architettura cambia, anche per pochi fotogrammi.
+| Clip | Ingressi | Contenuto |
+| --- | --- | --- |
+| S1 | K0 → K1 | scavo, ferri, getto del solaio |
+| S2 | K1 → K2 | struttura su due livelli e ponteggi |
+| S3 | K2 → K3 | struttura a tutta altezza, reti, intonaco, fotovoltaico |
+| S4 | K3 → K3b | smontaggio del cantiere a camera quasi ferma |
+| S5 | solo K3b | arco e discesa fino alla strada, con persone e auto |
 
-Il foglio crediti VidoGrid è in `construction-film/vidogrid/`; gli UUID delle generazioni sono nel registro della sessione e nelle note di stato.
+Regole che hanno reso fluido il percorso:
+
+- **Un solo cambiamento per clip.** Quando primo e ultimo fotogramma differiscono sia per punto di vista sia per contenuto, Veo dissolve, a volte con un edificio diverso a metà. K3→K4 è stato scartato due volte per questo motivo. K3b mantiene la camera di K3 e cambia solo il cantiere.
+- **Il finale non ha un ultimo fotogramma imposto.** S5 parte da K3b e descrive solo il movimento, quindi non dissolve verso un'inquadratura obbligata. Le prove con K4 e K5 come arrivo producevano una dissolvenza di circa 1,5 s e un salto di inquadratura al passaggio successivo. Sono conservate in `construction-film/tmp/`.
+- **Raccordi sfumati.** Veo arriva vicino al fotogramma richiesto, non esattamente sopra. `assemble-film.mjs` sovrappone ogni raccordo per 0,5 s (`FILM_BLEND`). Il salto massimo fra fotogrammi consecutivi scende così da 0,105 a 0,045 nello score di scena di FFmpeg, mentre i fotogrammi ordinari valgono circa 0,015. Resta un picco di 0,064 a 25,4 s: è lo smontaggio dei ponteggi nel time-lapse, a camera ferma.
+- **Controllo prima del montaggio.** Foglio di provini (`ffmpeg … fps=1,tile=4x2`) e score di scena (`select='gte(scene,0)',metadata=print`) su ogni clip. Va scartata se cambia l'architettura o l'inquadratura salta.
+
+Il registro delle generazioni VidoGrid è in `construction-film/vidogrid/generations.json`.
+
+### Codifica web
+
+15 fps, un fotogramma chiave ogni 8 (circa 0,5 s), nessun B-frame. CRF 36 per il desktop a 1280 px (8,3 MB) e CRF 37 per il mobile a 960 px (4,3 MB). Durata 38,0 s. Lo scroll segue il video con un inseguimento esponenziale di 0,14 s, misurato in tempo reale e non in fotogrammi. Con la rotella in Chromium il ritardo massimo resta sotto il 4% del film, in entrambe le direzioni.
 
 ## Sito
 
-- **Home.** `http://127.0.0.1:3080/?hero=film` apre il film. `LOBO_RAINALDI_HERO=film` lo rende predefinito sulla preview. La sezione sticky dura circa sei altezze di schermo. Lo scroll seleziona il fotogramma con una leggera inerzia, sia in avanti che all'indietro. Le sei didascalie seguono la stessa coordinata. Con movimento ridotto, o se il video non si carica, la hero mostra il fotogramma finale e l'elenco delle fasi. La didascalia «ricostruzione illustrativa» resta sempre visibile.
+- **Home.** Il film è la hero predefinita della preview 3080 (`LOBO_RAINALDI_HERO` vale `film` in `docker/rainaldi-home/editorial.yaml`). `?hero=editorial` riapre la regia precedente per il confronto. Per tornarvi in modo stabile, imposta `$env:LOBO_RAINALDI_HERO = 'editorial'` e riapplica il Compose. La sezione sticky dura circa sei altezze di schermo per 38 s di film. Lo scroll seleziona il fotogramma con una leggera inerzia, sia in avanti che all'indietro. Le sei didascalie seguono la stessa coordinata. Con movimento ridotto, o se il video non si carica, la hero mostra il fotogramma finale e l'elenco delle fasi. La didascalia «ricostruzione illustrativa» resta sempre visibile.
 - **Explorer.** Il viewer offre **Realistico** e **Progetto** (modello bianco con gli spigoli dei volumi, contesto nascosto) e **Piani esplosi** (i cinque livelli e la copertura si separano di 3,4 m e la camera arretra). `/esplora/rainaldi?vista=progetto` apre direttamente la vista di progetto. Revisione del protocollo `orbit-3`.
 - **Archivio.** `/progetti` mostra la fascia «Progetti in 3D» con le due letture e il film. Il filtro per categoria e la ricerca la nascondono.
 

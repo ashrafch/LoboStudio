@@ -2,8 +2,8 @@
 
 ## Rainaldi · Film del cantiere
 
-1. Far rivedere allo studio il film `/?hero=film` sulla 3080: sequenza delle fasi, tecnologia costruttiva rappresentata, quartiere e persone illustrative, dissolvenza finale dell’orbita (S5). Decidere se renderlo la hero predefinita (`LOBO_RAINALDI_HERO=film`) o tenerlo come pagina del progetto.
-2. Provare lo scrub su Safari/iOS, Android fisico e trackpad. Misurare il tempo al primo fotogramma su rete cellulare, con 5,3 MB per il mobile. Se serve, valutare il caricamento a tratti oppure una versione più corta.
+1. Far rivedere allo studio il film `/?hero=film` sulla 3080: sequenza delle fasi, tecnologia costruttiva rappresentata, quartiere e persone illustrative, finale in strada. Il film è già la hero predefinita della 3080; `?hero=editorial` riapre la regia precedente.
+2. Provare lo scrub su Safari/iOS, Android fisico e trackpad. Misurare il tempo al primo fotogramma su rete cellulare, con 4,3 MB per il mobile. Se serve, valutare il caricamento a tratti oppure una versione più corta.
 3. Per un altro progetto 3D, seguire la sezione «Aggiungere un progetto 3D» della [guida](3d-hero/CONSTRUCTION_FILM.md). Servono un GLB con i gruppi di livello e la conferma della scheda di portfolio.
 
 ## Rainaldi 7.3 · Revisione su dispositivi
