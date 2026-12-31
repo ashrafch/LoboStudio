@@ -2,7 +2,9 @@
 
 ## Pubblicazione · Cosa manca
 
-La versione pubblica con progetti, foto e 3D è pronta e si prova sulla [3084](http://127.0.0.1:3084/). `LOBO_PORTFOLIO=1` mostra soltanto ciò che lo studio ha autorizzato il 31 dicembre 2026.
+**In attesa.** Il 31 dicembre 2026 il committente dello sviluppo ha deciso di non pubblicare ancora su internet. La versione finale approvata è quella della [3080](http://127.0.0.1:3080/), con il codice su GitHub.
+
+La versione pubblica con progetti, foto e 3D è pronta e ferma. Si riavvia sulla 3084 con `docker compose -f docker/compose.public.yaml up -d --wait`. `LOBO_PORTFOLIO=1` mostra soltanto ciò che lo studio ha autorizzato il 31 dicembre 2026.
 
 1. Dallo studio: denominazione, sede, P.IVA, recapiti e testi definitivi di privacy e note legali. Le due pagine sono ancora bozze e Contatti non mostra recapiti.
 2. Dallo studio, conferma separata per ciò che resta nascosto: profilo e ritratto del fondatore, persone, logo, loghi dei clienti, rassegna stampa, resoconto sisma, i due video d’archivio. Ogni voce segue ancora `localPreview`: va attivata quando arriva il consenso.
