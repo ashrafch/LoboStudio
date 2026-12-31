@@ -167,7 +167,7 @@ test("institutional routes, legal metadata, security headers and not found", asy
   if (!preview) {
     expect((await request.get("/anteprima-media/lobo")).status()).toBe(404);
     expect((await request.get("/progetti/torri-residenziali")).status()).toBe(
-      404,
+      process.env.LOBO_E2E_PUBLIC === "1" ? 200 : 404,
     );
   }
 });

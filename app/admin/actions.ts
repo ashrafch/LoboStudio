@@ -23,7 +23,11 @@ import {
   saveDraft,
   storeMedia,
 } from "@/content/cms/store";
-import { visibleProjects } from "@/content/projects";
+import {
+  isProjectPhoto,
+  portfolioReleased,
+  visibleProjects,
+} from "@/content/projects";
 import previewImages from "@/content/preview-images.json";
 import type { Medium } from "@/content/cms/store";
 
@@ -79,10 +83,12 @@ async function receivePhoto(
   let data: Buffer;
   if (historical) {
     const source = field(form, "name");
+    const local =
+      process.env.NODE_ENV === "development" &&
+      process.env.LOBO_LOCAL_PREVIEW === "1";
     if (
-      process.env.NODE_ENV !== "development" ||
-      process.env.LOBO_LOCAL_PREVIEW !== "1" ||
-      !Object.hasOwn(previewImages, source)
+      !Object.hasOwn(previewImages, source) ||
+      !(local || (portfolioReleased && isProjectPhoto(source)))
     ) {
       return { message: "Questa foto di archivio non è disponibile." };
     }

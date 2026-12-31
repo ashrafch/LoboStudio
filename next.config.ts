@@ -8,10 +8,14 @@ const config: NextConfig = {
   devIndicators: false,
   poweredByHeader: false,
   async headers() {
+    const released = process.env.LOBO_PORTFOLIO === "1";
     const localFrame =
-      process.env.LOBO_RAINALDI_LOCAL_FILES === "1" &&
-      process.env.LOBO_LOCAL_PREVIEW === "1" &&
-      process.env.LOBO_CLIENT_PREVIEW !== "1";
+      process.env.LOBO_CLIENT_PREVIEW !== "1" &&
+      (released ||
+        (process.env.LOBO_RAINALDI_LOCAL_FILES === "1" &&
+          process.env.LOBO_LOCAL_PREVIEW === "1"));
+    // The public build revalidates the renderer instead of sending it again.
+    const frameCache = released ? "no-cache" : "no-store";
     return [
       {
         source: "/admin/:path*",
@@ -44,7 +48,7 @@ const config: NextConfig = {
             {
               source: "/__rainaldi/frame.html",
               headers: [
-                { key: "Cache-Control", value: "no-store" },
+                { key: "Cache-Control", value: frameCache },
                 { key: "X-Frame-Options", value: "SAMEORIGIN" },
                 {
                   key: "Content-Security-Policy",
@@ -55,7 +59,7 @@ const config: NextConfig = {
             },
             {
               source: "/__rainaldi/frame.js",
-              headers: [{ key: "Cache-Control", value: "no-store" }],
+              headers: [{ key: "Cache-Control", value: frameCache }],
             },
           ]
         : []),

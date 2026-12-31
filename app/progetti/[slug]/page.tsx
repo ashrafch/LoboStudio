@@ -3,7 +3,7 @@ import { notFound } from "next/navigation";
 import Link from "next/link";
 import { Breadcrumb, ProjectGrid } from "@/components/editorial";
 import { ProjectPresentation } from "@/components/project-presentation";
-import { categories, localPreview, mediaUrl } from "@/content/projects";
+import { categories, mediaUrl, showPortfolio } from "@/content/projects";
 import { publicProjects } from "@/content/cms/public";
 import {
   availableExperiences,
@@ -13,7 +13,7 @@ import {
 type Params = Promise<{ slug: string }>;
 export async function generateMetadata({ params }: { params: Params }) {
   const { slug } = await params;
-  const project = (await publicProjects(localPreview)).find(
+  const project = (await publicProjects(showPortfolio)).find(
     (item) => item.slug === slug,
   );
   return project
@@ -26,7 +26,7 @@ export async function generateMetadata({ params }: { params: Params }) {
 }
 export default async function Page({ params }: { params: Params }) {
   const { slug } = await params;
-  const projects = await publicProjects(localPreview);
+  const projects = await publicProjects(showPortfolio);
   const project = projects.find((item) => item.slug === slug);
   if (!project) notFound();
   const experience = availableExperiences().find(

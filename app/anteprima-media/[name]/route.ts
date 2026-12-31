@@ -2,7 +2,13 @@ import { createReadStream } from "node:fs";
 import { readFile, stat } from "node:fs/promises";
 import { join } from "node:path";
 import { Readable } from "node:stream";
-import { localPreview } from "@/content/projects";
+import { hasSession } from "@/content/cms/auth";
+import { publicProjects } from "@/content/cms/public";
+import {
+  isProjectPhoto,
+  localPreview,
+  portfolioReleased,
+} from "@/content/projects";
 import { previewVideos } from "@/content/preview-videos";
 import previewImages from "@/content/preview-images.json";
 
@@ -39,14 +45,26 @@ async function serveVideo(file: string, range: string | null) {
   });
 }
 
+/** In the public build a photograph follows its project: once the studio
+ * withdraws the record from the CMS, only a signed-in editor can open it. */
+async function audience(name: string) {
+  if (localPreview) return "preview";
+  if (!portfolioReleased || !isProjectPhoto(name)) return;
+  const projects = await publicProjects(true);
+  if (projects.some(({ gallery }) => gallery.some(({ file }) => file === name)))
+    return "public";
+  if (await hasSession()) return "editor";
+}
+
 export async function GET(
   request: Request,
   { params }: { params: Promise<{ name: string }> },
 ) {
   const { name } = await params;
-  if (!localPreview) return new Response(null, { status: 404 });
+  const visitor = await audience(name);
+  if (!visitor) return new Response(null, { status: 404 });
   try {
-    if (Object.hasOwn(previewVideos, name)) {
+    if (localPreview && Object.hasOwn(previewVideos, name)) {
       const { file } = previewVideos[name as keyof typeof previewVideos];
       return await serveVideo(file, request.headers.get("range"));
     }
@@ -58,8 +76,12 @@ export async function GET(
     return new Response(new Uint8Array(data), {
       headers: {
         "Content-Type": "image/webp",
-        "Cache-Control": "private, no-store",
-        "X-Robots-Tag": "noindex",
+        ...(visitor === "public"
+          ? { "Cache-Control": "public, max-age=3600" }
+          : {
+              "Cache-Control": "private, no-store",
+              "X-Robots-Tag": "noindex",
+            }),
       },
     });
   } catch {

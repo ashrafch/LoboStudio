@@ -17,6 +17,7 @@ export default defineConfig([
     ".claude/**",
     ".codex/**",
     ".next/**",
+    "out/**",
     "asset/**",
     "assets/**",
     "demos/rainaldi/dist/**",

@@ -1,13 +1,13 @@
 # Stato di pubblicazione
 
-**MVP locale in revisione. Pubblicazione da approvare.**
+**Versione pubblica pronta e provata in locale sulla 3084. Non ancora online.**
 
 La demo riservata gira in un progetto Docker dedicato e passa da Cloudflare Access con codice email. La guida riporta il perimetro esposto e le verifiche di accesso, mentre il report Visual Experience 3.0 documenta i test di regressione. [Gestione della demo](client-preview.md) · [Visual Experience 3.0](visual-experience-3.md)
 
 | Verifica | Stato | Evidenza e responsabilità |
 |---|---|---|
 | Identità, logo e recapiti | PENDING OWNER | Logo JPEG 62 × 96 usato in locale. Richiesta versione sorgente ad alta risoluzione, denominazione, recapiti, P.IVA e dati professionali pertinenti. |
-| Portfolio | PENDING OWNER | Nove originali inventariati. Quattro schede provvisorie consultabili in sviluppo. Confermare mapping, titolo, ruoli, località, fase, crediti e diritti d’uso. |
+| Portfolio | PASS | Il 31/12/2026 il committente dello sviluppo ha riferito che lo studio autorizza la pubblicazione di progetti, foto e modello 3D. Conservare la conferma scritta dello studio. Restano da indicare i crediti di foto e render. |
 | Ritratto, clienti e stampa | PENDING OWNER | Ritratto e loghi originali da acquisire e autorizzare. Fonte Artribune verificata. Confermare pertinenza allo studio e le altre fonti. |
 | Contatti | PENDING OWNER | Email, telefono e indicazioni testabili in anteprima. Confermare i recapiti e le regole di gestione dei messaggi. |
 | Privacy e note legali | PENDING OWNER | Bozze marcate noindex. Completare titolare, finalità, basi, destinatari, conservazione, trasferimenti e diritti con i dati effettivi. |

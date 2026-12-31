@@ -1,0 +1,45 @@
+# Local rehearsal of the public site on 3084: production build, the media the
+# studio authorised and its own CMS volume. It stays noindex and on loopback.
+#   node scripts/prepare-release-media.mjs
+#   docker compose -f docker/compose.public.yaml up -d --build --wait
+name: lobostudio-public
+services:
+  web:
+    build:
+      context: ..
+      target: production
+      args:
+        LOBO_PORTFOLIO: "1"
+    environment:
+      CMS_DB_PATH: /data/site.sqlite
+      CMS_ORIGIN: http://127.0.0.1:3084
+      LOBO_INDEXING: "0"
+    env_file:
+      - path: ../.env.cms
+        required: false
+    ports:
+      - "127.0.0.1:3084:3000"
+    volumes:
+      - cms-data:/data
+      - type: bind
+        source: ../out/release-media/foto
+        target: /app/.local-media
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ../out/release-media/rainaldi
+        target: /app/public/__rainaldi
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
+        source: ../out/release-media/metodo
+        target: /app/public/__studio/metodo
+        read_only: true
+        bind: { create_host_path: false }
+    init: true
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop: [ALL]
+volumes:
+  cms-data:

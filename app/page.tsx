@@ -19,6 +19,8 @@ import {
   clientPreview,
   localPreview,
   mediaUrl,
+  portfolioReleased,
+  showPortfolio,
 } from "@/content/projects";
 import { pageContent, publicProjects } from "@/content/cms/public";
 import { ContentBlocks } from "@/components/content-blocks";
@@ -46,17 +48,22 @@ export default async function Home({
 }: {
   searchParams: Promise<{ hero?: string; heroDebug?: string }>;
 }) {
-  const setting = process.env.LOBO_RAINALDI_HERO;
+  const setting = portfolioReleased ? "film" : process.env.LOBO_RAINALDI_HERO;
   const configured = setting === "premium" ? "immersive" : setting;
   const enabled =
-    localPreview &&
+    showPortfolio &&
     !clientPreview &&
     (configured === "editorial" ||
       configured === "film" ||
       configured === "construction" ||
       configured === "cinematic" ||
       configured === "immersive");
-  const query = enabled ? await searchParams : { hero: "original" };
+  // The other hero studies stay in the preview: the public build has the film.
+  const query = portfolioReleased
+    ? { hero: "film" }
+    : enabled
+      ? await searchParams
+      : { hero: "original" };
   const requested = query.hero === "premium" ? "immersive" : query.hero;
   const mode =
     requested === "editorial" ||
@@ -69,7 +76,7 @@ export default async function Home({
       : configured;
   const cinematic = enabled && mode !== "original";
   const [projects, home, servicePage] = await Promise.all([
-    publicProjects(localPreview),
+    publicProjects(showPortfolio),
     pageContent("home"),
     pageContent("servizi"),
   ]);

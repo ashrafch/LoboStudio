@@ -13,14 +13,11 @@ import { ProjectLinks } from "@/components/explorer/three-d-band";
 import styles from "@/components/explorer/explorer.module.css";
 import { pageMetadata } from "@/content/metadata";
 
-export const metadata = {
-  ...pageMetadata(
-    "/esplora",
-    "Esplora in 3D",
-    "Modelli architettonici navigabili di LoboStudio.",
-  ),
-  robots: { index: false, follow: false },
-};
+export const metadata = pageMetadata(
+  "/esplora",
+  "Esplora in 3D",
+  "Modelli architettonici navigabili di LoboStudio.",
+);
 
 export default function ExplorePage() {
   const projects = availableExperiences();

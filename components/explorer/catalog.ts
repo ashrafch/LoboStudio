@@ -1,4 +1,8 @@
-import { clientPreview, localPreview } from "@/content/projects";
+import {
+  clientPreview,
+  localPreview,
+  portfolioReleased,
+} from "@/content/projects";
 import {
   explorerProjects,
   exteriorBuildings,
@@ -6,9 +10,10 @@ import {
 } from "./manifest";
 
 export function availableExperiences() {
-  return localPreview &&
-    !clientPreview &&
-    process.env.LOBO_RAINALDI_LOCAL_FILES === "1"
+  return portfolioReleased ||
+    (localPreview &&
+      !clientPreview &&
+      process.env.LOBO_RAINALDI_LOCAL_FILES === "1")
     ? explorerProjects.filter(
         (project) => exteriorBuildings(project).length > 0,
       )

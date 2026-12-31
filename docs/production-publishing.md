@@ -49,6 +49,7 @@ Aggiungi questo job sotto `jobs:` nel workflow CI, allo stesso livello di `quali
           printf '%s' "$GHCR_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
           docker buildx build --platform linux/amd64 --target production \
             --build-arg "SITE_URL=$SITE_URL" --build-arg LOBO_INDEXING=1 \
+            --build-arg LOBO_PORTFOLIO=1 \
             --label "org.opencontainers.image.source=${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}" \
             --label "org.opencontainers.image.revision=$GITHUB_SHA" \
             --tag "$image:$GITHUB_SHA" --push \
@@ -103,6 +104,9 @@ services:
       - "127.0.0.1:${HOST_PORT:?Indica la porta locale}:3000"
     volumes:
       - cms-data:/data
+      - ./media/foto:/app/.local-media:ro
+      - ./media/rainaldi:/app/public/__rainaldi:ro
+      - ./media/metodo:/app/public/__studio/metodo:ro
     cap_drop: [ALL]
     security_opt:
       - no-new-privileges:true
@@ -113,6 +117,8 @@ volumes:
     external: true
     name: ${CMS_VOLUME:?Indica il volume dell ambiente}
 ~~~
+
+Fotografie, film e modelli 3D autorizzati restano fuori da Git e dall’immagine Docker. Sul PC di lavoro `node scripts/prepare-release-media.mjs` li raccoglie in `out/release-media` (circa 88 MB) con le impronte in `SHA256SUMS`. Copia il contenuto in `/srv/lobostudio/media` prima di avviare il container, poi verifica con `cd /srv/lobostudio/media && sha256sum -c SHA256SUMS`. I file devono essere leggibili dall’utente 1000 del container. Next.js elenca i file pubblici all’avvio: dopo ogni aggiornamento dei media riavvia il servizio. La prova locale equivalente è `docker/compose.public.yaml`, sulla 3084.
 
 Con `umask 077`, salva `/srv/lobostudio/production.env`. Usa il digest riportato da GitHub Actions e il dominio effettivo.
 

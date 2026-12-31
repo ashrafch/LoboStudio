@@ -2,13 +2,12 @@
 
 ## Pubblicazione · Cosa manca
 
-Il 31 dicembre 2026 il committente dello sviluppo ha approvato il risultato visto sulla 3080 e ha chiesto di pubblicarlo. La build di produzione oggi non corrisponde a quella versione: `localPreview` in `content/projects/index.ts` lascia fuori hero 3D, Explorer, film, schede progetto e recapiti. Sulla 3081 l’archivio mostra 0 progetti e `/esplora/rainaldi` risponde 404.
+La versione pubblica con progetti, foto e 3D è pronta e si prova sulla [3084](http://127.0.0.1:3084/). `LOBO_PORTFOLIO=1` mostra soltanto ciò che lo studio ha autorizzato il 31 dicembre 2026.
 
-1. Autorizzazione dello studio a pubblicare schede, foto, loghi e modello 3D scaricabile di Rainaldi.
-2. Denominazione, sede, P.IVA, recapiti e testi definitivi di privacy e note legali. Le due pagine sono ancora bozze.
-3. Dominio, accesso al DNS e server. La guida propone un VPS europeo. [Guida GitHub e VPS](production-publishing.md)
-4. Dopo l’autorizzazione, portare i contenuti approvati nella build di produzione, montare i media web fuori da Git (circa 85 MB) e ripetere le prove sulla build standalone.
-5. Collaudo su staging, poi dominio. [Stato go-live](go-live-status.md)
+1. Dallo studio: denominazione, sede, P.IVA, recapiti e testi definitivi di privacy e note legali. Le due pagine sono ancora bozze e Contatti non mostra recapiti.
+2. Dallo studio, conferma separata per ciò che resta nascosto: profilo e ritratto del fondatore, persone, logo, loghi dei clienti, rassegna stampa, resoconto sisma, i due video d’archivio. Ogni voce segue ancora `localPreview`: va attivata quando arriva il consenso.
+3. Dominio, accesso al DNS e server. [Guida GitHub e VPS](production-publishing.md)
+4. Poi: immagine Docker con `LOBO_PORTFOLIO=1`, media in `/srv/lobostudio/media`, collaudo su staging, dominio. [Stato go-live](go-live-status.md)
 
 ## Revisione dello studio · Piani esplorabili
 

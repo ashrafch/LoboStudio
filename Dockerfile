@@ -22,11 +22,13 @@ FROM source AS build
 ARG SITE_URL
 ARG LOBO_INDEXING=0
 ARG LOBO_CLIENT_PREVIEW=0
+ARG LOBO_PORTFOLIO=0
 ENV LOBO_STANDALONE=1
 RUN npm run build
 
 FROM base AS production
-ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000
+ARG LOBO_PORTFOLIO=0
+ENV NODE_ENV=production HOSTNAME=0.0.0.0 PORT=3000 LOBO_PORTFOLIO=$LOBO_PORTFOLIO
 COPY --from=build --chown=node:node /app/.next/standalone ./
 COPY --from=build --chown=node:node /app/.next/static ./.next/static
 COPY --from=build --chown=node:node /app/public ./public

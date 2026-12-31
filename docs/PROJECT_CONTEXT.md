@@ -25,6 +25,7 @@ La 7.0 separa il canonical pubblico dal riferimento alle immagini social. La pre
 | Docker `web` | `127.0.0.1:3081` | Standalone locale con il volume CMS condiviso e archivio pubblico. |
 | `lobostudio-client` | `127.0.0.1:3082` | Standalone isolato senza volume CMS. Gateway in sola consultazione, derivati e due video in sola lettura. |
 | `lobostudio-editor` | `127.0.0.1:3083` | Copia di prova con credenziale, gateway e volume distinti. |
+| `lobostudio-public` | `127.0.0.1:3084` | Prova della versione pubblica: build di produzione con `LOBO_PORTFOLIO=1`, soli media autorizzati e volume CMS proprio. |
 
 La preview di consultazione usa un Quick Tunnel Cloudflare con accesso nominativo tramite codice email. L’hosting di produzione rimane da scegliere. La direzione proposta è un VPS europeo con Docker, SQLite persistente e storage oggetti separato per l’archivio media. Va validata prima di una migrazione. Il digest dell’immagine identifica il codice distribuito. Per riprodurre i contenuti servono uno snapshot coerente del database e i media collegati. Il rilascio del codice riusa i dati di produzione in sede.
 

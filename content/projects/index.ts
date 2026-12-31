@@ -75,6 +75,12 @@ export const localPreview =
   clientPreview ||
   (process.env.NODE_ENV === "development" &&
     process.env.LOBO_LOCAL_PREVIEW === "1");
+/** Public build with what the studio authorised on 31/12/2026: project
+ * records, their photographs and the Rainaldi model. Contacts, founder
+ * profile, logos, press and archive videos keep following `localPreview`. */
+export const portfolioReleased =
+  !localPreview && process.env.LOBO_PORTFOLIO === "1";
+export const showPortfolio = localPreview || portfolioReleased;
 const atlas = z
   .array(projectSchema)
   .refine(
@@ -91,6 +97,11 @@ export function visibleProjects(preview: boolean) {
       (preview && project.status === "review"),
   );
 }
+
+const projectPhotos = new Set(
+  atlas.flatMap(({ gallery }) => gallery.map(({ file }) => file)),
+);
+export const isProjectPhoto = (name: string) => projectPhotos.has(name);
 
 export function searchProjects(projects: Project[], query: string) {
   const normalize = (input: string) =>

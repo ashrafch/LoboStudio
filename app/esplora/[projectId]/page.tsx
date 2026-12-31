@@ -21,15 +21,12 @@ export async function generateMetadata({ params }: Props) {
   const project = availableExperiences().find(
     (item) => item.projectId === projectId,
   );
-  return {
-    ...pageMetadata(
-      project ? "/esplora/" + project.projectId : "/esplora",
-      project ? project.metadata.title + " in 3D" : "Esplora in 3D",
-      project?.metadata.exteriorDescription ??
-        "Modelli architettonici navigabili di LoboStudio.",
-    ),
-    robots: { index: false, follow: false },
-  };
+  return pageMetadata(
+    project ? "/esplora/" + project.projectId : "/esplora",
+    project ? project.metadata.title + " in 3D" : "Esplora in 3D",
+    project?.metadata.exteriorDescription ??
+      "Modelli architettonici navigabili di LoboStudio.",
+  );
 }
 
 export default async function ExperiencePage({ params, searchParams }: Props) {

@@ -1,5 +1,13 @@
 # Stato corrente
 
+## Versione pubblica pronta in locale (31/12/2026)
+
+Lo studio ha autorizzato progetti, foto e modello 3D, come riferito dal committente dello sviluppo. La build di produzione con `LOBO_PORTFOLIO=1` mostra 57 schede, 42 fotografie, film del cantiere, visita di Rainaldi e film del metodo. Recapiti, profilo del fondatore, persone, logo, loghi clienti, stampa e video d'archivio restano nascosti. Senza la variabile la build resta quella di prima.
+
+`node scripts/prepare-release-media.mjs` raccoglie i media autorizzati in `out/release-media` (144 file, 88 MB). `docker/compose.public.yaml` avvia la prova sulla 3084 con un volume CMS proprio, noindex. Se una scheda viene ritirata dal CMS, anche la sua foto smette di essere pubblica. Nei GLB, nel renderer e nei video non risultano percorsi personali o indirizzi email.
+
+Prove sulla 3084: 4 E2E nuovi della versione pubblica, 8 del sito, 5 dei piani, 3 del film e 5 su galleria, schede e anteprima foto; Axe senza violazioni su sei pagine. Due test dell'anteprima lì falliscono come previsto, perché cercano recapiti e video nascosti. Sulla 3080 passano ancora 44 E2E, sulla build predefinita 8. Passano TypeScript, lint e 11 unit test. Non provati: modifica delle schede dal CMS della versione pubblica, Safari/iOS e Android fisico.
+
 ## Approvazione del risultato e copia dei media (31/12/2026)
 
 Il committente dello sviluppo ha approvato la versione del commit `d018942` vista sulla 3080. Manca il riscontro dello studio su contenuti e diritti.

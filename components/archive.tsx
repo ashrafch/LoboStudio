@@ -1,6 +1,6 @@
 import { pageDefaults } from "@/content/cms/page-defaults";
 import Link from "next/link";
-import { categories, localPreview, searchProjects } from "@/content/projects";
+import { categories, searchProjects, showPortfolio } from "@/content/projects";
 import { pageContent, publicProjects } from "@/content/cms/public";
 import { ContentBlocks } from "./content-blocks";
 import { ArrowUpRight } from "lucide-react";
@@ -29,7 +29,7 @@ export async function Archive({
     })),
   ];
   const [available, content] = await Promise.all([
-    publicProjects(localPreview),
+    publicProjects(showPortfolio),
     pageContent("progetti"),
   ]);
   const matches = searchProjects(available, query);

@@ -5,6 +5,7 @@ import {
   categories,
   localPreview,
   mediaUrl,
+  showPortfolio,
   visibleProjects,
 } from "@/content/projects";
 import previewImages from "@/content/preview-images.json";
@@ -73,7 +74,7 @@ async function Editor({
   media: Medium[];
 }) {
   const historicalProject =
-    localPreview && kind === "project"
+    showPortfolio && kind === "project"
       ? visibleProjects(true).find((item) => item.slug === keyValue)
       : undefined;
   const projectDraft =
@@ -93,7 +94,7 @@ async function Editor({
   const archive = row ? revisions(kind, row.key) : [];
   const homeProjects =
     keyValue === "home" && kind === "page"
-      ? (await publicProjects(localPreview)).filter((item) => item.gallery[0])
+      ? (await publicProjects(showPortfolio)).filter((item) => item.gallery[0])
       : [];
   return (
     <section className="admin-panel">
