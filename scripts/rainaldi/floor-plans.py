@@ -1,7 +1,8 @@
 """Beauty render of a furnished floor seen from above, for the Home preview.
 
-Run from assets/3d-building/processed after floors.py:
-  blender -b floors/P1.blend --python ../../../scripts/rainaldi/floor-plans.py -- P1
+Run from assets/3d-building/processed after `floors.py -- P1 --rich --every-unit`
+(the ground floor has no furniture: floors/PT.blend):
+  blender -b floors/P1-plan.blend --python ../../../scripts/rainaldi/floor-plans.py -- P1
 Writes floors/plans/<LEVEL>.png with a transparent background. North points
 right, as in the wide view of the Explorer. The section plane maps linearly to
 the picture: components/rainaldi/facade-floors.tsx draws the units over it.
@@ -16,7 +17,7 @@ X0, X1, Y0, Y1 = -8.2, 9.0, -10.9, 14.0  # model metres inside the picture
 CUT, HEIGHT = BASE + 1.38, 46.0
 scene = bpy.context.scene
 for o in scene.objects:
-    if o.type == "MESH" and o.name != "Floor-" + LEVEL:
+    if o.type == "MESH" and o.name != "Floor-" + LEVEL and not o.name.startswith(LEVEL + "-"):
         o.hide_render = True
 
 cam = bpy.data.objects.new("LF-plan", bpy.data.cameras.new("LF-plan"))
@@ -33,7 +34,7 @@ cam.matrix_world = m
 
 # The clipped walls show their inside: paint it as the solid section.
 for mat in bpy.data.materials:
-    if not mat.name.startswith("LF-") or not mat.use_nodes or mat.name == "LF-glass":
+    if not mat.name.startswith(("LF-", "LR-")) or not mat.use_nodes or mat.name.endswith("-glass"):
         continue
     nodes, links = mat.node_tree.nodes, mat.node_tree.links
     if mat.name == "LF-cap":  # lid of the sectioned wardrobes: no light reaches it
@@ -60,6 +61,17 @@ for mat in bpy.data.materials:
     links.new(ink.outputs[0], pick.inputs[2])
     links.new(pick.outputs[0], out.inputs[0])
 
+if "LF-sun" not in scene.objects:  # detailed scenes come without lights
+    world = bpy.data.worlds.new("LF-plan")
+    scene.world = world
+    world.use_nodes = True
+    sky = next(n for n in world.node_tree.nodes if n.type == "BACKGROUND")
+    sky.inputs[0].default_value, sky.inputs[1].default_value = (0.86, 0.93, 1.0, 1), 0.8
+    sun = bpy.data.objects.new("LF-sun", bpy.data.lights.new("LF-sun", "SUN"))
+    sun.data.energy, sun.data.angle, sun.data.color = 3.1, 0.035, (1, 0.87, 0.71)
+    sun.rotation_euler = Vector((0.62, 0.42, 0.95)).to_track_quat("Z", "Y").to_euler()
+    scene.collection.objects.link(sun)
+
 prefs = bpy.context.preferences.addons["cycles"].preferences
 prefs.compute_device_type = "HIP"
 prefs.get_devices()
@@ -68,7 +80,7 @@ for d in prefs.devices:
 r = scene.render
 r.engine = "CYCLES"
 scene.cycles.device = "GPU"
-scene.cycles.samples = 96
+scene.cycles.samples = 48
 scene.cycles.use_denoising = True
 r.film_transparent = True
 r.resolution_x = 2400

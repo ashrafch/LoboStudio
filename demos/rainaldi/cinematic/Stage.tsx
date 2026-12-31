@@ -23,6 +23,8 @@ type Props = {
   readProgress?: () => number;
   mark?: (phase: string) => void;
   environment?: React.ReactNode;
+  /** Fog colour and depth in metres behind the subject. */
+  haze?: { color: number; depth: number };
   manualCamera?: React.ReactNode;
   progress: MotionValue<number>;
   onReady: () => void;
@@ -71,6 +73,7 @@ function Model({
   cameraPose,
   manualCamera,
   inspect,
+  haze,
 }: Props) {
   const { scene } = useLoader(GLTFLoader, modelUrl, configureDecoder);
   const { camera, gl, size, invalidate, setDpr } = useThree();
@@ -158,7 +161,7 @@ function Model({
     if (world.fog instanceof Fog) {
       // Keep the subject clear when the portrait lens retreats from the plot.
       world.fog.near = camera.position.length() + 4;
-      world.fog.far = world.fog.near + 64;
+      world.fog.far = world.fog.near + (haze?.depth ?? 64);
     }
     inspect?.(gl.domElement, scene, camera as PerspectiveCamera, p);
     if (verifyFrame && !ready.current) {
@@ -221,7 +224,7 @@ export default function Stage(props: Props) {
         }}
       >
         {props.environment ? (
-          <fog attach="fog" args={[0xe7e0d3, 43, 124]} />
+          <fog attach="fog" args={[props.haze?.color ?? 0xe7e0d3, 43, 124]} />
         ) : (
           architecturalLight && (
             <fogExp2 attach="fog" args={[0xd7cbbb, 0.0022]} />
@@ -259,10 +262,9 @@ export default function Stage(props: Props) {
             <shadowMaterial transparent opacity={0.18} depthWrite={false} />
           </mesh>
         )}
-        {!props.readProgress && props.environment}
         {props.manualCamera}
         <Suspense fallback={null}>
-          {props.readProgress && props.environment}
+          {props.environment}
           <Model {...props} />
         </Suspense>
       </Canvas>

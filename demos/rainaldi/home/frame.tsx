@@ -2,6 +2,7 @@ import { createRoot } from "react-dom/client";
 import { Component, useEffect, useRef, useState, type ReactNode } from "react";
 import { motionValue } from "motion/react";
 import { EnvironmentRoot } from "./EnvironmentRoot";
+import { haze, Neighbourhood } from "./Neighbourhood";
 import { BuildingOrbit } from "./BuildingOrbit";
 import Stage, { preloadBuilding } from "../cinematic/Stage";
 
@@ -200,10 +201,13 @@ function Frame() {
         progress={progress}
         compact={compact}
         environment={
-          mode === "editorial" || orbit ? (
+          orbit ? (
+            <Neighbourhood compact={compact} />
+          ) : mode === "editorial" ? (
             <EnvironmentRoot compact={compact} />
           ) : undefined
         }
+        haze={orbit ? { color: haze, depth: 150 } : undefined}
         manualCamera={orbit ? <BuildingOrbit compact={compact} /> : undefined}
         architecturalLight={immersive || orbit}
         surfaceLighting={immersive || orbit ? reflectSkyInGlass : undefined}

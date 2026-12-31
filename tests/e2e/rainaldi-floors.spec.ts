@@ -23,6 +23,11 @@ test("dal palazzo alla stanza e ritorno, solo con i comandi della pagina", async
 }) => {
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
+  const views: string[] = [];
+  page.on("response", (response) => {
+    const view = /floors\/rooms\/([\w-]+)\.webp/.exec(response.url());
+    if (view) views.push(`${view[1]} ${response.status()}`);
+  });
   await page.setViewportSize({ width: 1366, height: 768 });
   await page.goto("/esplora/rainaldi");
   await expect(viewer(page)).toHaveAttribute("data-viewer", "poster");
@@ -47,6 +52,10 @@ test("dal palazzo alla stanza e ritorno, solo con i comandi della pagina", async
   await room.click();
   await arrived(page, "room");
   await expect(room).toHaveAttribute("aria-pressed", "true");
+  // The second floor shares the views rendered for the first.
+  expect(views).toContainEqual(
+    expect.stringMatching(/^P1-B-camera(-2k)? 200$/),
+  );
   await expect(page.getByText("sono illustrativi")).toBeVisible();
 
   for (const level of ["unit", "floor", "building"]) {
@@ -78,6 +87,32 @@ test("un clic sul modello apre il piano e un indirizzo riapre l’alloggio", asy
   await page.mouse.down();
   await page.mouse.up();
   await arrived(page, "floor");
+});
+
+test.describe("sul telefono", () => {
+  test.use({
+    viewport: { width: 390, height: 664 },
+    hasTouch: true,
+    isMobile: true,
+  });
+
+  test("i comandi stanno sotto il modello e portano nella stanza", async ({
+    page,
+  }) => {
+    await page.goto("/esplora/rainaldi?piano=P2&alloggio=C");
+    await arrived(page, "unit");
+    // The page's footer starts after the last room, never over the list.
+    const list = page.getByRole("list", { name: "Ambienti" });
+    const end = (await list.boundingBox())!;
+    const footer = (await page.locator("footer").boundingBox())!;
+    expect(footer.y).toBeGreaterThanOrEqual(end.y + end.height);
+    await list.getByRole("button", { name: /Soggiorno/ }).tap();
+    await arrived(page, "room");
+    // The model comes back into view under the header.
+    const model = (await viewer(page).locator("iframe").boundingBox())!;
+    expect(model.y).toBeGreaterThan(40);
+    expect(model.y).toBeLessThan(200);
+  });
 });
 
 test.describe("piani sulla facciata della Home", () => {

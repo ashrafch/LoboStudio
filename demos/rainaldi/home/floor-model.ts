@@ -1,29 +1,11 @@
-import {
-  Color,
-  DoubleSide,
-  Group,
-  Mesh,
-  MeshBasicMaterial,
-  MeshStandardMaterial,
-  PlaneGeometry,
-  SRGBColorSpace,
-  TextureLoader,
-  type Object3D,
-  type Texture,
-} from "three";
-import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
-import { MeshoptDecoder } from "three/addons/libs/meshopt_decoder.module.js";
+import { Color, Group, Mesh, MeshBasicMaterial, PlaneGeometry } from "three";
 import type { Floor } from "../../../components/explorer/floors";
+import { loadBaked } from "./baked";
 import { applyCutaway } from "./cutaway";
-
-const base = "/__rainaldi/floors/";
-/** The baker stores irradiance / 3 in sRGB; Basic materials divide by π. */
-const lightScale = 3 * Math.PI * 0.9;
 
 export type FloorModel = { root: Group; ceiling: Mesh };
 
-/** Floors ship with their light already computed by Cycles: unlit materials
- * read it from a second UV set, so interiors cost no real-time lights. */
+/** The furnished floors, loaded once and shared by the storeys that repeat. */
 export function createFloorLibrary(compact: boolean, anisotropy: number) {
   const assets = new Map<string, Promise<Group>>();
   const models = new Map<string, Promise<FloorModel>>();
@@ -32,68 +14,16 @@ export function createFloorLibrary(compact: boolean, anisotropy: number) {
   function asset(name: string) {
     let pending = assets.get(name);
     if (!pending) {
-      const loader = new GLTFLoader();
-      loader.setMeshoptDecoder(MeshoptDecoder);
-      pending = Promise.all([
-        loader.loadAsync(base + name + ".glb"),
-        new TextureLoader().loadAsync(
-          base + name + (compact ? "-light-2k.webp" : "-light.webp"),
-        ),
-      ]).then(([gltf, light]) => {
-        light.flipY = false;
-        light.colorSpace = SRGBColorSpace;
-        light.channel = 1;
-        light.anisotropy = Math.min(4, anisotropy);
-        disposables.push(light);
-        dress(gltf.scene, light);
-        return gltf.scene;
+      pending = loadBaked(name, { compact, anisotropy }, (material) =>
+        /-(wall|facade)/.test(material) ? "floor" : "furniture",
+      ).then((baked) => {
+        disposables.push(...baked.disposables);
+        return baked.scene;
       });
       pending.catch(() => assets.delete(name));
       assets.set(name, pending);
     }
     return pending;
-  }
-
-  function dress(scene: Object3D, light: Texture) {
-    const converted = new Map<string, MeshBasicMaterial>();
-    scene.traverse((node) => {
-      if (!(node instanceof Mesh)) return;
-      disposables.push(node.geometry);
-      const source = node.material as MeshStandardMaterial;
-      let material = converted.get(source.name);
-      if (!material) {
-        const glass = source.name.endsWith("glass");
-        const flat = source.name.endsWith("-cap");
-        material = new MeshBasicMaterial({
-          name: source.name,
-          color: glass ? 0xcfdcdd : source.color,
-          map: source.map,
-          fog: false,
-          ...(glass
-            ? {
-                transparent: true,
-                opacity: 0.16,
-                depthWrite: false,
-                side: DoubleSide,
-              }
-            : flat
-              ? { toneMapped: false }
-              : { lightMap: light, lightMapIntensity: lightScale }),
-        });
-        if (source.map) {
-          source.map.anisotropy = anisotropy;
-          disposables.push(source.map);
-        }
-        applyCutaway(
-          material,
-          /-(wall|facade)/.test(source.name) ? "floor" : "furniture",
-        );
-        disposables.push(material);
-        converted.set(source.name, material);
-      }
-      node.material = material;
-      node.castShadow = node.receiveShadow = false;
-    });
   }
 
   return {
@@ -113,6 +43,7 @@ export function createFloorLibrary(compact: boolean, anisotropy: number) {
             fog: false,
           });
           surface.toneMapped = false;
+          applyCutaway(surface, "context");
           const ceiling = new Mesh(
             new PlaneGeometry(x1 - x0 - 0.4, y1 - y0 - 0.4),
             surface,
@@ -120,7 +51,7 @@ export function createFloorLibrary(compact: boolean, anisotropy: number) {
           ceiling.rotation.x = Math.PI / 2; // faces down: invisible from above
           ceiling.position.set(
             (x0 + x1) / 2,
-            floor.base + 2.68,
+            floor.base + 2.65,
             -(y0 + y1) / 2,
           );
           ceiling.visible = false;

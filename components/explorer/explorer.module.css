@@ -41,8 +41,10 @@
   max-width: 45ch;
 }
 /* The review strip above the page is not part of the published layout. */
-:global(body:has(.preview-note)) .stage {
-  block-size: calc(100svh - 6.75rem);
+@media (min-width: 861px) {
+  :global(body:has(.preview-note)) .stage {
+    block-size: calc(100svh - 6.75rem);
+  }
 }
 /* Explorer stage: the model fills the window, the choices sit beside it. */
 .stage {
@@ -194,6 +196,7 @@
 }
 .viewport {
   position: relative;
+  scroll-margin-top: 4.2rem; /* the sticky header */
   grid-column: 1;
   grid-row: 1;
   overflow: hidden;

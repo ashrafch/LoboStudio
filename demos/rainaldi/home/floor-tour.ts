@@ -1,4 +1,5 @@
 import {
+  BackSide,
   BufferGeometry,
   CatmullRomCurve3,
   Float32BufferAttribute,
@@ -11,6 +12,7 @@ import {
   Shape,
   ShapeGeometry,
   Spherical,
+  SphereGeometry,
   Vector2,
   Vector3,
   Euler,
@@ -21,7 +23,6 @@ import {
 import type { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
   floorById,
-  floorIds,
   floors,
   resolveFocus,
   unitArea,
@@ -34,13 +35,12 @@ import {
   type Unit,
 } from "../../../components/explorer/floors";
 import { applyCutaway, cut } from "./cutaway";
-import { createFloorLibrary, type FloorModel } from "./floor-model";
+import { createFloorLibrary } from "./floor-model";
+import { createRoomViews, eye, type RoomView } from "./room-views";
+import { createStoreyStack, wallTop } from "./storey-stack";
 import { createLabels } from "./floor-labels";
+import { warmModel, warmTexture } from "./warm-up";
 
-const cutHeight = 1.38; // section height above the finished floor
-const storey = 2.72; // lower face of the slab above
-const roofTop = 17.6;
-const eye = 1.58;
 const ease = (t: number) =>
   t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
 const smooth = (t: number) => {
@@ -93,13 +93,31 @@ export function createFloorTour({
     compact,
     renderer.capabilities.getMaxAnisotropy(),
   );
+  const views = createRoomViews(
+    compact,
+    renderer.capabilities.getMaxAnisotropy(),
+    (map) => warmTexture(renderer, map),
+  );
+  const warmed = new Map<FloorId, ReturnType<typeof library.load>>();
+  function loadFloor(floor: Floor) {
+    let job = warmed.get(floor.id);
+    if (!job) {
+      job = library.load(floor).then(async (model) => {
+        if (!disposed) await warmModel(renderer, model.root, camera, scene);
+        return model;
+      });
+      job.catch(() => warmed.delete(floor.id));
+      warmed.set(floor.id, job);
+    }
+    return job;
+  }
+  const stack = createStoreyStack(scene);
   const labels = createLabels(canvas.parentElement ?? document.body);
   const overlay = new Group();
   overlay.name = "FloorOverlay";
   scene.add(overlay);
 
   let focus: Focus = {};
-  let shown: { floor: Floor; model: FloorModel } | null = null;
   let hovered: FloorId | null = null;
   let hoveredUnit: string | null = null;
   let frame = 0;
@@ -130,22 +148,50 @@ export function createFloorTour({
       });
   }
 
-  /** Swap the exterior storeys for the furnished floor, and back. */
-  function showInterior(next: { floor: Floor; model: FloorModel } | null) {
-    if (shown && shown !== next) shown.model.root.visible = false;
-    shown = next;
-    if (next) {
-      if (!next.model.root.parent) scene.add(next.model.root);
-      next.model.root.visible = true;
-    }
-    const level = next ? floorIds.indexOf(next.floor.id) : 99;
-    scene.getObjectByName("AssemblyRoot")?.traverse((node) => {
-      if (!node.userData.assembly) return;
-      const own = floorIds.indexOf(node.name.split("-")[0] as FloorId);
-      const index = own < 0 ? (node.name === "site" ? -1 : 98) : own;
-      for (const child of node.children) child.visible = index < level;
-    });
+  // The cutaway changes every material of the building: do it while the visitor
+  // is still looking, not on the first click.
+  let early = window.setTimeout(function rehearse() {
+    if (disposed) return;
+    prepare();
+    if (prepared) void renderer.compileAsync(scene, camera).then(invalidate);
+    else early = window.setTimeout(rehearse, 400);
+  }, 400);
+
+  /** The part of a room's picture that no geometry stands in front of. */
+  const horizon = new Mesh(
+    new SphereGeometry(90, 32, 20),
+    new MeshBasicMaterial({
+      transparent: true,
+      opacity: 0,
+      side: BackSide,
+      depthWrite: false,
+      fog: false,
+    }),
+  );
+  applyCutaway(horizon.material, "context");
+  horizon.visible = false;
+  horizon.frustumCulled = false;
+  scene.add(horizon);
+
+  function showView(
+    from: RoomView | null,
+    to: RoomView | null,
+    amount: number,
+    blend: number,
+  ) {
+    cut.uPanoA.value = from?.map ?? null;
+    cut.uPanoB.value = to?.map ?? null;
+    if (from) cut.uPanoAtA.value.fromArray(from.at);
+    if (to) cut.uPanoAtB.value.fromArray(to.at);
+    cut.uPano.value.set(
+      from ? amount * (1 - blend) : 0,
+      to ? amount * blend : 0,
+    );
+    const at = (to ?? from)?.at;
+    if (at) horizon.position.set(at[0], at[1], at[2]);
+    horizon.visible = cut.uPano.value.x + cut.uPano.value.y > 0;
   }
+  let view: RoomView | null = null;
 
   // ------------------------------------------------------------- animation
   function animate(duration: number, run: Run, id: number) {
@@ -228,6 +274,42 @@ export function createFloorTour({
     };
   }
 
+  /** Out of a room: straight up past the walls, then over to the plan. */
+  function riseTo(to: Orbit, above: number): Run {
+    const position = camera.position.clone();
+    const gaze = camera.quaternion.clone();
+    const fov = camera.fov;
+    const yaw = new Euler().setFromQuaternion(gaze, "YXZ").y;
+    const down = new Quaternion().setFromEuler(new Euler(-1.25, yaw, 0, "YXZ"));
+    place(to);
+    const end = camera.position.clone();
+    const endGaze = camera.quaternion.clone();
+    const path = new CatmullRomCurve3(
+      [position, new Vector3(position.x, above, position.z), end],
+      false,
+      "catmullrom",
+      0.12,
+    );
+    const length = path.getLength();
+    const first = Math.min(0.5, (above - position.y) / length);
+    return (t) => {
+      if (t >= 1) return place(to);
+      // Constant feel: the short climb gets the first third of the time.
+      const e = smooth(t);
+      const along =
+        e < 0.34
+          ? first * Math.pow(e / 0.34, 1.5)
+          : mix(first, 1, 1 - Math.pow(1 - (e - 0.34) / 0.66, 1.6));
+      path.getPointAt(Math.min(1, along), camera.position);
+      camera.quaternion
+        .copy(gaze)
+        .slerp(down, smooth(e / 0.34))
+        .slerp(endGaze, smooth((e - 0.3) / 0.7));
+      camera.fov = mix(fov, to.fov, smooth((e - 0.2) / 0.8));
+      camera.updateProjectionMatrix();
+    };
+  }
+
   const aspect = () => canvas.clientWidth / Math.max(1, canvas.clientHeight);
 
   /** The long side of the plan follows the long side of the screen. */
@@ -244,8 +326,7 @@ export function createFloorTour({
     const half = Math.tan((fov * Math.PI) / 360);
     return {
       target: world([(x0 + x1) / 2, (y0 + y1) / 2], floor.base + 0.6),
-      radius:
-        Math.max(down * 0.6, (across * 0.55) / aspect()) / half + cutHeight,
+      radius: Math.max(down * 0.6, (across * 0.55) / aspect()) / half + wallTop,
       phi: 0.012,
       theta: wide ? Math.PI / 2 : 0,
       fov,
@@ -272,9 +353,10 @@ export function createFloorTour({
     const half = Math.tan((fov * Math.PI) / 360);
     return {
       target: world([(x0 + x1) / 2, (y0 + y1) / 2], floor.base + 0.5),
-      radius: Math.max(down * 0.66, (across * 0.68) / aspect()) / half + 1.4,
-      phi: 0.62,
-      theta: (wide ? Math.PI / 2 : 0) + (y0 + y1 > 3 ? 0.34 : -0.34),
+      radius:
+        Math.max(down * 0.66, (across * 0.68) / aspect()) / half + wallTop,
+      phi: 0.34,
+      theta: (wide ? Math.PI / 2 : 0) + (y0 + y1 > 3 ? 0.22 : -0.22),
       fov,
     };
   }
@@ -360,7 +442,7 @@ export function createFloorTour({
       line.renderOrder = 21;
       fill.name = unit.id;
       for (const mesh of [fill, line]) {
-        mesh.position.y = floor.base + cutHeight + 0.03;
+        mesh.position.y = floor.base + wallTop + 0.03;
         overlay.add(mesh);
       }
       veils.push({ unit: unit.id, fill, line, to: 0 });
@@ -422,7 +504,7 @@ export function createFloorTour({
     if (moving || focus.room) return labels.set([]);
     const floor = floorById(focus.floor);
     if (!floor) return labels.set([]);
-    const y = floor.base + cutHeight;
+    const y = floor.base + wallTop;
     const unit = floor.units.find((item) => item.id === focus.unit);
     if (unit)
       labels.set(
@@ -541,7 +623,8 @@ export function createFloorTour({
       if (id !== ticket) return;
       focus = {};
       announce("floor-failed");
-      showInterior(null);
+      stack.settle(null);
+      showView(null, null, 0, 0);
       await toBuilding(id, 0);
     }
     if (id !== ticket) return;
@@ -559,60 +642,35 @@ export function createFloorTour({
     fast: number,
     through: boolean,
   ) {
-    const swap = floor.base + storey - 0.04;
-    const pending = library.load(floor).then((model) => ({ floor, model }));
+    const pending = loadFloor(floor);
     pending.catch(() => {});
     if (!(await climbOut(id, fast))) return;
-    const start = Math.min(cut.uCut.value, roofTop);
-    const wasInside = shown;
-    if (look) leaveRoom();
+    const model = await pending;
+    if (id !== ticket) return;
     clearOverlay();
-    if (wasInside) showInterior(null);
+    const lid = stack.travel({ floor, model });
     const move = orbitTo(planPose(floor));
     const mist = cut.uMist.value;
-    const mistFrom = wasInside ? cut.uMistFrom.value : floor.base - 0.35;
-    const total = (through ? 1700 : 2300) * fast;
-    let ready: Awaited<typeof pending> | null = null;
-    pending.then((value) => (ready = value)).catch(() => {});
-    const run = (t: number) => {
-      move(t);
-      cut.uMist.value = mix(mist, 1, smooth((t - 0.1) / 0.6));
-      cut.uMistFrom.value = mix(mistFrom, floor.base - 0.35, smooth(t));
-      // One unbroken pass: the furnished floor takes over under the slab.
-      const y = mix(start, floor.base + cutHeight, smooth(t));
-      if (y > swap || !ready) {
-        cut.uCut.value =
-          start < swap ? mix(start, swap, smooth(t)) : Math.max(swap, y);
-        cut.uGlow.value = smooth(t / 0.12);
-        return;
-      }
-      if (shown !== ready) showInterior(ready);
-      cut.uCut.value = y;
-      cut.uGlow.value = smooth(t / 0.12) * (1 - smooth((t - 0.76) / 0.24));
-    };
-    if (!(await animate(total, run, id))) return;
-    const loaded = await pending;
-    if (id !== ticket) return;
-    if (shown !== loaded) {
-      showInterior(loaded);
-      await animate(
-        500 * fast,
-        (t) => {
-          cut.uCut.value = mix(swap, floor.base + cutHeight, smooth(t));
-          cut.uGlow.value = 1 - smooth(t);
-        },
-        id,
-      );
-    }
-    if (id !== ticket) return;
-    cut.uCut.value = floor.base + cutHeight;
-    cut.uGlow.value = 0;
+    const mistFrom = mist > 0.5 ? cut.uMistFrom.value : floor.base - 0.35;
+    const done = await animate(
+      (through ? 1900 : 2300) * fast,
+      (t) => {
+        move(t);
+        lid.set(Math.min(1, t / 0.7));
+        cut.uMist.value = mix(mist, 1, smooth((t - 0.1) / 0.6));
+        cut.uMistFrom.value = mix(mistFrom, floor.base - 0.35, smooth(t));
+      },
+      id,
+    );
+    lid.end();
+    if (!done) return;
     cut.uMist.value = 1;
     buildOverlay(floor);
   }
 
   /** From a room, rise above the walls before the furnished floor is left. */
   async function climbOut(id: number, fast: number) {
+    const shown = stack.shown();
     if (look && shown) await backToPlan(shown.floor, undefined, id, fast * 0.7);
     return id === ticket;
   }
@@ -632,35 +690,35 @@ export function createFloorTour({
       theta: s.theta,
       fov: 42,
     });
-    const start = Math.min(cut.uCut.value, roofTop);
+    const lid = stack.travel(null);
     const mist = cut.uMist.value;
     await animate(
       2100 * fast,
       (t) => {
         move(t);
-        const up = Math.min(1, t / 0.86);
-        // Leave at speed, so the slab above does not linger over the plan.
-        const y = mix(start, roofTop, 1 - Math.pow(1 - up, 1.7));
-        if (shown && y > shown.floor.base + storey - 0.04) showInterior(null);
-        cut.uCut.value = y;
-        cut.uGlow.value = Math.sin(Math.PI * up);
+        lid.set(Math.max(0, (t - 0.22) / 0.78));
         cut.uMist.value = mist * (1 - smooth((t - 0.15) / 0.6));
       },
       id,
     );
+    lid.end();
     if (id !== ticket) return;
-    showInterior(null);
-    cut.uCut.value = 100;
-    cut.uGlow.value = 0;
     cut.uMist.value = 0;
   }
 
   function leaveRoom() {
     const pose = current();
     look = null;
-    if (shown) shown.model.ceiling.visible = false;
     document.body.classList.remove("indoors");
     controls.target.copy(pose.target);
+  }
+
+  /** The ceiling is only there for who stands under it. */
+  function roofOver() {
+    const shown = stack.shown();
+    if (shown)
+      shown.model.ceiling.visible =
+        camera.position.y < shown.floor.base + wallTop;
   }
 
   async function backToPlan(
@@ -672,18 +730,23 @@ export function createFloorTour({
     const wasIndoors = Boolean(look);
     if (look) leaveRoom();
     if (!veils.length) buildOverlay(floor);
-    const move = orbitTo(unit ? unitPose(floor, unit) : planPose(floor));
-    const start = cut.uCut.value;
+    const pose = unit ? unitPose(floor, unit) : planPose(floor);
+    const move = wasIndoors ? riseTo(pose, floor.base + 4.4) : orbitTo(pose);
     const mist = cut.uMist.value;
+    const left = view;
+    const shownBefore = cut.uPano.value.x + cut.uPano.value.y;
+    view = null;
     await animate(
-      (wasIndoors ? 1900 : 1300) * fast,
+      (wasIndoors ? 2200 : 1300) * fast,
       (t) => {
         move(t);
-        cut.uCut.value = mix(start, floor.base + cutHeight, smooth(t / 0.45));
+        roofOver();
+        if (left) showView(left, null, shownBefore * (1 - smooth(t / 0.2)), 0);
         cut.uMist.value = mix(mist, 1, smooth(t / 0.6));
       },
       id,
     );
+    if (left && !view) showView(null, null, 0, 0);
   }
 
   async function toRoom(
@@ -715,21 +778,12 @@ export function createFloorTour({
       const back = a.slice(pivot).reverse();
       for (const p of back) points.push(world(p, height));
       for (const p of b.slice(shared)) points.push(world(p, height));
-    } else if (room.descend || (look && !from)) {
-      // No doorway in the model: rise above the walls and come down inside.
-      const above = floor.base + 4.6;
+    } else {
+      // Come down inside the room itself, so no wall ever crosses the view.
+      const above = floor.base + 4.4;
       if (look)
         points.push(new Vector3(camera.position.x, above, camera.position.z));
       points.push(world(room.stand!, above));
-    } else {
-      const [ex, ey] = unit.entrance;
-      const first = room.via?.[0] ?? room.stand!;
-      const near: PlanPoint = [
-        mix(ex, first[0], 0.35),
-        mix(ey, first[1], 0.35),
-      ];
-      points.push(world(near, floor.base + 4.2), world(near, height));
-      for (const p of room.via ?? []) points.push(world(p, height));
     }
     const stand = world(room.stand!, height);
     const last = points[points.length - 1];
@@ -746,17 +800,22 @@ export function createFloorTour({
     );
     const entering = !look;
     const startFov = camera.fov;
-    const startCut = cut.uCut.value;
     const mist = cut.uMist.value;
     look = { yaw: finalYaw, pitch: finalPitch };
     spin = { yaw: 0, pitch: 0 };
     document.body.classList.add("indoors");
-    const model = shown?.model;
+    const before360 = view;
+    const next360 = await Promise.race([
+      views.load(floor, unit, room),
+      new Promise<null>((resolve) => setTimeout(resolve, 6000, null)),
+    ]);
+    if (id !== ticket) return;
+    view = next360;
     const heading = new Quaternion();
     const ahead = new Vector3();
     const duration = Math.min(
       5200,
-      entering ? 2600 + length * 55 : 900 + length * 330,
+      entering ? 2300 + length * 40 : 900 + length * 330,
     );
     await animate(
       duration * fast,
@@ -766,22 +825,38 @@ export function createFloorTour({
         path.getPointAt(Math.min(1, e + 1.1 / Math.max(length, 1.2)), ahead);
         const dx = ahead.x - camera.position.x;
         const dz = ahead.z - camera.position.z;
-        const yaw = Math.hypot(dx, dz) > 0.05 ? Math.atan2(-dx, -dz) : finalYaw;
+        const walking = !entering && Math.hypot(dx, dz) > 0.05;
+        const yaw = walking ? Math.atan2(-dx, -dz) : finalYaw;
         // Above the walls keep the rooms in view, never the empty horizon.
-        const high = smooth((camera.position.y - height - 0.2) / 3.4);
-        heading.setFromEuler(new Euler(mix(-0.03, -1.2, high), yaw, 0, "YXZ"));
+        const high = smooth((camera.position.y - height - 0.1) / 2.3);
+        heading.setFromEuler(
+          new Euler(
+            mix(walking ? -0.03 : finalPitch, -1.25, high),
+            yaw,
+            0,
+            "YXZ",
+          ),
+        );
         camera.quaternion
           .copy(startQuat)
           .slerp(heading, smooth(t / (entering ? 0.6 : 0.3)))
           .slerp(endQuat, smooth((t - 0.55) / 0.45) * (1 - high));
         camera.fov = mix(startFov, compact ? 74 : 66, smooth(t));
         camera.updateProjectionMatrix();
-        const low = camera.position.y < floor.base + storey - 0.12;
-        cut.uCut.value = entering
-          ? mix(startCut, floor.base + 3.4, smooth((t - 0.2) / 0.5))
-          : floor.base + 3.4;
-        if (model)
-          model.ceiling.visible = low && cut.uCut.value > floor.base + 2.6;
+        roofOver();
+        // The photograph takes over while the eye settles on its own point.
+        if (before360) {
+          const blend = smooth((e - 0.25) / 0.6);
+          showView(
+            before360,
+            next360,
+            next360 ? 1 : 1 - blend,
+            next360 ? blend : 0,
+          );
+        } else {
+          const off = camera.position.distanceTo(stand);
+          showView(null, next360, smooth((1.15 - off) / 0.9), 1);
+        }
         cut.uMist.value = mix(mist, 0, smooth((t - 0.25) / 0.5));
       },
       id,
@@ -789,6 +864,7 @@ export function createFloorTour({
     if (id !== ticket || !look) return;
     look = { yaw: finalYaw, pitch: finalPitch };
     camera.position.copy(stand);
+    showView(null, next360, 1, 1);
     aim();
   }
 
@@ -849,7 +925,7 @@ export function createFloorTour({
       );
       // Start on the storey itself instead of sliding in from the last one.
       if (cut.uBandAmount.value < 0.05) cut.uBand.value.copy(bandRange);
-      void library.load(floor).catch(() => {});
+      void loadFloor(floor).catch(() => {});
     }
     canvas.style.cursor = floor ? "pointer" : "";
     wake();
@@ -983,6 +1059,7 @@ export function createFloorTour({
     },
     dispose() {
       disposed = true;
+      window.clearTimeout(early);
       ticket++;
       cancelAnimationFrame(frame);
       canvas.removeEventListener("pointerdown", onDown);
@@ -993,8 +1070,13 @@ export function createFloorTour({
       clearOverlay();
       overlay.removeFromParent();
       labels.dispose();
+      views.dispose();
+      horizon.removeFromParent();
+      horizon.geometry.dispose();
+      horizon.material.dispose();
       library.dispose();
-      cut.uCut.value = 100;
+      stack.settle(null);
+      showView(null, null, 0, 0);
       cut.uMist.value = cut.uGlow.value = cut.uBandAmount.value = 0;
     },
   };

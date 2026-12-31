@@ -56,7 +56,9 @@ function denoise(source, size) {
   return out;
 }
 
-for (const name of names.length ? names : ["PT", "P1", "P3", "P4"]) {
+for (const name of names.length
+  ? names
+  : ["PT", "P1", "P3", "P4", "contesto"]) {
   const doc = await io.read(file(name + "-raw.glb"));
   await doc.transform(
     dedup(),

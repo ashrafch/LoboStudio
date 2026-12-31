@@ -57,6 +57,7 @@ export function BuildingViewer({
   const [choice, setView] = useState<"realistic" | "drawing" | null>(null);
   const view =
     choice ?? (readings.includes("design") ? initialView : "realistic");
+  const viewport = useRef<HTMLDivElement>(null);
   const [exploded, setExploded] = useState(false);
   const [focus, setFocus] = useState<Focus>(initialFocus ?? {});
   const [travelling, setTravelling] = useState(false);
@@ -209,9 +210,23 @@ export function BuildingViewer({
     return () => window.clearTimeout(timer);
   }, [touring, travelling, ready, unit, focus.floor, focus.room, choose]);
 
+  // On a phone the choices sit below the model: bring it back into view, after
+  // the panel has moved the keyboard focus to its new heading.
+  const reveal = () =>
+    requestAnimationFrame(() => {
+      const box = viewport.current?.getBoundingClientRect();
+      if (box && box.top < 0)
+        viewport.current!.scrollIntoView({
+          block: "start",
+          behavior: matchMedia("(prefers-reduced-motion: reduce)").matches
+            ? "auto"
+            : "smooth",
+        });
+    });
   const manual = (next: Focus) => {
     setTouring(false);
     choose(next);
+    reveal();
   };
   const send = (command: OrbitCommand) => {
     setTouring(false);
@@ -271,7 +286,10 @@ export function BuildingViewer({
               setHovered(id);
               if (ready) post({ hover: id });
             }}
-            onTour={() => setTouring(!touring)}
+            onTour={() => {
+              setTouring(!touring);
+              if (!touring) reveal();
+            }}
           />
         )}
         {floors.length > 0 && (
@@ -282,7 +300,7 @@ export function BuildingViewer({
           </p>
         )}
       </aside>
-      <div className={styles.viewport}>
+      <div ref={viewport} className={styles.viewport}>
         {state !== "ready" && (
           <Image
             fill

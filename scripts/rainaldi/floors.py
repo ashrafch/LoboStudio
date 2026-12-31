@@ -4,6 +4,8 @@ Walls, doors, windows, stairs and slabs come from the source geometry. Floor
 finishes, furniture and light are illustrative. One run handles one level:
 
   blender -b rainaldi-materials.blend --python scripts/rainaldi/floors.py -- P1 [--bake 256] [--preview]
+  … -- P1 --rich   writes floors/P1-rich.blend for room-panos.py (rich_rooms.py)
+  … -- P1 --rich --every-unit   writes floors/P1-plan.blend for floor-plans.py
 
 Writes floors/<level>.glb (UV1 = light map), floors/<level>-light.png and,
 with --preview, a quick top render. Coordinates are Blender metres, Z up.
@@ -25,6 +27,7 @@ LEVEL = argv[0]
 SAMPLES = int(argv[argv.index("--bake") + 1]) if "--bake" in argv else 0
 SIZE = int(argv[argv.index("--size") + 1]) if "--size" in argv else 4096
 PREVIEW = "--preview" in argv
+RICH = "--rich" in argv  # detailed scene for room-panos.py, never exported to the web
 OUT = Path(bpy.data.filepath).parent / "floors"
 OUT.mkdir(exist_ok=True)
 BASE = {"PT": 0.0, "P1": 2.95, "P2": 6.05, "P3": 9.15, "P4": 12.25}[LEVEL]
@@ -168,6 +171,7 @@ def source_material(mat):
 
 
 # ----------------------------------------------------------- source geometry
+entrances = set()  # closed doors to the landing, veneered in the detailed scene
 parts = []  # (bmesh-ready mesh data, matrix, material name or None)
 core_x = 0.26
 for o in list(scene.objects):
@@ -205,6 +209,8 @@ for o in list(scene.objects):
         # Entrance doors stay closed. Room doors open: the leaf fills its box.
         if volume / box > 0.5 and not on_core and LEVEL != "PT":
             continue
+        if RICH and volume / box > 0.5 and on_core:
+            entrances.add(o)
     parts.append(o)
 
 root = bpy.data.collections.new("Floor-" + LEVEL)
@@ -229,6 +235,21 @@ for o in parts:
     by = {}
     for f in tmp.faces:
         by.setdefault(slots[min(f.material_index, len(slots) - 1)], []).append([v.co.copy() for v in f.verts])
+    if o in entrances:
+        by, seen = {"oak-z": [], "brass": []}, set()
+        for f in tmp.faces:
+            if f in seen:
+                continue
+            piece, queue = [], [f]
+            seen.add(f)
+            while queue:
+                here = queue.pop()
+                piece.append(here)
+                for near in {k for e in here.edges for k in e.link_faces} - seen:
+                    seen.add(near)
+                    queue.append(near)
+            zs = [v.co.z for k in piece for v in k.verts]
+            by["oak-z" if max(zs) - min(zs) > 0.6 else "brass"] += [[v.co.copy() for v in k.verts] for k in piece]
     tmp.free()
     for mat, faces in by.items():
         bm = bucket(mat)
@@ -540,6 +561,11 @@ def outdoor(x, y, turn=0):
                 q.box(ax * 0.18, ay * 0.18, 0, 0.025, 0.025, 0.42, "graphite")
 
 
+if RICH:
+    detail = Path(__file__).with_name("rich_rooms.py")
+    exec(compile(detail.read_text(encoding="utf-8"), str(detail), "exec"))
+
+
 # --------------------------------------------------------------- apartments
 def two_rooms_west():
     """Living, bath, bedroom on the west side. Also mirrored to the south."""
@@ -598,7 +624,7 @@ def three_rooms_east(kitchen_y=1.72, shift=0.0):
 
 
 if LEVEL in ("P1", "P2"):
-    for M in (None, 3.14):
+    for M in (None,) if RICH and "--every-unit" not in argv else (None, 3.14):
         two_rooms_west()
         three_rooms_east()
 elif LEVEL == "P3":
@@ -710,7 +736,10 @@ elif LEVEL == "P4":
     shelves(-4.3, -4.15, 180, 1.2)
     outdoor(3.4, -5.6, 30)
 M = None
+if RICH:
+    styling()
 
+print("FLOOR furnished", time.strftime("%X"), flush=True)
 # Facade solids carry one finish on both sides: indoors they are plastered.
 for name in ("wall-dark", "facade-beige", "facade-brown"):
     if name not in buckets or LEVEL == "PT":
@@ -755,6 +784,17 @@ for mat, bm in buckets.items():
     ob = bpy.data.objects.new(LEVEL + "-" + mat, me)
     root.objects.link(ob)
     objects.append(ob)
+if RICH:
+    print("FLOOR joined", time.strftime("%X"), flush=True)
+    keep = set(objects)
+    for o in objects:
+        o.data.set_sharp_from_angle(angle=math.radians(38))
+    bpy.data.batch_remove([o for o in bpy.data.objects if o not in keep])
+    bpy.data.orphans_purge(do_recursive=True)
+    print("FLOOR purged", time.strftime("%X"), flush=True)
+    bpy.ops.wm.save_as_mainfile(filepath=str(OUT / f"{LEVEL}-{'plan' if '--every-unit' in argv else 'rich'}.blend"), copy=True, compress=True)
+    print("FLOOR rich scene saved", LEVEL, sum(len(o.data.polygons) for o in objects), flush=True)
+    sys.exit(0)
 print("FLOOR", LEVEL, {o.name: len(o.data.polygons) for o in objects})
 
 for o in list(scene.objects):
