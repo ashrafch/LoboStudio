@@ -1,5 +1,8 @@
 import { ExplorerPreview } from "@/components/explorer/explorer-preview";
-import { availableExperiences } from "@/components/explorer/catalog";
+import {
+  availableExperiences,
+  experienceUrl,
+} from "@/components/explorer/catalog";
 import { exteriorBuildings } from "@/components/explorer/manifest";
 import { RainaldiCinematicHero } from "@/components/rainaldi/home-hero";
 import { ConstructionFilm } from "@/components/rainaldi/construction-film";
@@ -128,6 +131,7 @@ export default async function Home({
       subtitle={home?.subtitle || homeSubtitle}
       intro={home?.intro || pageDefaults.home.intro}
       cta={home?.cta || homeCta}
+      explore={rainaldi && experienceUrl(rainaldi)}
     />
   ) : (
     <RainaldiCinematicHero
@@ -235,7 +239,7 @@ export default async function Home({
               explorerExterior && (
                 <ExplorerPreview
                   project={rainaldi}
-                  poster={explorerExterior.poster}
+                  exterior={explorerExterior}
                 />
               )}
             <section

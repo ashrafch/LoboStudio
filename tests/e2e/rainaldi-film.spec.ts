@@ -19,9 +19,9 @@ test.describe("Film di costruzione", () => {
     const duration = await video.evaluate((v: HTMLVideoElement) => v.duration);
     expect(duration).toBeGreaterThan(10);
 
-    // The film plays over the first 88% of the section, then the HD facade
+    // The film plays over the first 78% of the section, then the HD facade
     // holds the final view. `fraction` is a position in the film.
-    const filmEnd = 0.88;
+    const filmEnd = 0.78;
     const facade = film.locator("img");
     const scrollTo_ = (scroll: number) =>
       film.evaluate((node, f) => {
@@ -62,7 +62,7 @@ test.describe("Film di costruzione", () => {
     const end = await seekTo(0.97);
     expect(end).toBeGreaterThan(middle);
     // Past the film the HD facade fades in and holds until the section ends.
-    for (const scroll of [0.93, 0.99]) {
+    for (const scroll of [0.85, 0.99]) {
       await scrollTo_(scroll);
       await expect
         .poll(() =>

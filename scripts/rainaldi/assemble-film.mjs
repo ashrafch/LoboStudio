@@ -6,7 +6,9 @@
 //          join is blended over a short overlap: the camera keeps moving and
 //          the small offset between the two frames never shows as a jump.
 // Outputs: assets/3d-building/processed/construction-film/web/
-//          costruzione.mp4  short-GOP H.264 so seeking on scroll stays responsive
+//          costruzione-av1.mp4  1920 px, short-GOP AV1 for current browsers
+//          costruzione.mp4  1280 px, short-GOP H.264 for the others
+//          costruzione-mobile(-av1).mp4  the same pair for phones
 //          poster-start.webp / poster-end.webp
 //          film.json        segments, durations and digests for the record
 import { execFileSync } from "node:child_process";
@@ -45,7 +47,7 @@ const probe = (f) =>
     ]).toString(),
   );
 
-const width = 1600; // intermediate master; variants are scaled below
+const width = 1920; // intermediate master; variants are scaled below
 const fps = 24;
 const blend = Number(process.env.FILM_BLEND ?? 0.5); // seconds per join
 const parts = [];
@@ -101,17 +103,22 @@ execFileSync("ffmpeg", [
   "yuv420p",
   master,
 ]);
-// Two variants share the timeline: desktop and a lighter one for phones.
-// Scroll scrubbing needs far fewer frames than playback: 15 fps still gives
-// a new frame every few pixels of scroll and halves the weight of a busy
-// time-lapse. A keyframe every half second keeps seeking cheap in
-// both directions, so reversing the scroll never waits on a long decode.
-const webFps = Number(process.env.FILM_FPS ?? 15);
+// Every variant shares the timeline. Scroll scrubbing needs fewer frames than
+// playback; a keyframe every half second keeps seeking cheap in both
+// directions, so reversing the scroll never waits on a long decode.
+const h264 = (crf) =>
+  `-c:v libx264 -preset slow -crf ${crf} -g 8 -bf 0 -threads 6`.split(" ");
+const av1 = (crf) =>
+  `-c:v libaom-av1 -crf ${crf} -b:v 0 -cpu-used 6 -row-mt 1 -tiles 2x2 -g 9 -lag-in-frames 9 -threads 8`.split(
+    " ",
+  );
 const variants = [
-  ["costruzione.mp4", 1280, process.env.FILM_CRF ?? "36"],
-  ["costruzione-mobile.mp4", 960, process.env.FILM_MOBILE_CRF ?? "37"],
+  ["costruzione-av1.mp4", 1920, 18, av1(process.env.FILM_CRF ?? 51)],
+  ["costruzione.mp4", 1280, 15, h264(34)],
+  ["costruzione-mobile-av1.mp4", 960, 18, av1(53)],
+  ["costruzione-mobile.mp4", 960, 15, h264(36)],
 ];
-for (const [name, size, crf] of variants)
+for (const [name, size, rate, codec] of variants)
   execFileSync("ffmpeg", [
     "-loglevel",
     "error",
@@ -119,24 +126,15 @@ for (const [name, size, crf] of variants)
     "-i",
     master,
     "-vf",
-    `fps=${webFps},scale=${size}:-2:flags=lanczos`,
-    "-c:v",
-    "libx264",
-    "-preset",
-    "slow",
-    "-crf",
-    crf,
-    "-g",
-    String(Number(process.env.FILM_GOP ?? 8)),
-    "-bf",
-    "0",
+    `fps=${rate},scale=${size}:-2:flags=lanczos`,
+    ...codec,
     "-pix_fmt",
     "yuv420p",
     "-movflags",
     "+faststart",
     join(web, name),
   ]);
-const film = join(web, "costruzione.mp4");
+const film = join(web, "costruzione-av1.mp4");
 const total = probe(film);
 execFileSync("ffmpeg", [
   "-loglevel",
@@ -203,7 +201,9 @@ const record = {
   segments: parts,
   files: Object.fromEntries(
     [
+      "costruzione-av1.mp4",
       "costruzione.mp4",
+      "costruzione-mobile-av1.mp4",
       "costruzione-mobile.mp4",
       "poster-start.webp",
       "poster-end.webp",

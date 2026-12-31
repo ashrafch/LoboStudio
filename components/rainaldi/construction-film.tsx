@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { useReducedPreference } from "../motion/settings";
+import { FacadeFloors } from "./facade-floors";
 import { useSequenceProgress } from "./use-sequence-progress";
 import styles from "./construction-film.module.css";
 
@@ -47,9 +48,10 @@ export const filmChapters = [
 ] as const;
 
 const span = 0.12;
-/** Share of the scroll that plays the film; the rest holds the HD facade. */
-const filmEnd = 0.88;
-const facadeIn = 0.035;
+/** Share of the scroll that plays the film; the rest holds the HD facade,
+ * where the storeys can be opened. */
+const filmEnd = 0.78;
+const facadeIn = 0.03;
 
 const smooth = (x: number) => {
   const t = Math.max(0, Math.min(1, x));
@@ -66,17 +68,21 @@ export function ConstructionFilm({
   subtitle,
   intro,
   cta,
+  explore,
 }: {
   title: string;
   subtitle: string;
   intro: string;
   cta: string;
+  /** Address of the 3D model, when it can be visited. */
+  explore?: string;
 }) {
   const host = useRef<HTMLElement>(null);
   const video = useRef<HTMLVideoElement>(null);
   const reduced = useReducedPreference();
   const [failed, setFailed] = useState(false);
   const [ready, setReady] = useState(false);
+  const [held, setHeld] = useState(false);
   const { progress } = useSequenceProgress(host, true, false);
   const captions = useRef<(HTMLDivElement | null)[]>([]);
   const opening = useRef<HTMLDivElement>(null);
@@ -98,6 +104,7 @@ export function ConstructionFilm({
       const p = Math.min(1, scroll / filmEnd);
       const hold = smooth((scroll - filmEnd + facadeIn) / facadeIn);
       if (facade.current) facade.current.style.opacity = String(hold);
+      setHeld(hold === 1);
       if (opening.current) {
         const o = Math.max(0, Math.min(1, (0.085 - p) / 0.05));
         opening.current.style.opacity = String(o);
@@ -168,9 +175,18 @@ export function ConstructionFilm({
               }}
             >
               <source
+                src={filmBase + "costruzione-mobile-av1.mp4"}
+                type={'video/mp4; codecs="av01.0.08M.08"'}
+                media="(max-width: 800px)"
+              />
+              <source
                 src={filmBase + "costruzione-mobile.mp4"}
                 type="video/mp4"
                 media="(max-width: 800px)"
+              />
+              <source
+                src={filmBase + "costruzione-av1.mp4"}
+                type={'video/mp4; codecs="av01.0.08M.08"'}
               />
               <source src={filmBase + "costruzione.mp4"} type="video/mp4" />
             </video>
@@ -243,6 +259,7 @@ export function ConstructionFilm({
             </span>
           )}
         </div>
+        {explore && <FacadeFloors active={still || held} href={explore} />}
       </div>
 
       {/* The chapter text stays available to assistive tech and without motion. */}

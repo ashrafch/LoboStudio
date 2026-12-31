@@ -1,7 +1,7 @@
 .film {
   --top: 80px;
   position: relative;
-  height: calc(100svh + max(620svh, 2300px) - var(--top));
+  height: calc(100svh + max(700svh, 2600px) - var(--top));
   background: #1f201d;
   color: #f6f3ea;
 }
@@ -93,14 +93,39 @@
   visibility: hidden;
   text-shadow: 0 1px 14px rgb(0 0 0 / 0.4);
 }
+/* A soft shadow travels with each caption: readable on sky and concrete. */
+.caption,
+.opening {
+  isolation: isolate;
+}
+.caption::before,
+.opening::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  inset: -6rem auto -14rem calc(-1 * var(--gutter));
+  width: min(62rem, 100vw);
+  background: linear-gradient(90deg, rgb(20 20 18 / 0.82), transparent);
+  mask-image: linear-gradient(transparent, #000 5rem 55%, transparent);
+  pointer-events: none;
+}
+.opening::before {
+  inset-block: -9rem -8rem;
+  opacity: 0.85;
+  mask-image: linear-gradient(transparent, #000 10rem);
+}
+.caption[data-side="right"]::before {
+  inset-inline: auto calc(-1 * var(--gutter));
+  transform: scaleX(-1);
+}
 .caption[data-side="right"] {
   left: auto;
   right: var(--gutter);
   text-align: right;
 }
 .caption span {
-  font-size: 0.8rem;
-  letter-spacing: 0.14em;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
 }
 .caption h2 {
   font-family: var(--serif);
@@ -120,8 +145,7 @@
   display: flex;
   align-items: center;
   gap: 1.25rem;
-  font-size: 0.75rem;
-  letter-spacing: 0.04em;
+  font-size: 0.86rem;
 }
 .footer p {
   margin: 0;
@@ -155,6 +179,9 @@
   white-space: nowrap;
 }
 @media (max-width: 800px) {
+  .film {
+    --top: 66px;
+  }
   .caption,
   .caption[data-side="right"] {
     left: var(--gutter);
