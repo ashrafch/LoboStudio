@@ -63,6 +63,8 @@ export function Featured({
       window.clearTimeout(timer);
       if (!visible()) {
         pausePreview();
+        // Right on the edge of the window: look again, never stop for good.
+        if (!document.hidden) timer = window.setTimeout(schedule, 300);
         return;
       }
       if (video?.paused && !video.ended) {
@@ -74,7 +76,7 @@ export function Featured({
       }
       timer = window.setTimeout(() => {
         if (!visible()) {
-          pausePreview();
+          schedule();
           return;
         }
         if (

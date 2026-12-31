@@ -132,6 +132,9 @@ test("the photo preview supports dragging, keyboard navigation and focus restora
   const trigger = page.getByRole("button", {
     name: "Anteprima foto · Via Emilia Levante 98",
   });
+  // The text settles with the scroll: let it follow the jump before clicking.
+  await trigger.hover();
+  await page.waitForTimeout(150);
   await trigger.click();
   const dialog = page.getByRole("dialog", { name: /Anteprima fotografica/ });
   await expect(

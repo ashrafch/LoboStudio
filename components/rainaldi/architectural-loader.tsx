@@ -1,7 +1,7 @@
 "use client";
 
 import { useId, useLayoutEffect, useRef } from "react";
-import { AnimatePresence, usePresenceData } from "motion/react";
+import { AnimatePresence, useIsPresent, usePresenceData } from "motion/react";
 import * as m from "motion/react-m";
 import { useReducedPreference } from "../motion/settings";
 import { loboMarkPath, loboMarkVerticalBounds } from "./lobo-mark";
@@ -66,6 +66,10 @@ function Plate({
   const root = useRef<HTMLDivElement>(null);
   const shape = useId();
   const complete = usePresenceData() === true;
+  // After an error the page is usable at once: a retry pressed while the veil
+  // still fades must find its focus target reachable.
+  const holding = useIsPresent() || complete;
+  const lastRelease = useRef<(() => void) | undefined>(undefined);
   const reduced = useReducedPreference();
   const [fill, status] = loadingPhases[complete ? "ready" : phase];
   const [top, bottom] = loboMarkVerticalBounds;
@@ -74,8 +78,16 @@ function Plate({
   useLayoutEffect(() => {
     const overlay = root.current;
     if (!overlay) return;
+    if (!holding) {
+      // The cleanup has already released the page, but React then gives the
+      // focus back to this veil because it is still in the document.
+      lastRelease.current?.();
+      lastRelease.current = undefined;
+      return;
+    }
     const preference = matchMedia("(prefers-reduced-motion: reduce)");
-    if (!skipWithReducedMotion) return isolatePage(overlay);
+    if (!skipWithReducedMotion)
+      return (lastRelease.current = isolatePage(overlay));
 
     let release: (() => void) | undefined;
     function sync() {
@@ -83,7 +95,7 @@ function Plate({
         release?.();
         release = undefined;
       } else if (overlay && !release) {
-        release = isolatePage(overlay);
+        lastRelease.current = release = isolatePage(overlay);
       }
     }
     sync();
@@ -92,7 +104,7 @@ function Plate({
       preference.removeEventListener("change", sync);
       release?.();
     };
-  }, [skipWithReducedMotion]);
+  }, [skipWithReducedMotion, holding]);
 
   return (
     <m.div
