@@ -1,5 +1,13 @@
 # Stato corrente
 
+## Approvazione del risultato e copia dei media (31/12/2026)
+
+Il committente dello sviluppo ha approvato la versione del commit `d018942` vista sulla 3080. Manca il riscontro dello studio su contenuti e diritti.
+
+Copia di sicurezza accanto alla repository, in `LoboStudio-backup-2026-12-31`: 2.537 file, 3,9 GB, confrontati con gli originali via SHA-256 senza differenze. Contiene `assets/`, `asset/`, `.local-media/`, il renderer compilato e una copia del database CMS della 3080 fatta con l'API di backup di SQLite (`integrity_check` ok, nessuna violazione di chiavi). È sullo **stesso disco**: una copia fuori dal computer resta da fare. L'avvio da un ripristino non è stato provato.
+
+Pubblicazione non eseguita: mancano dominio, server, dati legali e autorizzazioni, e la build di produzione non include ancora 3D, schede e recapiti. [Cosa manca](NEXT_STEPS.md)
+
 ## Rainaldi · Visita realistica e quartiere (31/12/2026)
 
 In `/esplora/rainaldi` la parte di palazzo sopra il piano scelto si solleva e si dissolve, con la pianta arredata già sotto: nessun muro copre la vista e nessun muro cresce. Nelle stanze si scende in verticale. Ad altezza d'occhio ogni ambiente mostra una vista a 360° calcolata in Cycles dal suo punto di sosta: 32 viste, con legni, tessuti, marmi, luci e oggetti di dettaglio. Il passaggio dal modello alla vista è una dissolvenza sulla stessa geometria.

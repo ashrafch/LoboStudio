@@ -1,5 +1,15 @@
 # Prossimi passi
 
+## Pubblicazione · Cosa manca
+
+Il 31 dicembre 2026 il committente dello sviluppo ha approvato il risultato visto sulla 3080 e ha chiesto di pubblicarlo. La build di produzione oggi non corrisponde a quella versione: `localPreview` in `content/projects/index.ts` lascia fuori hero 3D, Explorer, film, schede progetto e recapiti. Sulla 3081 l’archivio mostra 0 progetti e `/esplora/rainaldi` risponde 404.
+
+1. Autorizzazione dello studio a pubblicare schede, foto, loghi e modello 3D scaricabile di Rainaldi.
+2. Denominazione, sede, P.IVA, recapiti e testi definitivi di privacy e note legali. Le due pagine sono ancora bozze.
+3. Dominio, accesso al DNS e server. La guida propone un VPS europeo. [Guida GitHub e VPS](production-publishing.md)
+4. Dopo l’autorizzazione, portare i contenuti approvati nella build di produzione, montare i media web fuori da Git (circa 85 MB) e ripetere le prove sulla build standalone.
+5. Collaudo su staging, poi dominio. [Stato go-live](go-live-status.md)
+
 ## Revisione dello studio · Piani esplorabili
 
 Sulla 3080 far rivedere la fine della hero e `/esplora/rainaldi`, poi confermare o correggere in `components/explorer/floors.ts`:
