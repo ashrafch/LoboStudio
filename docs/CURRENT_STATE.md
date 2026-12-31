@@ -1,5 +1,15 @@
 # Stato corrente
 
+## Rainaldi · Piani esplorabili (31/12/2026)
+
+In `/esplora/rainaldi` il piano sotto il mouse si illumina e un clic taglia il palazzo a quella quota. La camera sale sopra la pianta arredata, poi scende nell'alloggio e nelle stanze ad altezza d'occhio. «Visita l'alloggio» percorre gli ambienti in sequenza. Ogni passaggio ha un comando HTML equivalente, un indirizzo condivisibile (`?piano=P2&alloggio=B`) e il ritorno con Esc. In Home, a film finito, la facciata resta ferma e i piani si aprono in pianta senza caricare WebGL; gli alloggi portano al punto corrispondente dell'Explorer. L'anteprima dell'Explorer è ora un video muto con pausa.
+
+Le piante sono ricavate dal modello dello studio. Arredi, finiture interne e lettere degli alloggi sono nostri e le pagine lo dichiarano. Superfici, scala e uso degli ambienti restano **da confermare**. [Dettagli e pipeline](3d-hero/FLOORS.md)
+
+Il film della hero passa a 1920 px in AV1 su desktop (14,7 MB, prima 8,3 MB a 1280 px) e 960 px su mobile (4,4 MB), con H.264 per gli altri browser. Titolo e didascalie hanno un'ombra morbida che li tiene leggibili su ogni fotogramma. Nessun credito VidoGrid speso.
+
+Passano TypeScript, lint, 11 unit test e 43 E2E sulla 3080, compresi i 4 nuovi dei piani; il percorso da tastiera è stato ripetuto dieci volte. Il test di focus dell’anteprima fotografica è fallito una volta e poi è passato in 36 ripetizioni: da tenere d’occhio. Axe non segnala violazioni in Home (anche con un piano aperto), indice ed Explorer. Viste controllate in Chrome a 1440, 1366 e 375 px. Non provati: Safari/iOS e Android fisico.
+
 ## Rainaldi · Film del cantiere e letture di progetto
 
 La preview Docker 3080 apre ora la Home con il film del cantiere. È una sola ripresa continua di 38 s guidata dallo scroll: scavo, ferri e getti, struttura, involucro, smontaggio del cantiere. Poi la camera gira attorno al palazzo finito e scende in strada, tra un ciclista, una famiglia con passeggino, una persona con il cane e auto di passaggio. Le clip non cambiano più inquadratura. Il finale parte dall'ultimo fotogramma del cantiere senza un arrivo imposto, e i raccordi sono sfumati per 0,5 s. È una ricostruzione illustrativa: chiavi Blender del modello dello studio, passaggio fotografico e clip Veo su VidoGrid. La didascalia fissa lo dichiara. Il web pesa 8,3 MB su desktop e 4,3 MB su mobile. Spesa VidoGrid: 96 crediti (da 336 a 240). [Pipeline e regole di continuità](3d-hero/CONSTRUCTION_FILM.md)

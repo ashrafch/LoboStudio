@@ -1,5 +1,16 @@
 # Prossimi passi
 
+## Revisione dello studio · Piani esplorabili
+
+Sulla 3080 far rivedere la fine della hero e `/esplora/rainaldi`, poi confermare o correggere in `components/explorer/floors.ts`:
+
+1. Superfici, scala del modello e uso di ogni ambiente.
+2. Lettere o identificativi degli alloggi.
+3. Porte che mancano nel modello: secondo bagno dell’alloggio B al primo e secondo piano, zona notte dell’alloggio B al quarto.
+4. Arredi e finiture interne illustrative: approvarli come tali o indicare quelli reali.
+
+Provare anche su Safari/iOS e Android fisico: tocco sulla facciata, visita delle stanze, memoria della scheda grafica. [Piani esplorabili](3d-hero/FLOORS.md)
+
 ## Revisione dello studio · Pagine e film del metodo
 
 In attesa del riscontro dello studio. Sulla 3080 far rivedere:
@@ -36,7 +47,7 @@ Collaudare la 7.0 da Safari/iOS, telefono fisico, rete mobile e trackpad. Regist
 ## Explorer · prima visita a un piano
 
 1. Far verificare allo studio modello esterno, contesto concettuale e associazione a una scheda del catalogo. Confermare lo slug della scheda prima di attivare il link da quel progetto.
-2. Ottenere tavola quotata, perimetri e identificativi delle unità di un piano pilota. Calibrare la pianta sul modello e validare il percorso da tastiera prima di abilitare la selezione. [Piano Explorer](architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
+2. Ottenere le tavole quotate e confrontarle con le piante ricavate dal modello, ora visibili nella preview. [Piano Explorer](architecture/ARCHITECTURAL_EXPLORER_PLAN.md)
 3. Provare orbita, zoom a due dita e carosello su Safari/iOS e telefono Android fisico. Verificare il fallback su rete mobile e la memoria nelle navigazioni ripetute.
 
 ## Rainaldi · prima della preview cliente

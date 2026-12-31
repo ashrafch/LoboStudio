@@ -1,5 +1,7 @@
 # Architectural Explorer 1.0
 
+> Aggiornamento 31/12/2026. Il selettore dei piani, la pianta e la visita degli alloggi descritti qui come passi successivi sono realizzati per Rainaldi. Fa fede [Piani esplorabili](../3d-hero/FLOORS.md).
+
 ## Esperienza disponibile
 
 La [preview locale](http://127.0.0.1:3080/esplora) mostra i progetti con un esterno utilizzabile nel catalogo dei manifest. Il teaser della Home e il link nell’archivio aprono l’indice. Da lì [Rainaldi](http://127.0.0.1:3080/esplora/rainaldi) apre l’edificio completo nel suo contesto residenziale concettuale. Da ogni pagina Explorer si torna a Home e Progetti.
