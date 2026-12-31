@@ -7,7 +7,8 @@ Sulla 3080 far rivedere la fine della hero e `/esplora/rainaldi`, poi confermare
 1. Superfici, scala del modello e uso di ogni ambiente.
 2. Lettere o identificativi degli alloggi.
 3. Porte che mancano nel modello: secondo bagno dell’alloggio B al primo e secondo piano, zona notte dell’alloggio B al quarto.
-4. Arredi e finiture interne illustrative: approvarli come tali o indicare quelli reali.
+4. Arredi e finiture interne illustrative: approvarli come tali o indicare quelli reali. Se cambiano, aggiornare `floors.py` e `rich_rooms.py` e rifare le viste: circa tre minuti per stanza su questo computer.
+5. Quartiere e giardino concettuali: confermare che possano restare o fornire il contesto reale.
 
 Provare anche su Safari/iOS e Android fisico: tocco sulla facciata, visita delle stanze, memoria della scheda grafica. [Piani esplorabili](3d-hero/FLOORS.md)
 

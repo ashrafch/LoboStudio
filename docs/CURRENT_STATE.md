@@ -1,5 +1,17 @@
 # Stato corrente
 
+## Rainaldi · Visita realistica e quartiere (31/12/2026)
+
+In `/esplora/rainaldi` la parte di palazzo sopra il piano scelto si solleva e si dissolve, con la pianta arredata già sotto: nessun muro copre la vista e nessun muro cresce. Nelle stanze si scende in verticale. Ad altezza d'occhio ogni ambiente mostra una vista a 360° calcolata in Cycles dal suo punto di sosta: 32 viste, con legni, tessuti, marmi, luci e oggetti di dettaglio. Il passaggio dal modello alla vista è una dissolvenza sulla stessa geometria.
+
+Attorno al lotto ci sono ora case con coppi e persiane, giardini, siepi, strade, auto, 154 alberi e un cielo con foschia, con luce precalcolata. Il quartiere è **concettuale**; quadri, oggetti e verde del lotto sono illustrativi come gli arredi. Le piante della Home, il poster e il video di anteprima sono stati rifatti.
+
+VidoGrid: una prova con 3 crediti, scartata perché spostava arredi e pareti rispetto alla pianta. Le viste sono tutte di Blender. [Dettagli e pipeline](3d-hero/FLOORS.md)
+
+Corretti durante il collaudo: sul telefono il piè di pagina copriva l'elenco degli ambienti (solo con la striscia di anteprima) e, scelta una stanza, il modello restava fuori schermo; premendo «Riprova» subito dopo un errore si perdeva il fuoco da tastiera.
+
+Passano TypeScript, lint, 11 unit test e 44 E2E sulla 3080, compreso quello nuovo da telefono. Axe non segnala violazioni in Home (anche con un piano aperto), indice ed Explorer. Su Radeon 760M a 1440 px il visualizzatore sta tra 47 e 57 fps; il fermo più lungo, alla prima apertura di un piano, scende da circa 1 s a 0,35 s. Il test di focus dell'anteprima fotografica falliva perché cliccava mentre il testo si muoveva con lo scroll: corretto, 30 ripetizioni su 30. Il test del carosello su laptop è fallito una volta, causa non dimostrata, poi è passato in tutte le ripetizioni; ora la rotazione riprova invece di fermarsi se parte al limite dello schermo. Non provati: Safari/iOS e Android fisico.
+
 ## Rainaldi · Piani esplorabili (31/12/2026)
 
 In `/esplora/rainaldi` il piano sotto il mouse si illumina e un clic taglia il palazzo a quella quota. La camera sale sopra la pianta arredata, poi scende nell'alloggio e nelle stanze ad altezza d'occhio. «Visita l'alloggio» percorre gli ambienti in sequenza. Ogni passaggio ha un comando HTML equivalente, un indirizzo condivisibile (`?piano=P2&alloggio=B`) e il ritorno con Esc. In Home, a film finito, la facciata resta ferma e i piani si aprono in pianta senza caricare WebGL; gli alloggi portano al punto corrispondente dell'Explorer. L'anteprima dell'Explorer è ora un video muto con pausa.
