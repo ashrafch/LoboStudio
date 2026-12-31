@@ -4,11 +4,16 @@ import { BuildingViewer } from "@/components/explorer/building-viewer";
 import { availableExperiences } from "@/components/explorer/catalog";
 import { exteriorBuildings } from "@/components/explorer/manifest";
 import styles from "@/components/explorer/explorer.module.css";
+import { resolveFocus } from "@/components/explorer/floors";
 import { pageMetadata } from "@/content/metadata";
 
 type Props = {
   params: Promise<{ projectId: string }>;
-  searchParams?: Promise<{ vista?: string }>;
+  searchParams?: Promise<{
+    vista?: string;
+    piano?: string;
+    alloggio?: string;
+  }>;
 };
 
 export async function generateMetadata({ params }: Props) {
@@ -29,48 +34,51 @@ export async function generateMetadata({ params }: Props) {
 
 export default async function ExperiencePage({ params, searchParams }: Props) {
   const { projectId } = await params;
-  const vista = (await searchParams)?.vista;
+  const { vista, piano, alloggio } = (await searchParams) ?? {};
   const project = availableExperiences().find(
     (item) => item.projectId === projectId,
   );
   if (!project) notFound();
 
   return (
-    <div className={"frame " + styles.page}>
-      <header>
-        <nav className={styles.trail} aria-label="Percorso">
-          <Link className="underlined" href="/">
-            Home
-          </Link>
-          <Link className="underlined" href="/esplora">
-            Esplora in 3D
-          </Link>
-          <Link className="underlined" href="/progetti">
-            Progetti
-          </Link>
-        </nav>
-        <h1>{project.metadata.title}</h1>
-        <p>{project.metadata.exteriorDescription}</p>
-      </header>
-      <div className={styles.viewer}>
-        {exteriorBuildings(project).map((building) => (
-          <BuildingViewer
-            key={building.buildingId}
-            title={
-              building.modelAsset.availability === "available"
-                ? building.modelAsset.description
-                : project.metadata.title
-            }
-            exterior={building.exterior}
-            readings={project.readings}
-            initialView={vista === "progetto" ? "drawing" : "realistic"}
-          />
-        ))}
-      </div>
-      <p className={styles.next}>
-        La visita dei piani e degli alloggi sarà aggiunta quando saranno
-        disponibili planimetrie e modelli d’interni verificati.
-      </p>
+    <div className={styles.experience}>
+      {exteriorBuildings(project).map((building, index) => (
+        <BuildingViewer
+          key={building.buildingId}
+          title={
+            building.modelAsset.availability === "available"
+              ? building.modelAsset.description
+              : project.metadata.title
+          }
+          exterior={building.exterior}
+          readings={project.readings}
+          floors={building.floors}
+          initialView={vista === "progetto" ? "drawing" : "realistic"}
+          initialFocus={
+            building.floors.length
+              ? resolveFocus({ floor: piano, unit: alloggio })
+              : undefined
+          }
+        >
+          {index === 0 && (
+            <header>
+              <nav className={styles.trail} aria-label="Percorso">
+                <Link className="underlined" href="/">
+                  Home
+                </Link>
+                <Link className="underlined" href="/esplora">
+                  Esplora in 3D
+                </Link>
+                <Link className="underlined" href="/progetti">
+                  Progetti
+                </Link>
+              </nav>
+              <h1>{project.metadata.title}</h1>
+              <p>{project.metadata.exteriorDescription}</p>
+            </header>
+          )}
+        </BuildingViewer>
+      ))}
     </div>
   );
 }

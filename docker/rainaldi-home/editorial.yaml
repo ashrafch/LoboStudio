@@ -52,6 +52,11 @@ services:
         read_only: true
         bind: { create_host_path: false }
       - type: bind
+        source: ./assets/3d-building/processed/floors/web
+        target: /app/public/__rainaldi/floors
+        read_only: true
+        bind: { create_host_path: false }
+      - type: bind
         source: ./assets/3d-building/processed/construction-film/web
         target: /app/public/__rainaldi/film
         read_only: true

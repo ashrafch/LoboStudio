@@ -21,6 +21,128 @@
       canvas {
         display: block;
       }
+      body {
+        background: transparent;
+        transition: background 0.8s;
+      }
+      body.indoors {
+        background: linear-gradient(#b9cfdb, #f3eee2 62%);
+      }
+      .labels {
+        position: absolute;
+        inset: 0;
+        overflow: hidden;
+        pointer-events: none;
+        font-family: system-ui, sans-serif;
+        color: #252622;
+      }
+      .label {
+        position: absolute;
+        top: 0;
+        left: 0;
+        display: grid;
+        gap: 1px;
+        padding: 6px 10px;
+        border: 0;
+        background: rgb(246 243 234 / 0.94);
+        color: inherit;
+        font: inherit;
+        font-size: 12px;
+        line-height: 1.25;
+        text-align: center;
+        white-space: nowrap;
+        box-shadow: 0 4px 18px rgb(32 28 20 / 0.16);
+        animation: rise 0.5s calc(var(--i) * 55ms) both;
+      }
+      .label b {
+        font-weight: 600;
+      }
+      .label span {
+        opacity: 0.72;
+      }
+      .label.strong {
+        padding: 9px 15px;
+        font-size: 14px;
+      }
+      button.label {
+        pointer-events: auto;
+        cursor: pointer;
+        transition:
+          background 0.2s,
+          color 0.2s;
+      }
+      button.label:hover {
+        background: #252622;
+        color: #f6f3ea;
+      }
+      .flag {
+        position: absolute;
+        top: 0;
+        left: 0;
+        opacity: 0;
+        transition: opacity 0.18s;
+      }
+      .flag[data-on] {
+        opacity: 1;
+      }
+      .flag i {
+        position: absolute;
+        width: 44px;
+        height: 1px;
+        background: #a4502c;
+      }
+      .flag p {
+        position: absolute;
+        left: 44px;
+        top: 0;
+        margin: 0;
+        padding: 9px 14px;
+        display: grid;
+        gap: 2px;
+        transform: translateY(-50%);
+        background: #252622;
+        color: #f6f3ea;
+        white-space: nowrap;
+        font-size: 13px;
+      }
+      .flag b {
+        font-weight: 600;
+        font-size: 15px;
+      }
+      .flag span {
+        opacity: 0.8;
+      }
+      .flag[data-left] i {
+        right: 0;
+      }
+      .flag[data-left] p {
+        left: auto;
+        right: 44px;
+      }
+      @keyframes rise {
+        from {
+          opacity: 0;
+          margin-top: 10px;
+        }
+      }
+      @media (max-width: 800px) {
+        .label {
+          font-size: 11px;
+          padding: 4px 7px;
+        }
+        .label:not(.strong) span {
+          display: none;
+        }
+        .label.strong {
+          font-size: 12px;
+          padding: 7px 9px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .label {
+          animation: none;
+        }
+      }
     </style>
   </head>
   <body>

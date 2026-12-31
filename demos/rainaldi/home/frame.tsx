@@ -204,7 +204,7 @@ function Frame() {
             <EnvironmentRoot compact={compact} />
           ) : undefined
         }
-        manualCamera={orbit ? <BuildingOrbit /> : undefined}
+        manualCamera={orbit ? <BuildingOrbit compact={compact} /> : undefined}
         architecturalLight={immersive || orbit}
         surfaceLighting={immersive || orbit ? reflectSkyInGlass : undefined}
         readProgress={mode === "editorial" ? latestProgress : undefined}
@@ -224,7 +224,7 @@ function Frame() {
         }
         cameraPose={immersive ? immersiveCamera : undefined}
         inspect={probe === "fixed" || probe === "observe" ? inspect : undefined}
-        maxDpr={immersive || orbit ? 1 : undefined}
+        maxDpr={orbit ? (compact ? 1.5 : 2) : immersive ? 1 : undefined}
         cameraProgress={construction ? assemblyCameraProgress : undefined}
         aimOffset={
           construction

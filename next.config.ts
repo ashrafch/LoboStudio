@@ -49,7 +49,7 @@ const config: NextConfig = {
                 {
                   key: "Content-Security-Policy",
                   value:
-                    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; frame-ancestors 'self'; base-uri 'none'",
+                    "default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; connect-src 'self' blob:; img-src 'self' blob: data:; style-src 'unsafe-inline'; font-src 'self'; frame-ancestors 'self'; base-uri 'none'",
                 },
               ],
             },

@@ -3,7 +3,7 @@ export const editorialRevision = "scroll-72";
 export interface EditorialFrameElement extends HTMLIFrameElement {
   readRainaldiProgress?: () => number;
 }
-export const orbitRevision = "orbit-3";
+export const orbitRevision = "orbit-4";
 export const assemblyModel = "/__rainaldi/construction.glb";
 export const cinematicModel = "/__rainaldi/model.glb";
 

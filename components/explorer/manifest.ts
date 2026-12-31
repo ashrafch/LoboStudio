@@ -1,11 +1,6 @@
 import { assemblyModel, orbitRevision } from "../rainaldi/frame-protocol";
+import { floors, type Floor } from "./floors";
 
-export type Point3 = readonly [number, number, number];
-export type Transform = {
-  position: Point3;
-  rotationRadians: Point3;
-  scale: Point3;
-};
 export type Asset =
   | { availability: "missing" | "in-review" }
   | {
@@ -13,27 +8,11 @@ export type Asset =
       src: string;
       description: string;
     };
-export type Viewpoint = { position: Point3; target: Point3 };
 export type ExplorerExterior = {
   frame: string;
   poster: { src: string; alt: string };
-};
-export type ExplorerUnit = {
-  unitId: string;
-  label: string;
-  boundary: readonly (readonly [number, number])[]; // Plan-local metres, X/Z
-  modelAsset: Asset;
-  transform: Transform;
-  entry: Viewpoint;
-  navigationPoints: readonly { label: string; view: Viewpoint }[];
-};
-export type ExplorerFloor = {
-  floorId: string;
-  label: string;
-  elevation: number;
-  planAsset: Asset;
-  planToBuilding: Transform;
-  units: readonly ExplorerUnit[];
+  /** Silent loop of the visit: `<src>-av1.mp4`, `<src>.mp4`, `<src>.webp`. */
+  loop?: { src: string; label: string };
 };
 /** How a model can be read in the Explorer. Every project offers the realistic
  * view; the design view (white maquette with edges) and the exploded levels
@@ -54,7 +33,7 @@ export type ExplorerProject = {
     buildingId: string;
     modelAsset: Asset;
     exterior?: ExplorerExterior;
-    floors: readonly ExplorerFloor[];
+    floors: readonly Floor[];
   }[];
 };
 
@@ -68,9 +47,9 @@ export const rainaldiExplorer: ExplorerProject = {
   metadata: {
     title: "Rainaldi",
     exteriorDescription:
-      "Osserva i prospetti, le logge e la copertura del palazzo Rainaldi. Il modello dello studio è inserito in un contesto residenziale concettuale.",
+      "Osserva il palazzo dall’esterno, apri un piano ed entra negli alloggi. Il contesto residenziale è concettuale.",
     previewDescription:
-      "Ruota il modello Rainaldi e osserva l’edificio dall’esterno. La visita di piani e interni sarà aggiunta con le planimetrie e i modelli approvati.",
+      "Ruota il palazzo, apri un piano per vederne la pianta dall’alto ed entra negli alloggi, stanza per stanza.",
   },
   buildings: [
     {
@@ -83,11 +62,16 @@ export const rainaldiExplorer: ExplorerProject = {
       exterior: {
         frame: "/__rainaldi/frame.html?mode=orbit&rev=" + orbitRevision,
         poster: {
-          src: "/__rainaldi/v6/environment/complete.webp",
+          src: "/__rainaldi/floors/poster.webp",
           alt: "Palazzo Rainaldi con logge e copertura fotovoltaica nel contesto residenziale concettuale",
         },
+        loop: {
+          src: "/__rainaldi/floors/teaser",
+          label:
+            "Il palazzo Rainaldi si apre al secondo piano: pianta dall’alto, alloggio e soggiorno, senza audio",
+        },
       },
-      floors: [],
+      floors,
     },
   ],
 };

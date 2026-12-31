@@ -15,8 +15,7 @@
   gap: 0.5rem 1.2rem;
   color: var(--muted);
 }
-.card,
-.viewer {
+.card {
   margin-top: clamp(2rem, 5vw, 5rem);
   border-top: 1px solid var(--line);
   padding-top: clamp(1.25rem, 3vw, 2.5rem);
@@ -41,10 +40,164 @@
   margin-bottom: 1rem;
   max-width: 45ch;
 }
+/* The review strip above the page is not part of the published layout. */
+:global(body:has(.preview-note)) .stage {
+  block-size: calc(100svh - 6.75rem);
+}
+/* Explorer stage: the model fills the window, the choices sit beside it. */
+.stage {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) clamp(18.5rem, 24vw, 23rem);
+  block-size: calc(100svh - 5rem);
+  min-block-size: 34rem;
+  border-block-end: 1px solid var(--line);
+}
+.side {
+  grid-column: 2;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+  padding: 1.1rem clamp(1.1rem, 2vw, 2rem) 1.25rem;
+  overflow-y: auto;
+  border-inline-start: 1px solid var(--line);
+}
+.side h1 {
+  font: italic 400 clamp(2.6rem, 4vw, 3.6rem) / 1 var(--serif);
+  letter-spacing: -0.045em;
+  margin-block: 0.5rem 0.4rem;
+}
+.side header p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.stage:not([data-level="building"]) header p {
+  display: none;
+}
+.side .trail {
+  font-size: 0.88rem;
+}
+.side .trail a {
+  min-height: 28px;
+}
+.panel {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.7rem;
+}
+.panel h2 {
+  font: 400 1.65rem / 1.1 var(--serif);
+  letter-spacing: -0.02em;
+  margin: 0;
+}
+.panel h2:focus {
+  outline: 0;
+}
+.panel p {
+  margin: 0;
+  font-size: 0.95rem;
+}
+.panel ul {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  width: 100%;
+  border-block-start: 1px solid var(--line);
+}
+.panel button {
+  font: inherit;
+  color: inherit;
+  background: transparent;
+  border: 0;
+  text-align: start;
+  min-height: 44px;
+}
+.panel li > * {
+  display: flex;
+  align-items: baseline;
+  gap: 0.75rem;
+  width: 100%;
+  min-height: 46px;
+  padding: 0.7rem 0.5rem;
+  border-block-end: 1px solid var(--line);
+  font-size: 1rem;
+}
+.panel li button {
+  transition:
+    background 0.2s,
+    padding 0.35s cubic-bezier(0.2, 0.7, 0.2, 1);
+}
+.panel li button:is(:hover, [data-on]) {
+  background: var(--stone);
+  padding-inline-start: 0.95rem;
+}
+.panel li button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  padding-inline-start: 0.95rem;
+}
+.panel b {
+  font-weight: 500;
+}
+.panel small {
+  margin-inline-start: auto;
+  font-size: 0.86rem;
+  font-variant-numeric: tabular-nums;
+}
+.floors span {
+  font: italic 400 1.35rem / 1 var(--serif);
+  inline-size: 1.1rem;
+}
+.panel .back {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.92rem;
+  text-decoration: underline;
+  text-underline-offset: 0.3em;
+  text-decoration-thickness: 1px;
+}
+.panel .tour {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-height: 48px;
+  background: var(--ink);
+  color: var(--paper);
+}
+.panel .tour:hover {
+  background: var(--accent);
+}
+.steps {
+  display: flex;
+  justify-content: space-between;
+  gap: 1rem;
+  width: 100%;
+}
+.steps button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.92rem;
+}
+.steps button:hover,
+.panel .back:hover {
+  color: var(--accent);
+}
+.caveat {
+  margin: auto 0 0;
+  font-size: 0.82rem;
+  line-height: 1.45;
+  color: var(--muted);
+}
 .viewport {
   position: relative;
-  block-size: clamp(17rem, 66svh, 46rem);
-  background: linear-gradient(160deg, #eeeadf 10%, #dfd8ca);
+  grid-column: 1;
+  grid-row: 1;
+  overflow: hidden;
+  background: #ece7db;
 }
 .viewport img,
 .viewport iframe {
@@ -55,26 +208,32 @@
   border: 0;
 }
 .viewport img {
-  object-fit: contain;
+  object-fit: cover;
 }
 .viewport iframe[data-ready="false"] {
   opacity: 0;
   pointer-events: none;
 }
 .toolbar {
+  position: absolute;
+  inset: auto 1.25rem 1.25rem;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 0.75rem 1.5rem;
-  padding-block: 0 0.85rem;
+  gap: 0.6rem 1.5rem;
+  pointer-events: none;
 }
 .toolbar p {
+  margin: 0;
+  padding: 0.5rem 0.8rem;
   font-size: 0.92rem;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
 }
 .controls {
   display: flex;
   gap: 0.25rem;
+  pointer-events: auto;
 }
 .controls button,
 .launch {
@@ -82,8 +241,8 @@
   place-items: center;
   min-height: 44px;
   min-width: 44px;
-  border: 1px solid var(--line);
-  background: transparent;
+  border: 0;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   color: inherit;
 }
 .launch {
@@ -106,10 +265,11 @@
   opacity: 0.45;
 }
 .modes {
+  position: absolute;
+  inset: 1.25rem auto auto 1.25rem;
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1rem;
-  padding-block: 0 0.85rem;
+  gap: 0.5rem;
 }
 .modes > div {
   display: inline-flex;
@@ -120,14 +280,11 @@
   gap: 0.45rem;
   min-height: 44px;
   padding-inline: 1rem;
-  border: 1px solid var(--line);
-  background: transparent;
+  border: 0;
+  background: color-mix(in srgb, var(--paper) 92%, transparent);
   color: inherit;
   font: inherit;
   font-size: 0.92rem;
-}
-.modes > div button + button {
-  border-inline-start: 0;
 }
 .modes button[aria-pressed="true"] {
   background: var(--ink);
@@ -136,13 +293,47 @@
 .modes button:hover:not([aria-pressed="true"]) {
   background: var(--stone);
 }
-.next {
-  margin-top: 1.5rem;
-  max-width: 68ch;
-}
 @media (max-width: 760px) {
   .card {
     grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 860px) {
+  .stage {
+    display: flex;
+    flex-direction: column;
+    block-size: auto;
+    min-block-size: 0;
+  }
+  .side {
+    display: contents;
+  }
+  .side > * {
+    margin-inline: 1.15rem;
+  }
+  .side header {
+    order: -2;
+    padding-block-start: 1rem;
+  }
+  .stage:not([data-level="building"]) header h1 {
+    display: none;
+  }
+  .viewport {
+    order: -1;
+    block-size: 62svh;
+    min-block-size: 22rem;
+  }
+  .toolbar {
+    inset: auto 0.6rem 0.6rem;
+  }
+  .toolbar p {
+    font-size: 0.86rem;
+  }
+  .modes {
+    inset: 0.6rem auto auto 0.6rem;
+  }
+  .caveat {
+    margin-block: 0 1.5rem;
   }
 }
 @media (max-height: 440px) {
@@ -152,10 +343,6 @@
   .page h1 {
     font-size: clamp(2.75rem, 7.2vw, 4rem);
     margin-block: 0.45rem 0.6rem;
-  }
-  .viewer {
-    margin-top: 0.75rem;
-    padding-top: 0.5rem;
   }
 }
 

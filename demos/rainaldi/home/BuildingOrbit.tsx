@@ -1,7 +1,9 @@
 import { useLayoutEffect } from "react";
-import { useThree } from "@react-three/fiber";
+import { addAfterEffect, useThree } from "@react-three/fiber";
 import { PerspectiveCamera, Spherical, Vector3 } from "three";
 import { createDesignModes } from "./design-view";
+import type { Focus } from "../../../components/explorer/floors";
+import { createFloorTour } from "./floor-tour";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import {
   orbitCommands,
@@ -9,9 +11,10 @@ import {
   type OrbitCommand,
 } from "../../../components/rainaldi/frame-protocol";
 
-export function BuildingOrbit() {
+export function BuildingOrbit({ compact }: { compact: boolean }) {
   const camera = useThree((s) => s.camera);
-  const canvas = useThree((s) => s.gl.domElement);
+  const renderer = useThree((s) => s.gl);
+  const canvas = renderer.domElement;
   const invalidate = useThree((s) => s.invalidate);
   const world = useThree((s) => s.scene);
 
@@ -24,16 +27,21 @@ export function BuildingOrbit() {
     controls.minPolarAngle = 0.3;
     controls.maxPolarAngle = 1.42;
     let lifted = false;
-    const overview = () => {
-      lifted = false;
-      controls.target.set(0, 7, -2);
+    const overviewPose = () => {
+      const target = new Vector3(0, 7, -2);
       const aspect = canvas.clientWidth / Math.max(1, canvas.clientHeight);
       const scale = Math.max(1, Math.min(1.6, 0.96 / aspect));
-      camera.position
-        .set(35, 26, 39)
-        .sub(controls.target)
+      const position = new Vector3(31, 19, 36)
+        .sub(target)
         .multiplyScalar(scale)
-        .add(controls.target);
+        .add(target);
+      return { position, target };
+    };
+    const overview = () => {
+      lifted = false;
+      const { position, target } = overviewPose();
+      controls.target.copy(target);
+      camera.position.copy(position);
       controls.update();
       invalidate();
     };
@@ -49,6 +57,36 @@ export function BuildingOrbit() {
       return design;
     };
     const still = matchMedia("(prefers-reduced-motion: reduce)");
+    const tour = createFloorTour({
+      camera,
+      canvas,
+      renderer,
+      controls,
+      scene: world,
+      compact,
+      reduced: still,
+      invalidate,
+      picking: () => !lifted,
+      announce: (type, detail) => {
+        // Floors belong to the realistic, assembled building.
+        if (type === "travel" && (detail as { focus: Focus }).focus.floor) {
+          if (lifted) designModes()?.setExploded(false, true);
+          lifted = false;
+          designModes()?.setView("realistic");
+        }
+        parent.postMessage(
+          {
+            channel: "rainaldi",
+            revision: orbitRevision,
+            mode: "orbit",
+            type,
+            ...detail,
+          },
+          location.origin,
+        );
+      },
+      overview: overviewPose,
+    });
     function receive(event: MessageEvent) {
       if (
         event.origin !== location.origin ||
@@ -58,8 +96,17 @@ export function BuildingOrbit() {
         event.data?.revision !== orbitRevision
       )
         return;
+      if (event.data.explore && typeof event.data.explore === "object") {
+        void tour.go(event.data.explore);
+        return;
+      }
+      if ("hover" in event.data) {
+        tour.hover(event.data.hover);
+        return;
+      }
       const command = event.data.command as OrbitCommand;
       if (!orbitCommands.includes(command)) return;
+      if (tour.command(command)) return;
       if (command === "reset") {
         overview();
         return;
@@ -97,15 +144,22 @@ export function BuildingOrbit() {
       controls.update();
     }
     const redraw = () => invalidate();
+    const stopLabels = addAfterEffect(() => tour.updateLabels());
+    const resized = new ResizeObserver(() => tour.refit());
+    resized.observe(canvas);
     controls.addEventListener("change", redraw);
     window.addEventListener("message", receive);
     overview();
+    tour.prepare();
     return () => {
       window.removeEventListener("message", receive);
+      stopLabels();
+      resized.disconnect();
+      tour.dispose();
       controls.removeEventListener("change", redraw);
       controls.dispose();
       design?.dispose();
     };
-  }, [camera, canvas, invalidate, world]);
+  }, [camera, canvas, compact, invalidate, renderer, world]);
   return null;
 }
